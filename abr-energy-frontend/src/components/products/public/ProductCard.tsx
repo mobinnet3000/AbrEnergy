@@ -1,11 +1,12 @@
 'use client';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowLeft, Star, Sun } from 'lucide-react';
+import { ArrowLeft, Star } from 'lucide-react';
 import { useLocale } from '@/i18n';
 import type { ProductListItem } from '@/types';
 import { cn } from '@/lib/utils';
 import { resolveMediaUrl } from '@/lib/media-url';
+import { TechnicalBlueprintPlaceholder } from '@/components/shared/technical-blueprint-placeholder';
 import { ProductPrice } from './ProductPrice';
 
 interface ProductCardProps {
@@ -29,44 +30,52 @@ export function ProductCard({ product, categoryTitle, className, tone = 'dark' }
   return (
     <article
       className={cn(
-        'group relative flex h-full flex-col overflow-hidden rounded-2xl border transition-all duration-500',
+        'group relative flex h-full flex-col overflow-hidden rounded-2xl border transition-all duration-300',
         light
-          ? 'border-neutral-900/15 bg-white hover:border-neutral-900/40 focus-within:border-emerald-700/60 focus-within:ring-2 focus-within:ring-emerald-700/20 dark:border-white/15 dark:bg-neutral-900 dark:hover:border-white/40'
-          : 'border-white/[0.06] bg-white/[0.02] backdrop-blur-sm hover:border-white/[0.12] hover:bg-white/[0.04] focus-within:border-emerald-500/40 focus-within:ring-2 focus-within:ring-emerald-500/30',
+          ? 'border-border bg-white dark:bg-card shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-[0_12px_28px_-6px_rgba(8,102,52,0.12)] focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20'
+          : 'border-white/[0.08] bg-white/[0.02] backdrop-blur-sm hover:border-emerald-500/30 hover:bg-white/[0.04] focus-within:border-emerald-500/40 focus-within:ring-2 focus-within:ring-emerald-500/30',
         className,
       )}
     >
+      {light && (
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-0 z-10 h-0.5 bg-gradient-to-r from-primary/0 via-primary to-primary/0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+        />
+      )}
+
       <Link
         href={detailHref}
         className="block focus:outline-none"
         aria-label={`${product.title} — ${t('products.view_details')}`}
       >
-        <div className={cn('relative aspect-[4/3] overflow-hidden', light ? 'bg-neutral-100 dark:bg-neutral-800' : 'bg-white/[0.02]')}>
+        <div
+          className={cn(
+            'relative aspect-[4/3] overflow-hidden border-b',
+            light ? 'border-border/60 bg-surface-subtle' : 'border-white/[0.06] bg-white/[0.02]',
+          )}
+        >
           {product.cover_image_url ? (
-            // Phase 5.2: narrow next/image adoption (card cover only).
-            // fill preserves the 4:3 aspect + object-cover + hover zoom.
             <Image
               src={resolveMediaUrl(product.cover_image_url)}
               alt={product.title}
               fill
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-              className="object-cover transition-all duration-700 group-hover:scale-105"
+              className="object-cover transition-transform duration-500 group-hover:scale-105"
             />
           ) : (
-            <div className="flex h-full items-center justify-center" aria-hidden>
-              <Sun className={cn('h-14 w-14', light ? 'text-neutral-300' : 'text-white/10')} />
-            </div>
+            <TechnicalBlueprintPlaceholder variant="solar" />
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
-          <div className="absolute top-3 flex gap-1.5 start-3">
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+          <div className="absolute top-3 flex flex-wrap gap-1.5 start-3">
             {product.is_featured && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/20 border border-amber-500/30 px-2.5 py-1 text-[11px] font-medium text-amber-700 dark:text-amber-300 backdrop-blur-md">
+              <span className="inline-flex items-center gap-1 rounded-md border border-amber-500/35 bg-amber-500/20 px-2.5 py-1 text-[11px] font-semibold text-amber-800 backdrop-blur-md dark:text-amber-300">
                 <Star className="h-3 w-3" aria-hidden />
                 {t('products.featured_badge')}
               </span>
             )}
             {product.price?.state === 'discounted' && (
-              <span className="inline-flex items-center rounded-full bg-red-600 px-2.5 py-1 text-[11px] font-bold text-white">
+              <span className="inline-flex items-center rounded-md bg-red-600 px-2.5 py-1 text-[11px] font-bold text-white shadow-xs">
                 {t('products.discount_badge')}
               </span>
             )}
@@ -74,28 +83,73 @@ export function ProductCard({ product, categoryTitle, className, tone = 'dark' }
         </div>
       </Link>
 
-      <div className="flex flex-1 flex-col gap-2 p-5">
+      <div className="flex flex-1 flex-col gap-2.5 p-5">
         {(categoryTitle || product.category) && (
-          <p className={cn('text-[11px] font-semibold uppercase tracking-widest', light ? 'text-emerald-700 dark:text-emerald-400' : 'text-emerald-400/80')}>
-            {categoryTitle ?? ''}
-          </p>
+          <div className="flex items-center gap-2">
+            <span
+              className={cn(
+                'inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-semibold tracking-wide',
+                light
+                  ? 'bg-brand-soft text-primary'
+                  : 'bg-emerald-500/15 text-emerald-300',
+              )}
+            >
+              {categoryTitle ?? ''}
+            </span>
+          </div>
         )}
-        <h3 className={cn('font-heading text-base font-semibold transition-colors duration-300 line-clamp-2', light ? 'text-neutral-900 group-hover:text-emerald-800 dark:text-white dark:group-hover:text-emerald-300' : 'text-white group-hover:text-emerald-300')}>
+
+        <h3
+          dir="auto"
+          className={cn(
+            'font-heading text-base font-bold leading-snug transition-colors duration-200 line-clamp-2',
+            light
+              ? 'text-foreground group-hover:text-primary'
+              : 'text-white group-hover:text-emerald-300',
+          )}
+        >
           <Link href={detailHref} className="focus:outline-none">
             {product.title}
           </Link>
         </h3>
+
         {product.short_description && (
-          <p className={cn('text-xs leading-6 line-clamp-2', light ? 'text-neutral-500 dark:text-neutral-400' : 'text-white/40')}>{product.short_description}</p>
+          <p
+            dir="auto"
+            className={cn(
+              'text-xs leading-6 line-clamp-2',
+              light ? 'text-muted-foreground' : 'text-white/50',
+            )}
+          >
+            {product.short_description}
+          </p>
         )}
-        <div className="mt-auto pt-3">
-          <ProductPrice price={product.price} size="sm" tone={light ? 'light' : 'dark'} />
+
+        <div
+          className={cn(
+            'mt-auto flex flex-col gap-3 border-t pt-3.5',
+            light ? 'border-border/70' : 'border-white/[0.08]',
+          )}
+        >
+          <div className="min-w-0">
+            <ProductPrice price={product.price} size="sm" tone={light ? 'light' : 'dark'} />
+          </div>
+
           <Link
             href={detailHref}
-            className={cn('mt-3 inline-flex items-center gap-1.5 text-sm font-medium transition-colors rounded', light ? 'text-emerald-700 hover:text-emerald-800 dark:text-emerald-400 dark:hover:text-emerald-300' : 'text-emerald-400 hover:text-emerald-300', 'focus-visible:outline-2 focus-visible:outline-emerald-500')}
+            className={cn(
+              'inline-flex w-full items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition-all duration-200',
+              'focus-visible:outline-2 focus-visible:outline-primary',
+              light
+                ? 'border-border/80 bg-surface-subtle text-foreground group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground'
+                : 'border-white/10 bg-white/[0.04] text-emerald-300 group-hover:border-emerald-500/50 group-hover:bg-emerald-500/15',
+            )}
           >
-            {t('products.view_details')}
-            <ArrowLeft className="h-4 w-4 transition-transform duration-300 group-hover:-translate-x-1" aria-hidden />
+            <span>{t('products.view_details')}</span>
+            <ArrowLeft
+              className="h-4 w-4 shrink-0 transition-transform duration-200 rtl:rotate-0 rotate-180 rtl:group-hover:-translate-x-1 group-hover:translate-x-1"
+              aria-hidden
+            />
           </Link>
         </div>
       </div>

@@ -1,0 +1,212 @@
+﻿node.exe : npm notice run abr-energy-frontend@0.1.0 build
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Users\User.RD-01\AppData\Roa ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (npm notice run ...end@0.1.0 build:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+npm notice run next build
+   ▲ Next.js 15.5.21
+   - Environments: .env.local
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 8.3s
+   Linting and checking validity of types ...
+
+./src/app/[locale]/(public)/articles/page.tsx
+76:15  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+155:13  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./src/app/[locale]/(public)/articles/[slug]/page.tsx
+208:13  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./src/app/[locale]/(public)/downloads/downloads-client.tsx
+18:10  Warning: 'ScrollReveal' is defined but never used.  @typescript-eslint/no-unused-vars
+
+./src/app/[locale]/(public)/gallery/page.tsx
+147:27  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+232:15  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./src/app/[locale]/(public)/products/products-client.tsx
+10:10  Warning: 'ScrollReveal' is defined but never used.  @typescript-eslint/no-unused-vars
+
+./src/app/[locale]/(public)/products/[slug]/product-detail-client.tsx
+4:10  Warning: 'motion' is defined but never used.  @typescript-eslint/no-unused-vars
+11:10  Warning: 'ScrollReveal' is defined but never used.  @typescript-eslint/no-unused-vars
+
+./src/app/[locale]/(public)/projects/page.tsx
+47:13  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+110:9  Warning: The 'raw' conditional could make the dependencies of useMemo Hook (at line 119) change on every render. Move it inside the useMemo callback. Alternatively, wrap the initialization of 'raw' in its own useMemo() Hook.  react-hooks/exhaustive-deps
+
+./src/app/[locale]/(public)/projects/[slug]/page.tsx
+194:13  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+269:21  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./src/app/[locale]/(public)/services/page.tsx
+49:13  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./src/app/[locale]/(public)/services/[slug]/page.tsx
+6:10  Warning: 'motion' is defined but never used.  @typescript-eslint/no-unused-vars
+165:13  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./src/app/[locale]/admin/articles/[id]/page.tsx
+27:81  Warning: React Hook useEffect has a missing dependency: 't'. Either include it or remove the dependency array.  react-hooks/exhaustive-deps
+
+./src/app/[locale]/admin/gallery/page.tsx
+410:19  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+518:19  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+594:31  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+718:19  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+833:17  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+870:17  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./src/app/[locale]/admin/media/page.tsx
+13:3  Warning: 'X' is defined but never used.  @typescript-eslint/no-unused-vars
+20:29  Warning: 'CardHeader' is defined but never used.  @typescript-eslint/no-unused-vars
+20:41  Warning: 'CardTitle' is defined but never used.  @typescript-eslint/no-unused-vars
+251:21  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+408:15  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./src/app/[locale]/admin/products/page.tsx
+395:29  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./src/app/[locale]/admin/products/products-list-url.test.tsx
+48:31  Warning: 'params' is defined but never used.  @typescript-eslint/no-unused-vars
+
+./src/app/[locale]/admin/projects/[id]/page.tsx
+27:81  Warning: React Hook useEffect has a missing dependency: 't'. Either include it or remove the dependency array.  react-hooks/exhaustive-deps
+
+./src/app/[locale]/admin/seo/page.tsx
+32:11  Warning: 'locale' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+
+./src/app/[locale]/admin/services/[id]/page.tsx
+27:81  Warning: React Hook useEffect has a missing dependency: 't'. Either include it or remove the dependency array.  react-hooks/exhaustive-deps
+
+./src/app/[locale]/admin/settings/page.tsx
+15:15  Warning: 'SiteSettings' is defined but never used.  @typescript-eslint/no-unused-vars
+
+./src/app/[locale]/admin/tags/page.tsx
+19:72  Warning: React Hook useEffect has a missing dependency: 't'. Either include it or remove the dependency array.  react-hooks/exhaustive-deps
+
+./src/app/[locale]/dashboard/calculations/page.tsx
+37:6  Warning: React Hook useEffect has a missing dependency: 't'. Either include it or remove the dependency array.  react-hooks/exhaustive-deps
+
+./src/components/admin/entity-category-select.tsx
+35:9  Warning: The 'categories' conditional could make the dependencies of useMemo Hook (at line 45) change on every render. To fix this, wrap the initialization of 'categories' in its own useMemo() Hook.  react-hooks/exhaustive-deps
+
+./src/components/home/ArticlesSection.tsx
+102:25  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./src/components/home/homepage.test.tsx
+2:26  Warning: 'fireEvent' is defined but never used.  @typescript-eslint/no-unused-vars
+
+./src/components/home/phase-11-visual-experience.test.tsx
+2:26  Warning: 'fireEvent' is defined but never used.  @typescript-eslint/no-unused-vars
+
+./src/components/home/phase-12-homepage-visual-rebuild.test.tsx
+2:26  Warning: 'fireEvent' is defined but never used.  @typescript-eslint/no-unused-vars
+
+./src/components/home/ProjectsSection.tsx
+89:25  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./src/components/products/product-media-manager.tsx
+96:17  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./src/components/shared/media-picker-dialog.tsx
+208:27  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./src/components/shared/media-upload.tsx
+3:30  Warning: 'ImageIcon' is defined but never used.  @typescript-eslint/no-unused-vars
+7:10  Warning: 'Button' is defined but never used.  @typescript-eslint/no-unused-vars
+71:11  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./src/components/shared/rich-text-editor.tsx
+67:6  Warning: React Hook useEffect has missing dependencies: 'content' and 'editor'. Either include them or remove the dependency array.  react-hooks/exhaustive-deps
+106:51  Warning: Image elements must have an alt prop, either with meaningful text, or an empty string for decorative images.  jsx-a11y/alt-text
+
+info  - Need to disable some ESLint rules? Learn more here: https://nextjs.org/docs/app/api-reference/config/eslint#disabling-rules
+   Collecting page data ...
+   Generating static pages (0/8) ...
+   Generating static pages (2/8) 
+   Generating static pages (4/8) 
+   Generating static pages (6/8) 
+ ✓ Generating static pages (8/8)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                                           Size  First Load JS  Revalidate  Expire
+┌ ○ /_not-found                                       1 kB         103 kB          5m      1y
+├ ƒ /[locale]                                      1.13 kB         704 kB
+├ ƒ /[locale]/about                                6.22 kB         378 kB
+├ ƒ /[locale]/admin                                7.12 kB         383 kB
+├ ƒ /[locale]/admin/activity-log                   2.93 kB         186 kB
+├ ƒ /[locale]/admin/articles                       5.94 kB         414 kB
+├ ƒ /[locale]/admin/articles/[id]                  3.66 kB         198 kB
+├ ƒ /[locale]/admin/articles/[id]/edit             4.32 kB         424 kB
+├ ƒ /[locale]/admin/articles/new                   12.5 kB         417 kB
+├ ƒ /[locale]/admin/categories                     3.43 kB         195 kB
+├ ƒ /[locale]/admin/contacts                       5.96 kB         251 kB
+├ ƒ /[locale]/admin/contacts/[id]                  3.85 kB         260 kB
+├ ƒ /[locale]/admin/content/homepage               9.72 kB         480 kB
+├ ƒ /[locale]/admin/gallery                        10.4 kB         233 kB
+├ ƒ /[locale]/admin/inquiries                       6.1 kB         251 kB
+├ ƒ /[locale]/admin/inquiries/[id]                 4.17 kB         260 kB
+├ ƒ /[locale]/admin/media                          8.06 kB         231 kB
+├ ƒ /[locale]/admin/notifications                  7.26 kB         208 kB
+├ ƒ /[locale]/admin/products                       4.14 kB         444 kB
+├ ƒ /[locale]/admin/products/[id]/edit             1.35 kB         428 kB
+├ ƒ /[locale]/admin/products/categories            6.91 kB         431 kB
+├ ƒ /[locale]/admin/products/categories/[id]/edit   7.4 kB         419 kB
+├ ƒ /[locale]/admin/products/categories/new        5.88 kB         417 kB
+├ ƒ /[locale]/admin/products/new                     654 B         428 kB
+├ ƒ /[locale]/admin/projects                       6.02 kB         414 kB
+├ ƒ /[locale]/admin/projects/[id]                  3.61 kB         198 kB
+├ ƒ /[locale]/admin/projects/[id]/edit             6.07 kB         416 kB
+├ ƒ /[locale]/admin/projects/new                   5.73 kB         415 kB
+├ ƒ /[locale]/admin/seo                            12.1 kB         260 kB
+├ ƒ /[locale]/admin/services                       5.93 kB         414 kB
+├ ƒ /[locale]/admin/services/[id]                  3.68 kB         199 kB
+├ ƒ /[locale]/admin/services/[id]/edit             2.74 kB         419 kB
+├ ƒ /[locale]/admin/services/new                   2.37 kB         419 kB
+├ ƒ /[locale]/admin/settings                       9.22 kB         220 kB
+├ ƒ /[locale]/admin/tags                            2.8 kB         192 kB
+├ ƒ /[locale]/admin/users                          9.69 kB         265 kB
+├ ƒ /[locale]/articles                             5.38 kB         381 kB
+├ ƒ /[locale]/articles/[slug]                      4.69 kB         434 kB
+├ ƒ /[locale]/calculator                           4.67 kB         432 kB
+├ ƒ /[locale]/contact                              5.79 kB         442 kB
+├ ƒ /[locale]/dashboard                            5.83 kB         197 kB
+├ ƒ /[locale]/dashboard/calculations               5.28 kB         203 kB
+├ ƒ /[locale]/dashboard/notifications              3.74 kB         192 kB
+├ ƒ /[locale]/dashboard/profile                    5.39 kB         237 kB
+├ ƒ /[locale]/downloads                            5.56 kB         381 kB
+├ ƒ /[locale]/forgot-password                      1.17 kB         229 kB
+├ ƒ /[locale]/gallery                                 5 kB         419 kB
+├ ƒ /[locale]/login                                2.49 kB         231 kB
+├ ƒ /[locale]/preview/homepage                     1.74 kB         705 kB
+├ ƒ /[locale]/preview/products/[id]                1.03 kB         451 kB
+├ ƒ /[locale]/preview/products/category/[id]       1.03 kB         451 kB
+├ ƒ /[locale]/products                             3.73 kB         439 kB
+├ ƒ /[locale]/products/[slug]                        227 B         450 kB
+├ ƒ /[locale]/products/category                    3.62 kB         439 kB
+├ ƒ /[locale]/products/category/[slug]               271 B         450 kB
+├ ƒ /[locale]/projects                             6.22 kB         382 kB
+├ ƒ /[locale]/projects/[slug]                      5.41 kB         430 kB
+├ ƒ /[locale]/register                             1.86 kB         230 kB
+├ ƒ /[locale]/services                              5.1 kB         381 kB
+├ ƒ /[locale]/services/[slug]                      4.64 kB         430 kB
+├ ○ /apple-icon.png                                    0 B            0 B
+├ ○ /icon.png                                          0 B            0 B
+├ ○ /robots.txt                                      164 B         102 kB
+└ ○ /sitemap.xml                                     164 B         102 kB          1h      1y
++ First Load JS shared by all                       102 kB
+  ├ chunks/1255-f5767ca0d1da046a.js                  46 kB
+  ├ chunks/4bd1b696-100b9d70ed4e49c1.js            54.2 kB
+  └ other shared chunks (total)                    2.06 kB
+
+
+ƒ Middleware                                       34.2 kB
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

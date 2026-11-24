@@ -1,0 +1,1215 @@
+{
+  "mode": "before",
+  "timestamp": "2026-11-12T13:14:43.598Z",
+  "pages": [
+    {
+      "page": "about",
+      "locale": "fa",
+      "viewport": "1440",
+      "url": "/fa/about",
+      "screenshot": "about-fa-1440.png",
+      "htmlDir": "rtl",
+      "htmlLang": "fa",
+      "overflow": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "imgCount": 2,
+      "brokenImages": [],
+      "h1": "ابر انرژی",
+      "hasAbrEnergyBadBrand": false,
+      "consoleErrors": [],
+      "pageErrors": [
+        "SyntaxError: Invalid regular expression: /|$)/: Unmatched ')'"
+      ]
+    },
+    {
+      "page": "about",
+      "locale": "fa",
+      "viewport": "768",
+      "url": "/fa/about",
+      "screenshot": "about-fa-768.png",
+      "htmlDir": "rtl",
+      "htmlLang": "fa",
+      "overflow": false,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "imgCount": 2,
+      "brokenImages": [],
+      "h1": "ابر انرژی",
+      "hasAbrEnergyBadBrand": false,
+      "consoleErrors": [],
+      "pageErrors": [
+        "SyntaxError: Invalid regular expression: /|$)/: Unmatched ')'"
+      ]
+    },
+    {
+      "page": "about",
+      "locale": "fa",
+      "viewport": "390",
+      "url": "/fa/about",
+      "screenshot": "about-fa-390.png",
+      "htmlDir": "rtl",
+      "htmlLang": "fa",
+      "overflow": false,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "imgCount": 2,
+      "brokenImages": [],
+      "h1": "ابر انرژی",
+      "hasAbrEnergyBadBrand": false,
+      "consoleErrors": [],
+      "pageErrors": [
+        "SyntaxError: Invalid regular expression: /|$)/: Unmatched ')'"
+      ]
+    },
+    {
+      "page": "services",
+      "locale": "fa",
+      "viewport": "1440",
+      "url": "/fa/services",
+      "screenshot": "services-fa-1440.png",
+      "htmlDir": "rtl",
+      "htmlLang": "fa",
+      "overflow": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "imgCount": 2,
+      "brokenImages": [],
+      "h1": "خدمات ما",
+      "hasAbrEnergyBadBrand": false,
+      "consoleErrors": [],
+      "pageErrors": [
+        "SyntaxError: Invalid regular expression: /|$)/: Unmatched ')'"
+      ]
+    },
+    {
+      "page": "services",
+      "locale": "fa",
+      "viewport": "768",
+      "url": "/fa/services",
+      "screenshot": "services-fa-768.png",
+      "htmlDir": "rtl",
+      "htmlLang": "fa",
+      "overflow": false,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "imgCount": 2,
+      "brokenImages": [],
+      "h1": "خدمات ما",
+      "hasAbrEnergyBadBrand": false,
+      "consoleErrors": [],
+      "pageErrors": [
+        "SyntaxError: Invalid regular expression: /|$)/: Unmatched ')'"
+      ]
+    },
+    {
+      "page": "services",
+      "locale": "fa",
+      "viewport": "390",
+      "url": "/fa/services",
+      "screenshot": "services-fa-390.png",
+      "htmlDir": "rtl",
+      "htmlLang": "fa",
+      "overflow": false,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "imgCount": 2,
+      "brokenImages": [],
+      "h1": "خدمات ما",
+      "hasAbrEnergyBadBrand": false,
+      "consoleErrors": [],
+      "pageErrors": [
+        "SyntaxError: Invalid regular expression: /|$)/: Unmatched ')'"
+      ]
+    },
+    {
+      "page": "service-detail",
+      "locale": "fa",
+      "viewport": "1440",
+      "url": "/fa/services/نیروگاه-متصل-به-شبکه",
+      "screenshot": "service-detail-fa-1440.png",
+      "htmlDir": "rtl",
+      "htmlLang": "fa",
+      "overflow": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "imgCount": 2,
+      "brokenImages": [],
+      "h1": "نیروگاه متصل به شبکه",
+      "hasAbrEnergyBadBrand": false,
+      "consoleErrors": [],
+      "pageErrors": [
+        "SyntaxError: Invalid regular expression: /|$)/: Unmatched ')'"
+      ]
+    },
+    {
+      "page": "service-detail",
+      "locale": "fa",
+      "viewport": "768",
+      "url": "/fa/services/نیروگاه-متصل-به-شبکه",
+      "screenshot": "service-detail-fa-768.png",
+      "htmlDir": "rtl",
+      "htmlLang": "fa",
+      "overflow": false,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "imgCount": 2,
+      "brokenImages": [],
+      "h1": "نیروگاه متصل به شبکه",
+      "hasAbrEnergyBadBrand": false,
+      "consoleErrors": [],
+      "pageErrors": [
+        "SyntaxError: Invalid regular expression: /|$)/: Unmatched ')'"
+      ]
+    },
+    {
+      "page": "service-detail",
+      "locale": "fa",
+      "viewport": "390",
+      "url": "/fa/services/نیروگاه-متصل-به-شبکه",
+      "screenshot": "service-detail-fa-390.png",
+      "htmlDir": "rtl",
+      "htmlLang": "fa",
+      "overflow": false,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "imgCount": 2,
+      "brokenImages": [],
+      "h1": "نیروگاه متصل به شبکه",
+      "hasAbrEnergyBadBrand": false,
+      "consoleErrors": [],
+      "pageErrors": [
+        "SyntaxError: Invalid regular expression: /|$)/: Unmatched ')'"
+      ]
+    },
+    {
+      "page": "projects",
+      "locale": "fa",
+      "viewport": "1440",
+      "url": "/fa/projects",
+      "screenshot": "projects-fa-1440.png",
+      "htmlDir": "rtl",
+      "htmlLang": "fa",
+      "overflow": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "imgCount": 2,
+      "brokenImages": [],
+      "h1": "پروژه‌ها",
+      "hasAbrEnergyBadBrand": false,
+      "consoleErrors": [],
+      "pageErrors": [
+        "SyntaxError: Invalid regular expression: /|$)/: Unmatched ')'"
+      ]
+    },
+    {
+      "page": "projects",
+      "locale": "fa",
+      "viewport": "768",
+      "url": "/fa/projects",
+      "screenshot": "projects-fa-768.png",
+      "htmlDir": "rtl",
+      "htmlLang": "fa",
+      "overflow": false,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "imgCount": 2,
+      "brokenImages": [],
+      "h1": "پروژه‌ها",
+      "hasAbrEnergyBadBrand": false,
+      "consoleErrors": [],
+      "pageErrors": [
+        "SyntaxError: Invalid regular expression: /|$)/: Unmatched ')'"
+      ]
+    },
+    {
+      "page": "projects",
+      "locale": "fa",
+      "viewport": "390",
+      "url": "/fa/projects",
+      "screenshot": "projects-fa-390.png",
+      "htmlDir": "rtl",
+      "htmlLang": "fa",
+      "overflow": false,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "imgCount": 2,
+      "brokenImages": [],
+      "h1": "پروژه‌ها",
+      "hasAbrEnergyBadBrand": false,
+      "consoleErrors": [],
+      "pageErrors": [
+        "SyntaxError: Invalid regular expression: /|$)/: Unmatched ')'"
+      ]
+    },
+    {
+      "page": "project-detail",
+      "locale": "fa",
+      "viewport": "1440",
+      "url": "/fa/projects/نیروگاه-تجاری-۵۰-کیلووات-شیراز",
+      "screenshot": "project-detail-fa-1440.png",
+      "htmlDir": "rtl",
+      "htmlLang": "fa",
+      "overflow": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "imgCount": 2,
+      "brokenImages": [],
+      "h1": "نیروگاه تجاری ۵۰ کیلووات - شیراز",
+      "hasAbrEnergyBadBrand": false,
+      "consoleErrors": [],
+      "pageErrors": [
+        "SyntaxError: Invalid regular expression: /|$)/: Unmatched ')'"
+      ]
+    },
+    {
+      "page": "project-detail",
+      "locale": "fa",
+      "viewport": "768",
+      "url": "/fa/projects/نیروگاه-تجاری-۵۰-کیلووات-شیراز",
+      "screenshot": "project-detail-fa-768.png",
+      "htmlDir": "rtl",
+      "htmlLang": "fa",
+      "overflow": false,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "imgCount": 2,
+      "brokenImages": [],
+      "h1": "نیروگاه تجاری ۵۰ کیلووات - شیراز",
+      "hasAbrEnergyBadBrand": false,
+      "consoleErrors": [],
+      "pageErrors": [
+        "SyntaxError: Invalid regular expression: /|$)/: Unmatched ')'"
+      ]
+    },
+    {
+      "page": "project-detail",
+      "locale": "fa",
+      "viewport": "390",
+      "url": "/fa/projects/نیروگاه-تجاری-۵۰-کیلووات-شیراز",
+      "screenshot": "project-detail-fa-390.png",
+      "htmlDir": "rtl",
+      "htmlLang": "fa",
+      "overflow": false,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "imgCount": 2,
+      "brokenImages": [],
+      "h1": "نیروگاه تجاری ۵۰ کیلووات - شیراز",
+      "hasAbrEnergyBadBrand": false,
+      "consoleErrors": [],
+      "pageErrors": [
+        "SyntaxError: Invalid regular expression: /|$)/: Unmatched ')'"
+      ]
+    },
+    {
+      "page": "articles",
+      "locale": "fa",
+      "viewport": "1440",
+      "url": "/fa/articles",
+      "screenshot": "articles-fa-1440.png",
+      "htmlDir": "rtl",
+      "htmlLang": "fa",
+      "overflow": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "imgCount": 2,
+      "brokenImages": [],
+      "h1": "مقالات",
+      "hasAbrEnergyBadBrand": false,
+      "consoleErrors": [],
+      "pageErrors": [
+        "SyntaxError: Invalid regular expression: /|$)/: Unmatched ')'"
+      ]
+    },
+    {
+      "page": "articles",
+      "locale": "fa",
+      "viewport": "768",
+      "url": "/fa/articles",
+      "screenshot": "articles-fa-768.png",
+      "htmlDir": "rtl",
+      "htmlLang": "fa",
+      "overflow": false,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "imgCount": 2,
+      "brokenImages": [],
+      "h1": "مقالات",
+      "hasAbrEnergyBadBrand": false,
+      "consoleErrors": [],
+      "pageErrors": [
+        "SyntaxError: Invalid regular expression: /|$)/: Unmatched ')'"
+      ]
+    },
+    {
+      "page": "articles",
+      "locale": "fa",
+      "viewport": "390",
+      "url": "/fa/articles",
+      "screenshot": "articles-fa-390.png",
+      "htmlDir": "rtl",
+      "htmlLang": "fa",
+      "overflow": false,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "imgCount": 2,
+      "brokenImages": [],
+      "h1": "مقالات",
+      "hasAbrEnergyBadBrand": false,
+      "consoleErrors": [],
+      "pageErrors": [
+        "SyntaxError: Invalid regular expression: /|$)/: Unmatched ')'"
+      ]
+    },
+    {
+      "page": "article-detail",
+      "locale": "fa",
+      "viewport": "1440",
+      "url": "/fa/articles/نگهداشت-نیروگاه-نمونه",
+      "screenshot": "article-detail-fa-1440.png",
+      "htmlDir": "rtl",
+      "htmlLang": "fa",
+      "overflow": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "imgCount": 2,
+      "brokenImages": [],
+      "h1": "نگهداشت نیروگاه [نمونه]",
+      "hasAbrEnergyBadBrand": false,
+      "consoleErrors": [],
+      "pageErrors": [
+        "SyntaxError: Invalid regular expression: /|$)/: Unmatched ')'"
+      ]
+    },
+    {
+      "page": "article-detail",
+      "locale": "fa",
+      "viewport": "768",
+      "url": "/fa/articles/نگهداشت-نیروگاه-نمونه",
+      "screenshot": "article-detail-fa-768.png",
+      "htmlDir": "rtl",
+      "htmlLang": "fa",
+      "overflow": false,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "imgCount": 2,
+      "brokenImages": [],
+      "h1": "نگهداشت نیروگاه [نمونه]",
+      "hasAbrEnergyBadBrand": false,
+      "consoleErrors": [],
+      "pageErrors": [
+        "SyntaxError: Invalid regular expression: /|$)/: Unmatched ')'"
+      ]
+    },
+    {
+      "page": "article-detail",
+      "locale": "fa",
+      "viewport": "390",
+      "url": "/fa/articles/نگهداشت-نیروگاه-نمونه",
+      "screenshot": "article-detail-fa-390.png",
+      "htmlDir": "rtl",
+      "htmlLang": "fa",
+      "overflow": false,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "imgCount": 2,
+      "brokenImages": [],
+      "h1": "نگهداشت نیروگاه [نمونه]",
+      "hasAbrEnergyBadBrand": false,
+      "consoleErrors": [],
+      "pageErrors": [
+        "SyntaxError: Invalid regular expression: /|$)/: Unmatched ')'"
+      ]
+    },
+    {
+      "page": "about",
+      "locale": "en",
+      "viewport": "1440",
+      "url": "/en/about",
+      "screenshot": "about-en-1440.png",
+      "htmlDir": "ltr",
+      "htmlLang": "en",
+      "overflow": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "imgCount": 2,
+      "brokenImages": [],
+      "h1": "ابر انرژی",
+      "hasAbrEnergyBadBrand": false,
+      "consoleErrors": [],
+      "pageErrors": [
+        "SyntaxError: Invalid regular expression: /|$)/: Unmatched ')'"
+      ]
+    },
+    {
+      "page": "about",
+      "locale": "en",
+      "viewport": "768",
+      "url": "/en/about",
+      "screenshot": "about-en-768.png",
+      "htmlDir": "ltr",
+      "htmlLang": "en",
+      "overflow": false,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "imgCount": 2,
+      "brokenImages": [],
+      "h1": "ابر انرژی",
+      "hasAbrEnergyBadBrand": false,
+      "consoleErrors": [],
+      "pageErrors": [
+        "SyntaxError: Invalid regular expression: /|$)/: Unmatched ')'"
+      ]
+    },
+    {
+      "page": "about",
+      "locale": "en",
+      "viewport": "390",
+      "url": "/en/about",
+      "screenshot": "about-en-390.png",
+      "htmlDir": "ltr",
+      "htmlLang": "en",
+      "overflow": false,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "imgCount": 2,
+      "brokenImages": [],
+      "h1": "ابر انرژی",
+      "hasAbrEnergyBadBrand": false,
+      "consoleErrors": [],
+      "pageErrors": [
+        "SyntaxError: Invalid regular expression: /|$)/: Unmatched ')'"
+      ]
+    },
+    {
+      "page": "services",
+      "locale": "en",
+      "viewport": "1440",
+      "url": "/en/services",
+      "screenshot": "services-en-1440.png",
+      "htmlDir": "ltr",
+      "htmlLang": "en",
+      "overflow": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "imgCount": 2,
+      "brokenImages": [],
+      "h1": "Our Services",
+      "hasAbrEnergyBadBrand": false,
+      "consoleErrors": [],
+      "pageErrors": [
+        "SyntaxError: Invalid regular expression: /|$)/: Unmatched ')'"
+      ]
+    },
+    {
+      "page": "services",
+      "locale": "en",
+      "viewport": "768",
+      "url": "/en/services",
+      "screenshot": "services-en-768.png",
+      "htmlDir": "ltr",
+      "htmlLang": "en",
+      "overflow": false,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "imgCount": 2,
+      "brokenImages": [],
+      "h1": "Our Services",
+      "hasAbrEnergyBadBrand": false,
+      "consoleErrors": [],
+      "pageErrors": [
+        "SyntaxError: Invalid regular expression: /|$)/: Unmatched ')'"
+      ]
+    },
+    {
+      "page": "services",
+      "locale": "en",
+      "viewport": "390",
+      "url": "/en/services",
+      "screenshot": "services-en-390.png",
+      "htmlDir": "ltr",
+      "htmlLang": "en",
+      "overflow": false,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "imgCount": 2,
+      "brokenImages": [],
+      "h1": "Our Services",
+      "hasAbrEnergyBadBrand": false,
+      "consoleErrors": [],
+      "pageErrors": [
+        "SyntaxError: Invalid regular expression: /|$)/: Unmatched ')'"
+      ]
+    },
+    {
+      "page": "service-detail",
+      "locale": "en",
+      "viewport": "1440",
+      "url": "/en/services/on-grid-system",
+      "screenshot": "service-detail-en-1440.png",
+      "htmlDir": "ltr",
+      "htmlLang": "en",
+      "overflow": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "imgCount": 2,
+      "brokenImages": [],
+      "h1": "On Grid System",
+      "hasAbrEnergyBadBrand": false,
+      "consoleErrors": [],
+      "pageErrors": [
+        "SyntaxError: Invalid regular expression: /|$)/: Unmatched ')'"
+      ]
+    },
+    {
+      "page": "service-detail",
+      "locale": "en",
+      "viewport": "768",
+      "url": "/en/services/on-grid-system",
+      "screenshot": "service-detail-en-768.png",
+      "htmlDir": "ltr",
+      "htmlLang": "en",
+      "overflow": false,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "imgCount": 2,
+      "brokenImages": [],
+      "h1": "On Grid System",
+      "hasAbrEnergyBadBrand": false,
+      "consoleErrors": [],
+      "pageErrors": [
+        "SyntaxError: Invalid regular expression: /|$)/: Unmatched ')'"
+      ]
+    },
+    {
+      "page": "service-detail",
+      "locale": "en",
+      "viewport": "390",
+      "url": "/en/services/on-grid-system",
+      "screenshot": "service-detail-en-390.png",
+      "htmlDir": "ltr",
+      "htmlLang": "en",
+      "overflow": false,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "imgCount": 2,
+      "brokenImages": [],
+      "h1": "On Grid System",
+      "hasAbrEnergyBadBrand": false,
+      "consoleErrors": [],
+      "pageErrors": [
+        "SyntaxError: Invalid regular expression: /|$)/: Unmatched ')'"
+      ]
+    },
+    {
+      "page": "projects",
+      "locale": "en",
+      "viewport": "1440",
+      "url": "/en/projects",
+      "screenshot": "projects-en-1440.png",
+      "htmlDir": "ltr",
+      "htmlLang": "en",
+      "overflow": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "imgCount": 2,
+      "brokenImages": [],
+      "h1": "Projects",
+      "hasAbrEnergyBadBrand": false,
+      "consoleErrors": [],
+      "pageErrors": [
+        "SyntaxError: Invalid regular expression: /|$)/: Unmatched ')'"
+      ]
+    },
+    {
+      "page": "projects",
+      "locale": "en",
+      "viewport": "768",
+      "url": "/en/projects",
+      "screenshot": "projects-en-768.png",
+      "htmlDir": "ltr",
+      "htmlLang": "en",
+      "overflow": false,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "imgCount": 2,
+      "brokenImages": [],
+      "h1": "Projects",
+      "hasAbrEnergyBadBrand": false,
+      "consoleErrors": [],
+      "pageErrors": [
+        "SyntaxError: Invalid regular expression: /|$)/: Unmatched ')'"
+      ]
+    },
+    {
+      "page": "projects",
+      "locale": "en",
+      "viewport": "390",
+      "url": "/en/projects",
+      "screenshot": "projects-en-390.png",
+      "htmlDir": "ltr",
+      "htmlLang": "en",
+      "overflow": false,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "imgCount": 2,
+      "brokenImages": [],
+      "h1": "Projects",
+      "hasAbrEnergyBadBrand": false,
+      "consoleErrors": [],
+      "pageErrors": [
+        "SyntaxError: Invalid regular expression: /|$)/: Unmatched ')'"
+      ]
+    },
+    {
+      "page": "project-detail",
+      "locale": "en",
+      "viewport": "1440",
+      "url": "/en/projects/50kw-commercial-plant-shiraz",
+      "screenshot": "project-detail-en-1440.png",
+      "htmlDir": "ltr",
+      "htmlLang": "en",
+      "overflow": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "imgCount": 2,
+      "brokenImages": [],
+      "h1": "50kW Commercial Plant - Shiraz",
+      "hasAbrEnergyBadBrand": false,
+      "consoleErrors": [],
+      "pageErrors": [
+        "SyntaxError: Invalid regular expression: /|$)/: Unmatched ')'"
+      ]
+    },
+    {
+      "page": "project-detail",
+      "locale": "en",
+      "viewport": "768",
+      "url": "/en/projects/50kw-commercial-plant-shiraz",
+      "screenshot": "project-detail-en-768.png",
+      "htmlDir": "ltr",
+      "htmlLang": "en",
+      "overflow": false,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "imgCount": 2,
+      "brokenImages": [],
+      "h1": "50kW Commercial Plant - Shiraz",
+      "hasAbrEnergyBadBrand": false,
+      "consoleErrors": [],
+      "pageErrors": [
+        "SyntaxError: Invalid regular expression: /|$)/: Unmatched ')'"
+      ]
+    },
+    {
+      "page": "project-detail",
+      "locale": "en",
+      "viewport": "390",
+      "url": "/en/projects/50kw-commercial-plant-shiraz",
+      "screenshot": "project-detail-en-390.png",
+      "htmlDir": "ltr",
+      "htmlLang": "en",
+      "overflow": false,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "imgCount": 2,
+      "brokenImages": [],
+      "h1": "50kW Commercial Plant - Shiraz",
+      "hasAbrEnergyBadBrand": false,
+      "consoleErrors": [],
+      "pageErrors": [
+        "SyntaxError: Invalid regular expression: /|$)/: Unmatched ')'"
+      ]
+    },
+    {
+      "page": "articles",
+      "locale": "en",
+      "viewport": "1440",
+      "url": "/en/articles",
+      "screenshot": "articles-en-1440.png",
+      "htmlDir": "ltr",
+      "htmlLang": "en",
+      "overflow": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "imgCount": 2,
+      "brokenImages": [],
+      "h1": "Articles",
+      "hasAbrEnergyBadBrand": false,
+      "consoleErrors": [],
+      "pageErrors": [
+        "SyntaxError: Invalid regular expression: /|$)/: Unmatched ')'"
+      ]
+    },
+    {
+      "page": "articles",
+      "locale": "en",
+      "viewport": "768",
+      "url": "/en/articles",
+      "screenshot": "articles-en-768.png",
+      "htmlDir": "ltr",
+      "htmlLang": "en",
+      "overflow": false,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "imgCount": 2,
+      "brokenImages": [],
+      "h1": "Articles",
+      "hasAbrEnergyBadBrand": false,
+      "consoleErrors": [],
+      "pageErrors": [
+        "SyntaxError: Invalid regular expression: /|$)/: Unmatched ')'"
+      ]
+    },
+    {
+      "page": "articles",
+      "locale": "en",
+      "viewport": "390",
+      "url": "/en/articles",
+      "screenshot": "articles-en-390.png",
+      "htmlDir": "ltr",
+      "htmlLang": "en",
+      "overflow": false,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "imgCount": 2,
+      "brokenImages": [],
+      "h1": "Articles",
+      "hasAbrEnergyBadBrand": false,
+      "consoleErrors": [],
+      "pageErrors": [
+        "SyntaxError: Invalid regular expression: /|$)/: Unmatched ')'"
+      ]
+    },
+    {
+      "page": "article-detail",
+      "locale": "en",
+      "viewport": "1440",
+      "url": "/en/articles/solar-installation-costs",
+      "screenshot": "article-detail-en-1440.png",
+      "htmlDir": "ltr",
+      "htmlLang": "en",
+      "overflow": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "imgCount": 2,
+      "brokenImages": [],
+      "h1": "Solar Installation Costs",
+      "hasAbrEnergyBadBrand": false,
+      "consoleErrors": [],
+      "pageErrors": [
+        "SyntaxError: Invalid regular expression: /|$)/: Unmatched ')'"
+      ]
+    },
+    {
+      "page": "article-detail",
+      "locale": "en",
+      "viewport": "768",
+      "url": "/en/articles/solar-installation-costs",
+      "screenshot": "article-detail-en-768.png",
+      "htmlDir": "ltr",
+      "htmlLang": "en",
+      "overflow": false,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "imgCount": 2,
+      "brokenImages": [],
+      "h1": "Solar Installation Costs",
+      "hasAbrEnergyBadBrand": false,
+      "consoleErrors": [],
+      "pageErrors": [
+        "SyntaxError: Invalid regular expression: /|$)/: Unmatched ')'"
+      ]
+    },
+    {
+      "page": "article-detail",
+      "locale": "en",
+      "viewport": "390",
+      "url": "/en/articles/solar-installation-costs",
+      "screenshot": "article-detail-en-390.png",
+      "htmlDir": "ltr",
+      "htmlLang": "en",
+      "overflow": false,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "imgCount": 2,
+      "brokenImages": [],
+      "h1": "Solar Installation Costs",
+      "hasAbrEnergyBadBrand": false,
+      "consoleErrors": [],
+      "pageErrors": [
+        "SyntaxError: Invalid regular expression: /|$)/: Unmatched ')'"
+      ]
+    },
+    {
+      "page": "about",
+      "locale": "ar",
+      "viewport": "1440",
+      "url": "/ar/about",
+      "screenshot": "about-ar-1440.png",
+      "htmlDir": "rtl",
+      "htmlLang": "ar",
+      "overflow": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "imgCount": 2,
+      "brokenImages": [],
+      "h1": "ابر انرژی",
+      "hasAbrEnergyBadBrand": false,
+      "consoleErrors": [],
+      "pageErrors": [
+        "SyntaxError: Invalid regular expression: /|$)/: Unmatched ')'"
+      ]
+    },
+    {
+      "page": "about",
+      "locale": "ar",
+      "viewport": "768",
+      "url": "/ar/about",
+      "screenshot": "about-ar-768.png",
+      "htmlDir": "rtl",
+      "htmlLang": "ar",
+      "overflow": false,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "imgCount": 2,
+      "brokenImages": [],
+      "h1": "ابر انرژی",
+      "hasAbrEnergyBadBrand": false,
+      "consoleErrors": [],
+      "pageErrors": [
+        "SyntaxError: Invalid regular expression: /|$)/: Unmatched ')'"
+      ]
+    },
+    {
+      "page": "about",
+      "locale": "ar",
+      "viewport": "390",
+      "url": "/ar/about",
+      "screenshot": "about-ar-390.png",
+      "htmlDir": "rtl",
+      "htmlLang": "ar",
+      "overflow": false,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "imgCount": 2,
+      "brokenImages": [],
+      "h1": "ابر انرژی",
+      "hasAbrEnergyBadBrand": false,
+      "consoleErrors": [],
+      "pageErrors": [
+        "SyntaxError: Invalid regular expression: /|$)/: Unmatched ')'"
+      ]
+    },
+    {
+      "page": "services",
+      "locale": "ar",
+      "viewport": "1440",
+      "url": "/ar/services",
+      "screenshot": "services-ar-1440.png",
+      "htmlDir": "rtl",
+      "htmlLang": "ar",
+      "overflow": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "imgCount": 2,
+      "brokenImages": [],
+      "h1": "خدماتنا",
+      "hasAbrEnergyBadBrand": false,
+      "consoleErrors": [],
+      "pageErrors": [
+        "SyntaxError: Invalid regular expression: /|$)/: Unmatched ')'"
+      ]
+    },
+    {
+      "page": "services",
+      "locale": "ar",
+      "viewport": "768",
+      "url": "/ar/services",
+      "screenshot": "services-ar-768.png",
+      "htmlDir": "rtl",
+      "htmlLang": "ar",
+      "overflow": false,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "imgCount": 2,
+      "brokenImages": [],
+      "h1": "خدماتنا",
+      "hasAbrEnergyBadBrand": false,
+      "consoleErrors": [],
+      "pageErrors": [
+        "SyntaxError: Invalid regular expression: /|$)/: Unmatched ')'"
+      ]
+    },
+    {
+      "page": "services",
+      "locale": "ar",
+      "viewport": "390",
+      "url": "/ar/services",
+      "screenshot": "services-ar-390.png",
+      "htmlDir": "rtl",
+      "htmlLang": "ar",
+      "overflow": false,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "imgCount": 2,
+      "brokenImages": [],
+      "h1": "خدماتنا",
+      "hasAbrEnergyBadBrand": false,
+      "consoleErrors": [],
+      "pageErrors": [
+        "SyntaxError: Invalid regular expression: /|$)/: Unmatched ')'"
+      ]
+    },
+    {
+      "page": "service-detail",
+      "locale": "ar",
+      "viewport": "1440",
+      "url": "/ar/services/محطة-متصلة-بالشبكة",
+      "screenshot": "service-detail-ar-1440.png",
+      "htmlDir": "rtl",
+      "htmlLang": "ar",
+      "overflow": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "imgCount": 2,
+      "brokenImages": [],
+      "h1": "محطة متصلة بالشبكة",
+      "hasAbrEnergyBadBrand": false,
+      "consoleErrors": [],
+      "pageErrors": [
+        "SyntaxError: Invalid regular expression: /|$)/: Unmatched ')'"
+      ]
+    },
+    {
+      "page": "service-detail",
+      "locale": "ar",
+      "viewport": "768",
+      "url": "/ar/services/محطة-متصلة-بالشبكة",
+      "screenshot": "service-detail-ar-768.png",
+      "htmlDir": "rtl",
+      "htmlLang": "ar",
+      "overflow": false,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "imgCount": 2,
+      "brokenImages": [],
+      "h1": "محطة متصلة بالشبكة",
+      "hasAbrEnergyBadBrand": false,
+      "consoleErrors": [],
+      "pageErrors": [
+        "SyntaxError: Invalid regular expression: /|$)/: Unmatched ')'"
+      ]
+    },
+    {
+      "page": "service-detail",
+      "locale": "ar",
+      "viewport": "390",
+      "url": "/ar/services/محطة-متصلة-بالشبكة",
+      "screenshot": "service-detail-ar-390.png",
+      "htmlDir": "rtl",
+      "htmlLang": "ar",
+      "overflow": false,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "imgCount": 2,
+      "brokenImages": [],
+      "h1": "محطة متصلة بالشبكة",
+      "hasAbrEnergyBadBrand": false,
+      "consoleErrors": [],
+      "pageErrors": [
+        "SyntaxError: Invalid regular expression: /|$)/: Unmatched ')'"
+      ]
+    },
+    {
+      "page": "projects",
+      "locale": "ar",
+      "viewport": "1440",
+      "url": "/ar/projects",
+      "screenshot": "projects-ar-1440.png",
+      "htmlDir": "rtl",
+      "htmlLang": "ar",
+      "overflow": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "imgCount": 2,
+      "brokenImages": [],
+      "h1": "المشاريع",
+      "hasAbrEnergyBadBrand": false,
+      "consoleErrors": [],
+      "pageErrors": [
+        "SyntaxError: Invalid regular expression: /|$)/: Unmatched ')'"
+      ]
+    },
+    {
+      "page": "projects",
+      "locale": "ar",
+      "viewport": "768",
+      "url": "/ar/projects",
+      "screenshot": "projects-ar-768.png",
+      "htmlDir": "rtl",
+      "htmlLang": "ar",
+      "overflow": false,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "imgCount": 2,
+      "brokenImages": [],
+      "h1": "المشاريع",
+      "hasAbrEnergyBadBrand": false,
+      "consoleErrors": [],
+      "pageErrors": [
+        "SyntaxError: Invalid regular expression: /|$)/: Unmatched ')'"
+      ]
+    },
+    {
+      "page": "projects",
+      "locale": "ar",
+      "viewport": "390",
+      "url": "/ar/projects",
+      "screenshot": "projects-ar-390.png",
+      "htmlDir": "rtl",
+      "htmlLang": "ar",
+      "overflow": false,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "imgCount": 2,
+      "brokenImages": [],
+      "h1": "المشاريع",
+      "hasAbrEnergyBadBrand": false,
+      "consoleErrors": [],
+      "pageErrors": [
+        "SyntaxError: Invalid regular expression: /|$)/: Unmatched ')'"
+      ]
+    },
+    {
+      "page": "project-detail",
+      "locale": "ar",
+      "viewport": "1440",
+      "url": "/ar/projects/محطة-تجارية-٥٠-كيلوواط-شيراز",
+      "screenshot": "project-detail-ar-1440.png",
+      "htmlDir": "rtl",
+      "htmlLang": "ar",
+      "overflow": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "imgCount": 2,
+      "brokenImages": [],
+      "h1": "محطة تجارية ٥٠ كيلوواط - شيراز",
+      "hasAbrEnergyBadBrand": false,
+      "consoleErrors": [],
+      "pageErrors": [
+        "SyntaxError: Invalid regular expression: /|$)/: Unmatched ')'"
+      ]
+    },
+    {
+      "page": "project-detail",
+      "locale": "ar",
+      "viewport": "768",
+      "url": "/ar/projects/محطة-تجارية-٥٠-كيلوواط-شيراز",
+      "screenshot": "project-detail-ar-768.png",
+      "htmlDir": "rtl",
+      "htmlLang": "ar",
+      "overflow": false,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "imgCount": 2,
+      "brokenImages": [],
+      "h1": "محطة تجارية ٥٠ كيلوواط - شيراز",
+      "hasAbrEnergyBadBrand": false,
+      "consoleErrors": [],
+      "pageErrors": [
+        "SyntaxError: Invalid regular expression: /|$)/: Unmatched ')'"
+      ]
+    },
+    {
+      "page": "project-detail",
+      "locale": "ar",
+      "viewport": "390",
+      "url": "/ar/projects/محطة-تجارية-٥٠-كيلوواط-شيراز",
+      "screenshot": "project-detail-ar-390.png",
+      "htmlDir": "rtl",
+      "htmlLang": "ar",
+      "overflow": false,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "imgCount": 2,
+      "brokenImages": [],
+      "h1": "محطة تجارية ٥٠ كيلوواط - شيراز",
+      "hasAbrEnergyBadBrand": false,
+      "consoleErrors": [],
+      "pageErrors": [
+        "SyntaxError: Invalid regular expression: /|$)/: Unmatched ')'"
+      ]
+    },
+    {
+      "page": "articles",
+      "locale": "ar",
+      "viewport": "1440",
+      "url": "/ar/articles",
+      "screenshot": "articles-ar-1440.png",
+      "htmlDir": "rtl",
+      "htmlLang": "ar",
+      "overflow": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "imgCount": 2,
+      "brokenImages": [],
+      "h1": "المقالات",
+      "hasAbrEnergyBadBrand": false,
+      "consoleErrors": [],
+      "pageErrors": [
+        "SyntaxError: Invalid regular expression: /|$)/: Unmatched ')'"
+      ]
+    },
+    {
+      "page": "articles",
+      "locale": "ar",
+      "viewport": "768",
+      "url": "/ar/articles",
+      "screenshot": "articles-ar-768.png",
+      "htmlDir": "rtl",
+      "htmlLang": "ar",
+      "overflow": false,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "imgCount": 2,
+      "brokenImages": [],
+      "h1": "المقالات",
+      "hasAbrEnergyBadBrand": false,
+      "consoleErrors": [],
+      "pageErrors": [
+        "SyntaxError: Invalid regular expression: /|$)/: Unmatched ')'"
+      ]
+    },
+    {
+      "page": "articles",
+      "locale": "ar",
+      "viewport": "390",
+      "url": "/ar/articles",
+      "screenshot": "articles-ar-390.png",
+      "htmlDir": "rtl",
+      "htmlLang": "ar",
+      "overflow": false,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "imgCount": 2,
+      "brokenImages": [],
+      "h1": "المقالات",
+      "hasAbrEnergyBadBrand": false,
+      "consoleErrors": [],
+      "pageErrors": [
+        "SyntaxError: Invalid regular expression: /|$)/: Unmatched ')'"
+      ]
+    }
+  ],
+  "interactions": [
+    {
+      "name": "projects-filter-fa",
+      "filterButtonCount": 3,
+      "initialCards": 5,
+      "filteredCards": 4,
+      "filterTested": true
+    }
+  ]
+}

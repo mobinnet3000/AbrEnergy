@@ -3,9 +3,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
 import {
   ArrowLeft,
+  ArrowRight,
   Check,
   Sun,
   Zap,
@@ -13,15 +13,16 @@ import {
   Clock,
   BarChart3,
   Leaf,
+  Calculator,
 } from 'lucide-react';
 import type { AxiosError } from 'axios';
 import axiosInstance from '@/api/axios';
-import { ScrollReveal } from '@/components/home/ScrollReveal';
 import { sanitizeHtml } from '@/lib/sanitize';
 import { useLocale } from '@/i18n';
 import type { Service } from '@/types';
-import { InternalPageShell, PageLoading, BreadcrumbTrail } from '@/components/shared';
+import { InternalPageShell, PageLoading, BreadcrumbTrail, FallbackLanguageBanner } from '@/components/shared';
 import { ErrorState, NotFoundState } from '@/components/shared/states';
+import { TechnicalBlueprintPlaceholder } from '@/components/shared/technical-blueprint-placeholder';
 
 function statusOf(error: unknown): number | undefined {
   return (error as AxiosError)?.response?.status;
@@ -41,9 +42,10 @@ const techAdvantages = [
 ];
 
 export default function ServiceDetailPage() {
-  const { t } = useLocale();
+  const { locale, isRTL, t } = useLocale();
   const params = useParams();
   const slug = params?.slug as string;
+  const ArrowIcon = isRTL ? ArrowLeft : ArrowRight;
 
   const {
     data: service,
@@ -82,7 +84,11 @@ export default function ServiceDetailPage() {
           ) : (
             <ErrorState
               title={is429 ? (t('common.rate_limit_title') || 'محدودیت درخواست') : t('common.error')}
-              message={is429 ? (t('common.rate_limit_hint') || 'تعداد درخواست‌ها بیش از حد مجاز است. لطفاً کمی بعد دوباره تلاش کنید.') : t('admin.failed_load_services')}
+              message={
+                is429
+                  ? (t('common.rate_limit_hint') || 'تعداد درخواست‌ها بیش از حد مجاز است. لطفاً کمی بعد دوباره تلاش کنید.')
+                  : t('admin.failed_load_services')
+              }
               action={{ label: t('products.retry'), onClick: () => refetch() }}
             />
           )}
@@ -106,12 +112,19 @@ export default function ServiceDetailPage() {
   }
 
   const descriptionHtml = sanitizeHtml(service.description || '');
+  const hasFeatures = Array.isArray(service.features) && service.features.length > 0;
+  const calcLabel =
+    locale === 'fa'
+      ? 'محاسبه‌گر خورشیدی'
+      : locale === 'ar'
+        ? 'حاسبة الطاقة الشمسية'
+        : 'Solar Calculator';
 
   return (
     <InternalPageShell>
-      {/* ===== HERO ===== */}
-      <section className="relative overflow-hidden pb-12 pt-6 sm:pb-16 sm:pt-8">
-        <div className="container-page relative z-10">
+      {/* ===== ASYMMETRIC TECHNICAL HERO ===== */}
+      <section className="border-b border-border bg-surface-subtle/70 py-8 sm:py-12">
+        <div className="container-page">
           <BreadcrumbTrail
             trail={[
               { label: t('common.back_home'), href: '/' },
@@ -121,196 +134,216 @@ export default function ServiceDetailPage() {
             className="mb-6"
           />
 
-          <div className="max-w-3xl">
-            <motion.p
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className="mb-4 text-xs font-semibold uppercase tracking-[0.25em] text-primary"
-            >
-              {service.category_title || t('services.what_we_do')}
-            </motion.p>
-            <motion.h1
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6 }}
-              className="font-heading mb-6 text-3xl font-bold tracking-tight text-foreground sm:text-4xl md:text-5xl lg:text-6xl"
-            >
-              {service.title}
-            </motion.h1>
-            {service.short_description && (
-              <motion.p
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.1 }}
-                className="mb-8 max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg"
+          <FallbackLanguageBanner isFallback={(service as unknown as { is_fallback?: boolean })?.is_fallback} />
+
+          <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
+            <div className="lg:col-span-7">
+              <span className="mb-3 inline-flex items-center rounded-md border border-primary/20 bg-brand-soft px-2.5 py-1 text-xs font-semibold text-primary">
+                {service.category_title || t('services.what_we_do')}
+              </span>
+              <h1
+                dir="auto"
+                className="font-heading mb-4 text-3xl font-bold tracking-tight text-foreground sm:text-4xl md:text-5xl"
               >
-                {service.short_description}
-              </motion.p>
-            )}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-            >
-              <Link
-                href="/contact"
-                className="inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-md shadow-primary/15 transition-all duration-300 hover:bg-brand-strong active:scale-[0.98]"
-              >
-                {t('services.get_quote')}{' '}
-                <ArrowLeft className="h-4 w-4 rtl:rotate-0 rotate-180" />
-              </Link>
-            </motion.div>
-          </div>
-        </div>
-      </section>
-
-      {/* ===== COVER IMAGE (IF AVAILABLE) ===== */}
-      {service.image_url && (
-        <section className="container-page pb-12 sm:pb-16">
-          <div className="overflow-hidden rounded-2xl border border-border/80 shadow-xs dark:border-white/10 max-w-4xl">
-            <img
-              src={service.image_url}
-              alt={service.title}
-              className="aspect-[2.2/1] w-full object-cover"
-              loading="eager"
-            />
-          </div>
-        </section>
-      )}
-
-      {/* ===== DESCRIPTION ===== */}
-      {descriptionHtml && (
-        <section className="border-t border-border/60 py-16 dark:border-white/[0.06] sm:py-20 md:py-24">
-          <div className="container-page">
-            <div className="mx-auto max-w-3xl">
-              <ScrollReveal variant="slide-up">
-                <h2 className="font-heading mb-6 text-2xl font-bold text-foreground sm:text-3xl">
-                  {t('services.overview')}
-                </h2>
-                <div
-                  className="prose prose-neutral max-w-none text-base leading-relaxed text-muted-foreground dark:prose-invert sm:text-lg"
-                  dangerouslySetInnerHTML={{ __html: descriptionHtml }}
-                />
-              </ScrollReveal>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* ===== FEATURES ===== */}
-      {Array.isArray(service.features) && service.features.length > 0 && (
-        <section className="border-t border-border/60 py-16 dark:border-white/[0.06] sm:py-20 md:py-24">
-          <div className="container-page">
-            <ScrollReveal variant="fade">
-              <div className="mb-12 text-center sm:mb-14">
-                <span className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-primary">
-                  {t('services.what_you_get')}
-                </span>
-                <h2 className="font-heading text-2xl font-bold text-foreground sm:text-3xl md:text-4xl">
-                  {t('services.features')}
-                </h2>
+                {service.title}
+              </h1>
+              {service.short_description && (
+                <p
+                  dir="auto"
+                  className="mb-6 max-w-2xl text-base leading-relaxed text-muted-foreground"
+                >
+                  {service.short_description}
+                </p>
+              )}
+              <div className="flex flex-wrap items-center gap-3">
+                <Link
+                  href="/contact"
+                  className="inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-brand-strong"
+                >
+                  <span>{t('services.get_quote')}</span>
+                  <ArrowIcon className="h-4 w-4" aria-hidden />
+                </Link>
+                <Link
+                  href="/services"
+                  className="inline-flex h-10 items-center gap-2 rounded-lg border border-border bg-card px-5 text-sm font-semibold text-foreground transition-colors hover:border-primary/40 hover:bg-brand-soft/40"
+                >
+                  <span>{t('services.back_to_services')}</span>
+                </Link>
               </div>
-            </ScrollReveal>
-            <div className="mx-auto grid max-w-3xl gap-4 sm:grid-cols-2">
-              {service.features.map((f, i) => (
-                <ScrollReveal key={i} variant="slide-up" delay={i * 0.05}>
-                  <div className="flex items-start gap-3 rounded-xl border border-border/80 bg-card p-5 shadow-xs transition-all duration-300 hover:border-primary/40 dark:border-white/10 dark:bg-card/70">
-                    <Check className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
-                    <span className="text-sm font-medium text-foreground">{f}</span>
-                  </div>
-                </ScrollReveal>
-              ))}
             </div>
-          </div>
-        </section>
-      )}
 
-      {/* ===== PROCESS ===== */}
-      <section className="border-t border-border/60 py-16 dark:border-white/[0.06] sm:py-20 md:py-24">
-        <div className="container-page">
-          <ScrollReveal variant="fade">
-            <div className="mb-12 text-center sm:mb-14">
-              <span className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-primary">
-                {t('services.how_we_work')}
-              </span>
-              <h2 className="font-heading text-2xl font-bold text-foreground sm:text-3xl md:text-4xl">
-                {t('services.process')}
-              </h2>
+            <div className="lg:col-span-5">
+              <div className="aspect-[16/10] overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+                {service.image_url ? (
+                  <img
+                    src={service.image_url}
+                    alt={service.title}
+                    className="h-full w-full object-cover"
+                    loading="eager"
+                  />
+                ) : (
+                  <TechnicalBlueprintPlaceholder
+                    variant="solar"
+                    tag="AbarEnergy • SPEC"
+                    title={service.title}
+                  />
+                )}
+              </div>
             </div>
-          </ScrollReveal>
-          <div className="mx-auto grid max-w-5xl gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {processSteps.map((step, i) => (
-              <ScrollReveal key={i} variant="slide-up" delay={i * 0.1}>
-                <div className="relative flex h-full flex-col items-center rounded-2xl border border-border/80 bg-card p-6 text-center shadow-xs transition-all duration-300 hover:border-primary/40 dark:border-white/10 dark:bg-card/70">
-                  <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl border border-primary/20 bg-primary/10">
-                    <step.icon className="h-5 w-5 text-primary" />
-                  </div>
-                  <h3 className="font-heading mb-2 text-sm font-semibold text-foreground">
-                    {t(step.title)}
-                  </h3>
-                  <p className="flex-1 text-xs text-muted-foreground leading-relaxed">
-                    {t(step.desc)}
-                  </p>
-                </div>
-              </ScrollReveal>
-            ))}
           </div>
         </div>
       </section>
 
-      {/* ===== TECHNICAL ADVANTAGES ===== */}
-      <section className="border-t border-border/60 py-16 dark:border-white/[0.06] sm:py-20 md:py-24">
+      {/* ===== SPECIFICATION BODY (8/4 SPLIT) ===== */}
+      <section className="section-padding">
         <div className="container-page">
-          <ScrollReveal variant="fade">
-            <div className="mb-12 text-center sm:mb-14">
-              <span className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-primary">
-                {t('services.why_choose_us')}
-              </span>
-              <h2 className="font-heading text-2xl font-bold text-foreground sm:text-3xl md:text-4xl">
-                {t('services.technical_advantages')}
-              </h2>
-            </div>
-          </ScrollReveal>
-          <div className="mx-auto grid max-w-4xl gap-6 md:grid-cols-3">
-            {techAdvantages.map((item, i) => (
-              <ScrollReveal key={i} variant="slide-up" delay={i * 0.1}>
-                <div className="flex h-full flex-col items-center rounded-2xl border border-border/80 bg-card p-6 text-center shadow-xs transition-all duration-300 hover:border-primary/40 dark:border-white/10 dark:bg-card/70 sm:p-8">
-                  <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl border border-primary/20 bg-primary/10">
-                    <item.icon className="h-6 w-6 text-primary" />
-                  </div>
-                  <h3 className="font-heading mb-2 text-base font-semibold text-foreground">
-                    {t(item.title)}
-                  </h3>
-                  <p className="flex-1 text-xs text-muted-foreground leading-relaxed">
-                    {t(item.desc)}
+          <div className="grid gap-10 lg:grid-cols-12">
+            {/* Main Column */}
+            <div className="space-y-12 lg:col-span-8">
+              {descriptionHtml && (
+                <div className="rounded-2xl border border-border bg-card p-6 shadow-xs sm:p-8">
+                  <p className="mb-1 font-mono text-xs font-semibold uppercase text-primary">
+                    TECHNICAL OVERVIEW
                   </p>
+                  <h2 className="font-heading mb-5 text-2xl font-bold text-foreground">
+                    {t('services.overview')}
+                  </h2>
+                  <div
+                    dir="auto"
+                    className="prose prose-neutral max-w-none text-base leading-relaxed text-muted-foreground dark:prose-invert"
+                    dangerouslySetInnerHTML={{ __html: descriptionHtml }}
+                  />
                 </div>
-              </ScrollReveal>
-            ))}
-          </div>
-        </div>
-      </section>
+              )}
 
-      {/* ===== CTA ===== */}
-      <section className="border-t border-border/60 py-16 dark:border-white/[0.06] sm:py-20 md:py-24">
-        <div className="container-page text-center">
-          <ScrollReveal variant="scale">
-            <div className="mx-auto max-w-3xl rounded-2xl border border-border/80 bg-card/60 p-8 shadow-xs dark:border-white/10 dark:bg-card/40 sm:p-12">
-              <h2 className="font-heading mb-4 text-2xl font-bold text-foreground sm:text-3xl md:text-4xl">
-                {t('services.cta_title')}
-              </h2>
-              <p className="mx-auto mb-8 max-w-lg text-sm text-muted-foreground">
-                {t('services.cta_desc')}
-              </p>
-              <Link
-                href="/contact"
-                className="inline-flex items-center gap-2 rounded-xl bg-primary px-8 py-3.5 text-sm font-semibold text-primary-foreground shadow-md shadow-primary/15 transition-all duration-300 hover:bg-brand-strong active:scale-[0.98]"
-              >
-                {t('contact.title')}{' '}
-                <ArrowLeft className="h-4 w-4 rtl:rotate-0 rotate-180" />
-              </Link>
+              {hasFeatures && (
+                <div>
+                  <div className="mb-6">
+                    <span className="mb-2 inline-flex items-center rounded-md border border-primary/20 bg-brand-soft px-2.5 py-1 text-xs font-semibold text-primary">
+                      {t('services.what_you_get')}
+                    </span>
+                    <h2 className="font-heading text-2xl font-bold text-foreground">
+                      {t('services.features')}
+                    </h2>
+                  </div>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    {service.features!.map((f, i) => (
+                      <div
+                        key={i}
+                        className="card-engineering flex items-start gap-3 p-4"
+                      >
+                        <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-brand-soft text-primary">
+                          <Check className="h-4 w-4" aria-hidden />
+                        </span>
+                        <span dir="auto" className="text-sm font-medium text-foreground">
+                          {f}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Execution Process */}
+              <div>
+                <div className="mb-6">
+                  <span className="mb-2 inline-flex items-center rounded-md border border-primary/20 bg-brand-soft px-2.5 py-1 text-xs font-semibold text-primary">
+                    {t('services.how_we_work')}
+                  </span>
+                  <h2 className="font-heading text-2xl font-bold text-foreground">
+                    {t('services.process')}
+                  </h2>
+                </div>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {processSteps.map((step, i) => (
+                    <div
+                      key={i}
+                      className="card-engineering flex flex-col p-5"
+                    >
+                      <div className="mb-3 flex items-center justify-between">
+                        <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-primary/20 bg-brand-soft text-primary">
+                          <step.icon className="h-4 w-4" aria-hidden />
+                        </span>
+                        <span className="font-mono text-xs font-bold text-muted-foreground tabular-nums-tech">
+                          0{i + 1}
+                        </span>
+                      </div>
+                      <h3 className="font-heading mb-1.5 text-sm font-bold text-foreground">
+                        {t(step.title)}
+                      </h3>
+                      <p className="text-xs leading-relaxed text-muted-foreground">
+                        {t(step.desc)}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
-          </ScrollReveal>
+
+            {/* Sticky Sidebar */}
+            <aside className="space-y-6 lg:col-span-4">
+              <div className="rounded-2xl border border-border bg-card p-6 shadow-xs">
+                <p className="mb-1 font-mono text-[11px] font-semibold uppercase text-primary">
+                  {t('services.why_choose_us')}
+                </p>
+                <h2 className="font-heading mb-5 text-lg font-bold text-foreground">
+                  {t('services.technical_advantages')}
+                </h2>
+                <div className="space-y-4">
+                  {techAdvantages.map((item, i) => (
+                    <div
+                      key={i}
+                      className="flex items-start gap-3 rounded-xl border border-border/70 bg-surface-subtle/60 p-3.5"
+                    >
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-primary/20 bg-brand-soft text-primary">
+                        <item.icon className="h-4 w-4" aria-hidden />
+                      </span>
+                      <div>
+                        <h3 className="font-heading text-sm font-bold text-foreground">
+                          {t(item.title)}
+                        </h3>
+                        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                          {t(item.desc)}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="relative overflow-hidden rounded-2xl border border-[#086634]/30 bg-[#080B09] p-6 text-slate-100 shadow-lg lg:sticky lg:top-24">
+                <div
+                  aria-hidden
+                  className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#086634] via-[#10B981] to-[#064B2B]"
+                />
+                <span dir="ltr" className="font-mono text-[11px] font-semibold text-emerald-400">
+                  AbarEnergy • EPC QUOTE
+                </span>
+                <h2 className="font-heading mt-2 text-xl font-bold text-white">
+                  {t('services.cta_title')}
+                </h2>
+                <p className="mt-2 text-xs leading-relaxed text-slate-300">
+                  {t('services.cta_desc')}
+                </p>
+                <div className="mt-5 flex flex-col gap-2.5">
+                  <Link
+                    href="/contact"
+                    className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#086634] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#064B2B]"
+                  >
+                    <span>{t('contact.title')}</span>
+                    <ArrowIcon className="h-4 w-4" aria-hidden />
+                  </Link>
+                  <Link
+                    href="/calculator"
+                    className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-white/15 bg-white/5 px-4 text-xs font-semibold text-slate-200 transition-colors hover:bg-white/10"
+                  >
+                    <Calculator className="h-4 w-4 text-emerald-400" aria-hidden />
+                    <span>{calcLabel}</span>
+                  </Link>
+                </div>
+              </div>
+            </aside>
+          </div>
         </div>
       </section>
     </InternalPageShell>

@@ -51,21 +51,14 @@ export const navigationConfig: NavItem[] = [
   },
   {
     href: '/articles',
-    labelKey: 'nav.articles',
-  },
-  {
-    href: '/gallery',
-    labelKey: 'nav.gallery',
-  },
-  {
-    href: '/downloads',
-    labelKey: 'nav.downloads',
+    labelKey: 'nav.resources',
     children: [
-      { href: '/downloads?category=solar-packages', labelKey: 'menu.dl_solar' },
-      { href: '/downloads?category=modular-supports', labelKey: 'menu.dl_modular' },
+      { href: '/articles', labelKey: 'nav.articles' },
+      { href: '/gallery', labelKey: 'nav.gallery' },
+      { href: '/downloads', labelKey: 'nav.downloads' },
+      { href: '/about', labelKey: 'nav.about' },
     ],
   },
-  { href: '/calculator', labelKey: 'nav.calculator_offgrid' },
   { href: '/contact', labelKey: 'nav.contact' },
 ];
 
@@ -95,36 +88,71 @@ export interface AdminNavSection {
 // sections stay disabled so the sidebar never shows fake empty pages.
 export const adminNavSections: AdminNavSection[] = [
   {
-    items: [{ href: '/admin', labelKey: 'admin.dashboard' }],
+    items: [
+      {
+        href: '/admin',
+        labelKey: 'admin.dashboard',
+        roles: [
+          'super_admin',
+          'website_admin',
+          'content_manager',
+          'product_manager',
+          'support_manager',
+          'seo_manager',
+          'engineer',
+          'analyst',
+        ],
+      },
+    ],
   },
   {
     titleKey: 'admin.nav_products',
     items: [
-      { href: '/admin/products', labelKey: 'admin.nav_all_products' },
-      { href: '/admin/products/categories', labelKey: 'admin.nav_product_categories' },
-      { href: '/admin/products/attributes', labelKey: 'admin.nav_attributes', disabled: true },
+      { href: '/admin/products', labelKey: 'admin.nav_all_products', roles: ['super_admin', 'website_admin', 'content_manager', 'product_manager'] },
+      { href: '/admin/products/categories', labelKey: 'admin.nav_product_categories', roles: ['super_admin', 'website_admin', 'content_manager', 'product_manager'] },
+      { href: '/admin/products/attributes', labelKey: 'admin.nav_attributes', disabled: true, roles: ['super_admin', 'website_admin', 'content_manager', 'product_manager'] },
+    ],
+  },
+  {
+    titleKey: 'admin.nav_calculator_data',
+    items: [
+      { href: '/admin/appliances', labelKey: 'admin.nav_appliances', roles: ['super_admin', 'website_admin', 'engineer', 'product_manager'] },
+      { href: '/admin/zones', labelKey: 'admin.nav_zones_cities', roles: ['super_admin', 'website_admin', 'engineer'] },
     ],
   },
   {
     titleKey: 'admin.nav_content',
     items: [
-      { href: '/admin/content/homepage', labelKey: 'admin.homepage' },
-      { href: '/admin/articles', labelKey: 'admin.articles' },
-      { href: '/admin/services', labelKey: 'admin.services' },
-      { href: '/admin/projects', labelKey: 'admin.projects' },
-      { href: '/admin/gallery', labelKey: 'admin.gallery' },
-      { href: '/admin/media', labelKey: 'admin.media' },
-      { href: '/admin/categories', labelKey: 'admin.categories' },
-      { href: '/admin/tags', labelKey: 'admin.tags' },
+      { href: '/admin/content/homepage', labelKey: 'admin.homepage', roles: ['super_admin', 'website_admin', 'content_manager'] },
+      { href: '/admin/articles', labelKey: 'admin.articles', roles: ['super_admin', 'website_admin', 'content_manager'] },
+      { href: '/admin/services', labelKey: 'admin.services', roles: ['super_admin', 'website_admin', 'content_manager'] },
+      { href: '/admin/projects', labelKey: 'admin.projects', roles: ['super_admin', 'website_admin', 'content_manager'] },
+      { href: '/admin/gallery', labelKey: 'admin.gallery', roles: ['super_admin', 'website_admin'] },
+      { href: '/admin/media', labelKey: 'admin.media', roles: ['super_admin', 'website_admin', 'content_manager'] },
+      { href: '/admin/categories', labelKey: 'admin.categories', roles: ['super_admin', 'website_admin'] },
+      { href: '/admin/tags', labelKey: 'admin.tags', roles: ['super_admin', 'website_admin'] },
       { href: '/admin/seo', labelKey: 'admin.seo_dashboard', roles: ['super_admin', 'website_admin', 'seo_manager', 'content_manager', 'analyst'] },
     ],
   },
   {
     titleKey: 'admin.nav_requests',
     items: [
-      { href: '/admin/contacts', labelKey: 'admin.contacts' },
-      { href: '/admin/inquiries', labelKey: 'admin.inquiries' },
-      { href: '/admin/notifications', labelKey: 'admin.notifications' },
+      { href: '/admin/contacts', labelKey: 'admin.contacts', roles: ['super_admin', 'website_admin', 'support_manager'] },
+      { href: '/admin/inquiries', labelKey: 'admin.inquiries', roles: ['super_admin', 'website_admin', 'support_manager', 'engineer'] },
+      {
+        href: '/admin/notifications',
+        labelKey: 'admin.notifications',
+        roles: [
+          'super_admin',
+          'website_admin',
+          'content_manager',
+          'product_manager',
+          'support_manager',
+          'seo_manager',
+          'engineer',
+          'analyst',
+        ],
+      },
     ],
   },
   {

@@ -1,10 +1,15 @@
 import { describe, it, expect } from 'vitest';
 import { navigationConfig, adminNavSections } from '@/config/navigation';
 
-describe('Phase 12.20 — Navigation Information Architecture', () => {
-  it('strictly separates Gallery and Downloads in main navigation', () => {
-    const galleryItem = navigationConfig.find((i) => i.href === '/gallery');
-    const downloadsItem = navigationConfig.find((i) => i.href === '/downloads');
+function allNavEntries() {
+  return navigationConfig.flatMap((item) => [item, ...(item.children ?? [])]);
+}
+
+describe('Phase 12.20 / 12.39 — Navigation Information Architecture', () => {
+  it('strictly separates Gallery and Downloads inside Resources navigation', () => {
+    const entries = allNavEntries();
+    const galleryItem = entries.find((i) => i.href === '/gallery');
+    const downloadsItem = entries.find((i) => i.href === '/downloads');
 
     expect(galleryItem).toBeDefined();
     expect(galleryItem?.labelKey).toBe('nav.gallery');
@@ -19,29 +24,26 @@ describe('Phase 12.20 — Navigation Information Architecture', () => {
     expect(galleryItem?.labelKey).not.toBe(downloadsItem?.labelKey);
   });
 
-  it('provides intended catalog categories under Downloads navigation', () => {
-    const downloadsItem = navigationConfig.find((i) => i.href === '/downloads');
-    expect(downloadsItem?.children).toBeDefined();
-    expect(downloadsItem?.children?.length).toBeGreaterThanOrEqual(2);
-
-    const solarChild = downloadsItem?.children?.find((c) =>
-      c.href.includes('solar-packages'),
-    );
-    const modularChild = downloadsItem?.children?.find((c) =>
-      c.href.includes('modular-supports'),
-    );
-
-    expect(solarChild).toBeDefined();
-    expect(modularChild).toBeDefined();
+  it('keeps top-level navigation focused (6 items) with Resources grouping', () => {
+    expect(navigationConfig).toHaveLength(6);
+    const resources = navigationConfig.find((i) => i.labelKey === 'nav.resources');
+    expect(resources?.children?.map((c) => c.href)).toEqual([
+      '/articles',
+      '/gallery',
+      '/downloads',
+      '/about',
+    ]);
   });
 
   it('includes public content routes in navigation', () => {
-    const hrefs = navigationConfig.map((i) => i.href);
+    const hrefs = allNavEntries().map((i) => i.href);
     expect(hrefs).toContain('/services');
     expect(hrefs).toContain('/projects');
     expect(hrefs).toContain('/articles');
     expect(hrefs).toContain('/gallery');
     expect(hrefs).toContain('/downloads');
+    expect(hrefs).toContain('/about');
+    expect(hrefs).toContain('/contact');
   });
 
   it('keeps admin gallery and media management routes active', () => {

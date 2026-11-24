@@ -1,0 +1,26 @@
+=== FRONTEND VITEST SUITE EXECUTION SUMMARY ===
+Date: 2026-11-11T16:06:24+03:30
+Command: Set-Location "abr-energy-frontend"; npm test -- --run
+Environment: Node.js, Vitest 3.2.7, jsdom
+Test Files: 102 passed out of 102 (100%)
+Tests: 763 passed out of 763 (100%)
+Failed: 0
+Skipped: 0
+Exit code: 0
+Duration: 39.55s
+
+Key Suites Verified:
+1. Authentication & Session:
+   - Login flow, status transitions ('idle' -> 'initializing' -> 'authenticated').
+   - Promise coalescing for concurrent initialize() calls.
+   - Token blacklist and storage eviction on logout.
+2. Overlay, Dropdown & Popover Layering Architecture (Phase 12.33):
+   - Select and Popover z-index stacking (z-60 inside Dialogs).
+   - Persian RTL alignment and English LTR directional positioning.
+3. CMS & Form Resilience (Phase 9 to 12.35):
+   - Dirty navigation guards across Products, Categories, Articles, Services, Projects.
+   - Media picker dialog integration, document handling, and selection.
+   - Dual-layer sanitization with DOMPurify on HTML preview.
+4. Multilingual & SEO:
+   - Metadata generation for FA, AR, EN.
+   - Dynamic sitemap generation and canonical link integrity.

@@ -18,9 +18,9 @@ const REQUIRED_PRODUCT_KEYS = [
   'home_crumb', 'page_of', 'boolean_yes', 'boolean_no',
 ];
 
-describe('Persian-only public catalog locale contract', () => {
-  it('keeps the public catalog Persian-only without removing ar/en architecture', () => {
-    expect(activeLocales).toEqual(['fa']);
+describe('Multilingual public catalog locale contract (Phase 12.42)', () => {
+  it('exposes fa, en, and ar in activeLocales while preserving full i18n architecture', () => {
+    expect(activeLocales).toEqual(['fa', 'en', 'ar']);
     expect(locales).toContain('ar');
     expect(locales).toContain('en');
   });

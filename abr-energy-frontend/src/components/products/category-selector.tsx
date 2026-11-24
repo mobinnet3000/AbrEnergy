@@ -30,8 +30,20 @@ export function CategorySelector({ categories, value, onChange, allowEmpty = tru
     return out;
   }, [categories, excludeId]);
 
+  const selectItems = useMemo(() => {
+    const items = options.map((o) => ({ value: o.id, label: o.title }));
+    if (allowEmpty) {
+      items.unshift({ value: 'none', label: t('admin.no_category') });
+    }
+    return items;
+  }, [options, allowEmpty, t]);
+
   return (
-    <Select value={value || 'none'} onValueChange={(v: string | null) => onChange(v === 'none' ? '' : (v || ''))}>
+    <Select
+      value={value || 'none'}
+      items={selectItems}
+      onValueChange={(v: string | null) => onChange(v === 'none' ? '' : (v || ''))}
+    >
       <SelectTrigger className="w-full" aria-label={t('admin.category_field')}>
         <SelectValue placeholder={t('admin.select_product_category')} />
       </SelectTrigger>

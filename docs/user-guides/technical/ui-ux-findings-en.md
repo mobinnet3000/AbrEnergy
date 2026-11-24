@@ -1,0 +1,15 @@
+# UI/UX & Permission-Gating Findings (Reserved for Future Polish Phase)
+
+> [!NOTE]
+> Per phase rules, no broad visual redesign or security policy changes were performed during this documentation phase. These verified findings are logged for the upcoming visual/UX polish phase prior to calculator engine implementation.
+
+| Priority | ID | Code Location | Observed Behavior | Impact | Recommended Action |
+|:---:|:---:|---|---|---|---|
+| **High (Security)** | **UX-SEC-01** | `apps/articles/.../article.py`, `services/.../service.py`, `projects/.../project.py` | `get_queryset()` removes `status="published"` filtering whenever `request.user.is_authenticated` (including `customer`). | Any authenticated user can read draft/inactive records via `GET` API. | Restrict draft/inactive visibility in `get_queryset()` to `IsContentManager` roles. |
+| **High (UX)** | **UX-RBAC-02** | `abr-energy-frontend/src/config/navigation.ts` | Most entries in `adminNavSections` lack `roles` arrays. | Restricted roles (`analyst`, `product_manager`, `engineer`) see sidebar links that fail with `403` when clicked. | Add explicit `roles` arrays matching backend permission classes. |
+| **Medium** | **UX-CALC-03** | `abr-energy-frontend/src/app/[locale]/dashboard/calculations/page.tsx:18` | `costFormat` formats `estimated_cost` as `USD` (`$`) while backend stores `IRR`. | Misleads customers about estimated solar system cost currency. | Format in `fa-IR` with IRR/Toman unit aligned with client spec. |
+| **Medium** | **UX-RBAC-04** | `abr-energy-frontend/src/lib/admin-permissions.ts:52` | `CONTENT_MANAGER_ROLES` includes `seo_manager`, while `HomepageAdminView` enforces `IsContentManager`. | `seo_manager` sees editable Homepage Studio controls that fail with `403` on save. | Align frontend guard with backend `IsContentManager`. |
+| **Medium** | **UX-RBAC-05** | `abr-energy-frontend/src/app/[locale]/admin/page.tsx:283` | `canWriteContent` reuses `canManageProductCategories`, which includes `product_manager`. | `product_manager` sees Create Article/Service/Project Quick Actions that return `403`. | Decouple `canWriteContent` from product permissions. |
+| **Medium** | **UX-AUTH-06** | `apps/users/api/v1/views/auth.py:245`, `(auth)/forgot-password/page.tsx` | Forgot-password logs an audit row and returns success without sending any email or reset token. | Users expect a reset email that never arrives. | Implement token-based email reset flow or clarify support procedure in UI. |
+| **Low** | **UX-CALC-07** | `abr-energy-frontend/src/app/[locale]/(public)/calculator/page.tsx` | UI allows selecting `on_grid` and `hybrid` even though backend always executes `calculate_off_grid`. | Misleading expectations for on-grid/hybrid sizing. | Mark as preliminary or implement per-mode engines once client specs arrive. |
+| **Low** | **UX-L10N-08** | `admin/activity-log/page.tsx`, `dashboard/page.tsx`, `admin/articles/page.tsx` | Minor hardcoded English strings (`"Recent Activities"`, `"yrs ROI"`, `"Manage CMS articles..."`). | Minor language inconsistency in Persian RTL mode. | Move remaining strings to `translations.ts`. |

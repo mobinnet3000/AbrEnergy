@@ -175,7 +175,6 @@ describe('Phase 12.7 — homepage product experience hierarchy', () => {
     );
     expect(container.querySelector('[data-testid="showcase-category-rail"]')).toBeNull();
     expect(container.querySelector('[data-testid="hero-showcase"]')).toBeTruthy();
-    expect(container.querySelector('[data-testid="instant-offer-panel"]')).toBeTruthy();
   });
 
   it('3. dedicated category rail links to real category routes (no invented ids)', () => {
@@ -187,25 +186,23 @@ describe('Phase 12.7 — homepage product experience hierarchy', () => {
     expect(hrefs).toContain('/products/category/solar-structure');
   });
 
-  it('4. slogan H1 prominent fluid type, single H1, showcase dominant grid', () => {
+  it('4. slogan H1 prominent fluid type, single H1, showcase mounted in two-column hero', () => {
     mocks.featured = { data: { results: twoProducts() }, isLoading: false };
     const { container } = render(<HeroSection />);
     const h1 = container.querySelector('h1');
     expect(container.querySelectorAll('h1')).toHaveLength(1);
     expect(h1?.textContent?.replace(/\s+/g, '')).toBe('طلوعآفتاب،ازخانهشماست');
-    expect(h1?.className).toContain('hero-slogan-display');
-    expect(container.querySelector('[data-testid="homepage-showcase"] > div')?.className).toContain(
-      'lg:grid-cols-[2.1fr_0.9fr]',
-    );
+    expect(h1?.className).toContain('font-heading');
+    expect(container.querySelector('[data-testid="hero-showcase"]')).toBeTruthy();
   });
 
-  it('5. rail cards premium width with consistent heights', () => {
+  it('5. featured product cards render in responsive grid with consistent heights', () => {
     mocks.homepageData = payload({ featured_products: twoProducts(), categories: twoCategories() });
     render(<HomepageClient />);
-    const cards = screen.getByTestId('featured-rail').querySelectorAll(':scope > div');
+    const cards = screen.getByTestId('featured-grid').querySelectorAll('article');
     expect(cards.length).toBe(2);
     for (const c of Array.from(cards)) {
-      expect((c as HTMLElement).className).toContain('w-[240px]');
+      expect((c as HTMLElement).className).toContain('h-full');
     }
   });
 });

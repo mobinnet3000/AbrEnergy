@@ -1,0 +1,25 @@
+{
+  "multilingual_isolation": {
+    "product": "PASS: FA/EN/AR independent, EN edit isolated, AR fallback verified",
+    "service": "PASS: FA/EN/AR independent, EN edit isolated, AR fallback verified",
+    "project": "PASS: FA/EN/AR independent, EN edit isolated, AR fallback verified",
+    "article": "PASS: FA/EN/AR independent, EN edit isolated, AR fallback verified"
+  },
+  "crud_audit": {
+    "product_categories": "PASS: Create, Read, Update, Delete verified in PostgreSQL",
+    "products": "PASS: Create, Read, Update, Deactivate, Delete verified",
+    "services": "PASS: Create, Read, Update, Deactivate, Delete verified",
+    "projects": "PASS: Create, Read, Update, Status Change, Delete verified",
+    "articles_and_categories": "PASS: Article & Category Create, Read, Update, Delete verified",
+    "media_and_documents": "PASS: Create, Read, Update Alt, Delete verified",
+    "seo_keywords": "PASS: Create, Read, Delete verified",
+    "contact_requests": "PASS: Read, Status Update, Admin Note verified",
+    "users_and_roles": "PASS: User Create, Read, Role Assignment, Deactivation verified",
+    "site_settings": "PASS: Multilingual Settings Read & Persistence verified"
+  },
+  "rbac_checks": {
+    "admin_access": "PASS: Super admin retains full content and system management access",
+    "customer_gating": "PASS: Customer role strictly denied admin endpoints"
+  },
+  "errors": []
+}

@@ -143,14 +143,13 @@ describe('Phase 12 — hero composition', () => {
     expect(screen.getByTestId('hero-slogan')).toBeTruthy();
     expect(screen.getByTestId('hero-showcase')).toBeTruthy();
     expect(screen.getByTestId('hero-product-title').textContent).toBe('پنل خورشیدی ۵۵۰ وات');
-    // Mobile-safe: no fixed page widths on the hero grid.
-    expect(container.querySelector('[data-section="hero"]')?.className).toContain('overflow-hidden');
+    expect(container.querySelector('[data-section="hero"]')?.className).toContain('relative');
   });
 
-  it('2. shows a designed empty stage (no fake product) when no products exist', () => {
+  it('2. shows a blueprint fallback stage (no fake product) when no products exist', () => {
     mocks.featured = { data: { results: [] }, isLoading: false };
     render(<HeroSection />);
-    expect(screen.getByTestId('hero-showcase-empty')).toBeTruthy();
+    expect(screen.getByTestId('hero-showcase')).toBeTruthy();
     expect(screen.queryByTestId('hero-product-title')).toBeNull();
   });
 
@@ -202,24 +201,19 @@ describe('Phase 12 — featured showcase stage', () => {
     ];
   }
 
-  it('6. stage carries product number, active state, and wrap-around nav', () => {
+  it('6. grid carries both products and detail links', () => {
     mocks.featured = { data: { results: twoProducts() }, isLoading: false };
     render(<FeaturedProductsSection />);
-    const spotlight = screen.getByTestId('featured-spotlight');
-    expect(spotlight.textContent).toContain('1 / 2');
-    fireEvent.click(within(spotlight).getByLabelText('بعدی — پنل خورشیدی ۵۵۰ وات'));
-    expect(within(screen.getByTestId('featured-spotlight')).getByText('اینورتر ۵ کیلووات')).toBeTruthy();
-    fireEvent.click(within(screen.getByTestId('featured-spotlight')).getByLabelText('بعدی — اینورتر ۵ کیلووات'));
-    expect(within(screen.getByTestId('featured-spotlight')).getByText('پنل خورشیدی ۵۵۰ وات')).toBeTruthy();
-    expect(spotlight.querySelectorAll('button[aria-current="true"]').length).toBe(1);
+    const grid = screen.getByTestId('featured-grid');
+    expect(within(grid).getByText('پنل خورشیدی ۵۵۰ وات')).toBeTruthy();
+    expect(within(grid).getByText('اینورتر ۵ کیلووات')).toBeTruthy();
+    expect(grid.querySelectorAll('article')).toHaveLength(2);
   });
 
   it('7. discounted pricing struck-through; contact state invents no number', () => {
     mocks.featured = { data: { results: twoProducts() }, isLoading: false };
     const { container } = render(<FeaturedProductsSection />);
-    const spotlight = screen.getByTestId('featured-spotlight');
-    fireEvent.click(within(spotlight).getByLabelText('بعدی — پنل خورشیدی ۵۵۰ وات'));
-    expect(container.querySelector('[data-testid="featured-spotlight"] .line-through')).toBeTruthy();
+    expect(container.querySelector('[data-testid="featured-grid"] .line-through')).toBeTruthy();
   });
 
   it('8. hidden price exposes no pricing surface', () => {
@@ -227,14 +221,14 @@ describe('Phase 12 — featured showcase stage', () => {
       data: {
         results: [
           product({ price: { state: 'hidden', currency: 'IRR' } }),
-          product({ id: 'p-2', title: 'اینورتر ۵ کیلووات', slug: 'inverter-5k' }),
+          product({ id: 'p-2', title: 'اینورتر ۵ کیلووات', slug: 'inverter-5k', price: { state: 'hidden', currency: 'IRR' } }),
         ],
       },
       isLoading: false,
     };
     const { container } = render(<FeaturedProductsSection />);
-    const spotlight = container.querySelector('[data-testid="featured-spotlight"]');
-    expect(spotlight?.textContent).not.toMatch(/تومان/);
+    const grid = container.querySelector('[data-testid="featured-grid"]');
+    expect(grid?.textContent).not.toMatch(/تومان/);
   });
 
   it('9. empty featured products hide the section; disabled renders nothing', () => {
@@ -256,7 +250,7 @@ describe('Phase 12 — homepage assembly', () => {
     const { container } = render(<HomepageClient />);
     expect(container.querySelectorAll('h1')).toHaveLength(1);
     expect(screen.getByTestId('hero-product-title').textContent).toBe('پنل خورشیدی ۵۵۰ وات');
-    expect(screen.getByTestId('featured-spotlight')).toBeTruthy();
+    expect(screen.getByTestId('featured-grid')).toBeTruthy();
   });
 
   it('11. empty CMS renders hero copy with zero fake content', () => {
@@ -264,10 +258,10 @@ describe('Phase 12 — homepage assembly', () => {
     const { container } = render(<HomepageClient />);
     expect(container.textContent).not.toContain('Powering the');
     expect(container.textContent).not.toMatch(/25\s*MW|150\+|98%/);
-    expect(screen.getByTestId('hero-showcase-empty')).toBeTruthy();
+    expect(screen.getByTestId('hero-showcase')).toBeTruthy();
   });
 
-  it('12. reduced motion keeps hero + spotlight static but painted', () => {
+  it('12. reduced motion keeps hero + grid static and painted', () => {
     motionCtl.reduce = true;
     mocks.featured = {
       data: {
@@ -279,6 +273,6 @@ describe('Phase 12 — homepage assembly', () => {
       isLoading: false,
     };
     render(<FeaturedProductsSection />);
-    expect(within(screen.getByTestId('featured-spotlight')).getByText('پنل خورشیدی ۵۵۰ وات')).toBeTruthy();
+    expect(within(screen.getByTestId('featured-grid')).getByText('پنل خورشیدی ۵۵۰ وات')).toBeTruthy();
   });
 });

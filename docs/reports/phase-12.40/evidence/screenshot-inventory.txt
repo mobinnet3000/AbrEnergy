@@ -1,0 +1,40 @@
+﻿
+Name                       Length
+----                       ------
+about-desktop.png          453552
+about-en-desktop.png       584978
+about-mobile.png           294314
+about-tablet.png           347771
+articles-desktop.png       100353
+articles-mobile.png         68406
+articles-tablet.png         86747
+calculator-desktop.png     137637
+calculator-mobile.png       99913
+calculator-tablet.png      117176
+contact-desktop.png        222192
+contact-mobile.png         153280
+contact-tablet.png         181724
+downloads-desktop.png      115071
+downloads-mobile.png        82475
+downloads-tablet.png       102739
+gallery-desktop.png        100364
+gallery-mobile.png          69503
+gallery-tablet.png          87779
+login-desktop.png           76331
+login-mobile.png            27307
+login-tablet.png            32421
+product-detail-desktop.png 268037
+product-detail-mobile.png  179639
+product-detail-tablet.png  258925
+products-desktop.png       133987
+products-mobile.png         99592
+products-tablet.png        114649
+projects-desktop.png       101819
+projects-en-desktop.png    108412
+projects-mobile.png         69504
+projects-tablet.png         88235
+services-desktop.png       208293
+services-mobile.png        198649
+services-tablet.png        197968
+
+

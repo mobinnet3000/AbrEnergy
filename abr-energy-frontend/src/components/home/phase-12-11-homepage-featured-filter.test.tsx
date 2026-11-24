@@ -114,7 +114,7 @@ describe('Phase 12.11 — homepage category display & featured filter', () => {
     mocks.categories = { data: CATEGORIES, isLoading: false };
     render(<FeaturedProductsSection />);
     const filter = screen.getByRole('group', { name: fa.products.filter_category });
-    const railCount = () => screen.getByTestId('featured-rail').querySelectorAll(':scope > div').length;
+    const railCount = () => screen.getByTestId('featured-grid').querySelectorAll('article').length;
     expect(railCount()).toBe(2);
     fireEvent.click(within(filter).getByText('سازه خورشیدی'));
     expect(railCount()).toBe(1);

@@ -26,10 +26,17 @@ export function homepageSectionEnabled(
   return section.enabled;
 }
 
-/** CMS copy wins when non-empty, otherwise the provided fallback. */
-export function homepageCopy(cmsValue: string | undefined | null, fallback: string): string {
+/** CMS copy wins when non-empty in Persian; for en/ar, localized i18n copy wins over single-language Persian CMS text. */
+export function homepageCopy(
+  cmsValue: string | undefined | null,
+  fallback: string,
+  locale: string = 'fa',
+): string {
   const v = (cmsValue ?? '').trim();
-  return v !== '' ? (cmsValue as string) : fallback;
+  if (v === '') return fallback;
+  if (locale === 'en' && /[\u0600-\u06FF]/.test(v)) return fallback;
+  if (locale === 'ar') return fallback;
+  return cmsValue as string;
 }
 
 /** Server-side fetch of the public homepage (for `generateMetadata`). */
@@ -61,31 +68,68 @@ function mapRobots(robots?: string): { index: boolean; follow: boolean } {
   }
 }
 
-/** Homepage metadata: CMS SEO wins, static Persian copy is the fallback. */
-export function buildHomepageMetadata(homepage: HomepagePayload | null): Metadata {
+const HOMEPAGE_SEO_FALLBACKS: Record<
+  string,
+  { title: string; description: string; siteName: string; ogLocale: string }
+> = {
+  fa: {
+    title: 'طلوع آفتاب، از خانه شماست | ابر انرژی',
+    description:
+      'راهکارهای حرفه‌ای انرژی خورشیدی؛ از طراحی و نصب نیروگاه تا استقلال انرژی خانه و کسب‌وکار شما',
+    siteName: 'ابر انرژی',
+    ogLocale: 'fa_IR',
+  },
+  en: {
+    title: 'Sunrise Starts at Your Home | AbarEnergy',
+    description:
+      'Professional solar energy solutions — from engineering and EPC installation to energy independence for your home and business.',
+    siteName: 'AbarEnergy',
+    ogLocale: 'en_US',
+  },
+  ar: {
+    title: 'شروق الشمس، من منزلك | أبر إنيرجي',
+    description:
+      'حلول احترافية للطاقة الشمسية؛ من الهندسة والتصميم والتركيب إلى استقلال الطاقة لمنزلك وعملك.',
+    siteName: 'أبر إنيرجي',
+    ogLocale: 'ar_SA',
+  },
+};
+
+/** Homepage metadata: CMS SEO wins in Persian, localized SEO fallbacks apply for en/ar. */
+export function buildHomepageMetadata(
+  homepage: HomepagePayload | null,
+  locale: string = 'fa',
+): Metadata {
   const base = siteUrl();
-  const fallbackTitle = 'طلوع آفتاب، از خانه شماست | ابر انرژی';
-  const fallbackDescription =
-    'راهکارهای حرفه‌ای انرژی خورشیدی؛ از طراحی و نصب نیروگاه تا استقلال انرژی خانه و کسب‌وکار شما';
+  const loc = HOMEPAGE_SEO_FALLBACKS[locale] ? locale : 'fa';
+  const fb = HOMEPAGE_SEO_FALLBACKS[loc];
   const seo = homepage?.seo;
-  const title = seo?.title?.trim() ? seo.title : fallbackTitle;
-  const description = seo?.description?.trim() ? seo.description : fallbackDescription;
-  const ogTitle = seo?.og_title?.trim() ? seo.og_title : title;
-  const ogDescription = seo?.og_description?.trim() ? seo.og_description : description;
+  const allowCmsSeo = loc === 'fa';
+  const title = allowCmsSeo && seo?.title?.trim() ? seo.title : fb.title;
+  const description = allowCmsSeo && seo?.description?.trim() ? seo.description : fb.description;
+  const ogTitle = allowCmsSeo && seo?.og_title?.trim() ? seo.og_title : title;
+  const ogDescription = allowCmsSeo && seo?.og_description?.trim() ? seo.og_description : description;
   const images = seo?.og_image_url?.trim() ? [resolveMediaUrl(seo.og_image_url)] : undefined;
-  const canonical = seo?.canonical_url?.trim() ? seo.canonical_url : `${base}/fa`;
+  const canonical = allowCmsSeo && seo?.canonical_url?.trim() ? seo.canonical_url : `${base}/${loc}`;
   const robots = mapRobots(seo?.robots);
   return {
     title,
     description,
-    alternates: { canonical },
+    alternates: {
+      canonical,
+      languages: {
+        fa: `${base}/fa`,
+        en: `${base}/en`,
+        ar: `${base}/ar`,
+      },
+    },
     robots,
     openGraph: {
       title: ogTitle,
       description: ogDescription,
       type: 'website',
-      siteName: 'ابر انرژی',
-      locale: 'fa_IR',
+      siteName: fb.siteName,
+      locale: fb.ogLocale,
       ...(images ? { images } : {}),
     },
   };

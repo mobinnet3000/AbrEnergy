@@ -1,0 +1,126 @@
+﻿node.exe : npm notice run abr-energy-frontend@0.1.0 lint
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Users\User.RD-01\AppData\Roa ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (npm notice run ...tend@0.1.0 lint:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+npm notice run eslint
+
+E:\Ilia Jamali\prog\abar\AbrEnergy\abr-energy-frontend\e2e\phase-12.35.3-browser-crud.spec.ts
+  119:11  warning  'initialContent' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  124:11  warning  'updatedContent' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+E:\Ilia Jamali\prog\abar\AbrEnergy\abr-energy-frontend\src\app\[locale]\(public)\articles\[slug]\page.tsx
+  208:13  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+E:\Ilia Jamali\prog\abar\AbrEnergy\abr-energy-frontend\src\app\[locale]\(public)\articles\page.tsx
+   76:15  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  155:13  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+E:\Ilia Jamali\prog\abar\AbrEnergy\abr-energy-frontend\src\app\[locale]\(public)\downloads\downloads-client.tsx
+  18:10  warning  'ScrollReveal' is defined but never used  @typescript-eslint/no-unused-vars
+
+E:\Ilia Jamali\prog\abar\AbrEnergy\abr-energy-frontend\src\app\[locale]\(public)\gallery\page.tsx
+  147:27  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  232:15  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+E:\Ilia Jamali\prog\abar\AbrEnergy\abr-energy-frontend\src\app\[locale]\(public)\products\[slug]\product-detail-client.tsx
+   4:10  warning  'motion' is defined but never used        @typescript-eslint/no-unused-vars
+  11:10  warning  'ScrollReveal' is defined but never used  @typescript-eslint/no-unused-vars
+
+E:\Ilia Jamali\prog\abar\AbrEnergy\abr-energy-frontend\src\app\[locale]\(public)\products\products-client.tsx
+  10:10  warning  'ScrollReveal' is defined but never used  @typescript-eslint/no-unused-vars
+
+E:\Ilia Jamali\prog\abar\AbrEnergy\abr-energy-frontend\src\app\[locale]\(public)\projects\[slug]\page.tsx
+  194:13  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  269:21  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+E:\Ilia Jamali\prog\abar\AbrEnergy\abr-energy-frontend\src\app\[locale]\(public)\projects\page.tsx
+   47:13  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  110:9   warning  The 'raw' conditional could make the dependencies of useMemo Hook (at line 119) change on every render. Move it inside the useMemo callback. Alternatively, wrap the initialization of 'raw' in its own useMemo() Hook                                                                   react-hooks/exhaustive-deps
+
+E:\Ilia Jamali\prog\abar\AbrEnergy\abr-energy-frontend\src\app\[locale]\(public)\services\[slug]\page.tsx
+    6:10  warning  'motion' is defined but never used                                                                                                                                                                                                                                                       @typescript-eslint/no-unused-vars
+  165:13  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+E:\Ilia Jamali\prog\abar\AbrEnergy\abr-energy-frontend\src\app\[locale]\(public)\services\page.tsx
+  49:13  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+E:\Ilia Jamali\prog\abar\AbrEnergy\abr-energy-frontend\src\app\[locale]\admin\articles\[id]\page.tsx
+  27:81  warning  React Hook useEffect has a missing dependency: 't'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+E:\Ilia Jamali\prog\abar\AbrEnergy\abr-energy-frontend\src\app\[locale]\admin\gallery\page.tsx
+  410:19  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  518:19  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  594:31  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  718:19  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  833:17  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  870:17  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+E:\Ilia Jamali\prog\abar\AbrEnergy\abr-energy-frontend\src\app\[locale]\admin\media\page.tsx
+   13:3   warning  'X' is defined but never used                                                                                                                                                                                                                                                            @typescript-eslint/no-unused-vars
+   20:29  warning  'CardHeader' is defined but never used                                                                                                                                                                                                                                                   @typescript-eslint/no-unused-vars
+   20:41  warning  'CardTitle' is defined but never used                                                                                                                                                                                                                                                    @typescript-eslint/no-unused-vars
+  251:21  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  408:15  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+E:\Ilia Jamali\prog\abar\AbrEnergy\abr-energy-frontend\src\app\[locale]\admin\products\page.tsx
+  395:29  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+E:\Ilia Jamali\prog\abar\AbrEnergy\abr-energy-frontend\src\app\[locale]\admin\products\products-list-url.test.tsx
+  48:31  warning  'params' is defined but never used  @typescript-eslint/no-unused-vars
+
+E:\Ilia Jamali\prog\abar\AbrEnergy\abr-energy-frontend\src\app\[locale]\admin\projects\[id]\page.tsx
+  27:81  warning  React Hook useEffect has a missing dependency: 't'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+E:\Ilia Jamali\prog\abar\AbrEnergy\abr-energy-frontend\src\app\[locale]\admin\seo\page.tsx
+  32:11  warning  'locale' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+E:\Ilia Jamali\prog\abar\AbrEnergy\abr-energy-frontend\src\app\[locale]\admin\services\[id]\page.tsx
+  27:81  warning  React Hook useEffect has a missing dependency: 't'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+E:\Ilia Jamali\prog\abar\AbrEnergy\abr-energy-frontend\src\app\[locale]\admin\settings\page.tsx
+  15:15  warning  'SiteSettings' is defined but never used  @typescript-eslint/no-unused-vars
+
+E:\Ilia Jamali\prog\abar\AbrEnergy\abr-energy-frontend\src\app\[locale]\admin\tags\page.tsx
+  19:72  warning  React Hook useEffect has a missing dependency: 't'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+E:\Ilia Jamali\prog\abar\AbrEnergy\abr-energy-frontend\src\app\[locale]\dashboard\calculations\page.tsx
+  37:6  warning  React Hook useEffect has a missing dependency: 't'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+E:\Ilia Jamali\prog\abar\AbrEnergy\abr-energy-frontend\src\components\admin\entity-category-select.tsx
+  35:9  warning  The 'categories' conditional could make the dependencies of useMemo Hook (at line 45) change on every render. To fix this, wrap the initialization of 'categories' in its own useMemo() Hook  react-hooks/exhaustive-deps
+
+E:\Ilia Jamali\prog\abar\AbrEnergy\abr-energy-frontend\src\components\home\ArticlesSection.tsx
+  102:25  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+E:\Ilia Jamali\prog\abar\AbrEnergy\abr-energy-frontend\src\components\home\ProjectsSection.tsx
+  89:25  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+E:\Ilia Jamali\prog\abar\AbrEnergy\abr-energy-frontend\src\components\home\homepage.test.tsx
+  2:26  warning  'fireEvent' is defined but never used  @typescript-eslint/no-unused-vars
+
+E:\Ilia Jamali\prog\abar\AbrEnergy\abr-energy-frontend\src\components\home\phase-11-visual-experience.test.tsx
+  2:26  warning  'fireEvent' is defined but never used  @typescript-eslint/no-unused-vars
+
+E:\Ilia Jamali\prog\abar\AbrEnergy\abr-energy-frontend\src\components\home\phase-12-homepage-visual-rebuild.test.tsx
+  2:26  warning  'fireEvent' is defined but never used  @typescript-eslint/no-unused-vars
+
+E:\Ilia Jamali\prog\abar\AbrEnergy\abr-energy-frontend\src\components\products\product-media-manager.tsx
+  96:17  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+E:\Ilia Jamali\prog\abar\AbrEnergy\abr-energy-frontend\src\components\shared\media-picker-dialog.tsx
+  208:27  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+E:\Ilia Jamali\prog\abar\AbrEnergy\abr-energy-frontend\src\components\shared\media-upload.tsx
+   3:30  warning  'ImageIcon' is defined but never used                                                                                                                                                                                                                                                    @typescript-eslint/no-unused-vars
+   7:10  warning  'Button' is defined but never used                                                                                                                                                                                                                                                       @typescript-eslint/no-unused-vars
+  71:11  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+E:\Ilia Jamali\prog\abar\AbrEnergy\abr-energy-frontend\src\components\shared\rich-text-editor.tsx
+   67:6   warning  React Hook useEffect has missing dependencies: 'content' and 'editor'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
+  106:51  warning  Image elements must have an alt prop, either with meaningful text, or an empty string for decorative images                jsx-a11y/alt-text
+
+✖ 51 problems (0 errors, 51 warnings)
+

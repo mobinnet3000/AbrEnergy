@@ -22,3 +22,4 @@ export { ArticlesSection } from './ArticlesSection';
 export { CalculatorSection } from './CalculatorSection';
 export { ContactSection } from './ContactSection';
 export { FloatingVisuals } from './FloatingVisuals';
+export { HomepageAmbientLayer } from './HomepageAmbientLayer';

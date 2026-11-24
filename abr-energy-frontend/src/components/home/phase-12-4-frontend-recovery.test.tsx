@@ -90,19 +90,18 @@ describe('Phase 12.4 — first-viewport composition (slogan/nav/showcase/rails)'
     expect(hero).toBeTruthy();
     expect(hero?.className).not.toContain('min-h-screen');
     const slogan = hero?.querySelector('[data-testid="hero-slogan"]');
-    const stage = hero?.querySelector('[data-testid="homepage-showcase"]');
+    const stage = hero?.querySelector('[data-testid="hero-showcase"]');
     expect(slogan && stage).toBeTruthy();
     expect(hero?.querySelector('[data-testid="showcase-nav"]')).toBeNull();
     expect(slogan!.compareDocumentPosition(stage!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it('3. empty CMS renders designed empty states (no blank collapse)', () => {
+  it('3. empty CMS renders blueprint showcase state (no blank collapse)', () => {
     render(<HeroSection />);
-    expect(screen.getByTestId('hero-showcase-empty')).toBeTruthy();
-    expect(screen.getByTestId('instant-offer-panel')).toBeTruthy();
+    expect(screen.getByTestId('hero-showcase')).toBeTruthy();
   });
 
-  it('4. showcase without covers renders designed fallbacks, not blank frames', () => {
+  it('4. showcase without covers renders technical blueprint fallback, not blank frames', () => {
     const noCover = (id: string, state: string) => ({
       id, title: `کالای ${id}`, slug: `item-${id}`, short_description: '',
       sku: id, category: 'cat-1', cover_image_url: '', status: 'published',
@@ -110,15 +109,15 @@ describe('Phase 12.4 — first-viewport composition (slogan/nav/showcase/rails)'
       price: { state, currency: 'IRR', regular_price: '100', final_price: '100' },
       created_at: '', updated_at: '', published_at: null,
     });
-    render(
+    const { container } = render(
       <HomepageShowcase
         products={[noCover('a', 'regular'), noCover('b', 'discounted')] as never}
         categories={[]}
         visuals={[]}
       />,
     );
-    expect(screen.getByTestId('hero-showcase-fallback')).toBeTruthy();
-    expect(screen.getByTestId('instant-offer-panel')).toBeTruthy();
+    expect(screen.getByTestId('hero-showcase')).toBeTruthy();
+    expect(container.querySelector('svg')).toBeTruthy();
   });
 
   it('5. empty featured/categories sections hide (nothing fabricated)', () => {

@@ -1,0 +1,26 @@
+=== FRONTEND VITEST SUITE SUMMARY ===
+Date: 2026-11-11T14:41:00+03:30
+Command: Set-Location "abr-energy-frontend"; npm test
+Runner: Vitest v3.2.7
+Environment: Windows, Node.js
+
+Results:
+- Total Test Files: 102 passed (102)
+- Total Tests: 763 passed (763)
+- Failed: 0
+- Skipped: 0
+- Duration: 36.40s
+
+Phase 12.35 Specific Coverage:
+- src/stores/auth-store.test.ts (6 tests passed):
+  * initializes cleanly to unauthenticated when localStorage has no token
+  * authenticates user and persists tokens via setAuth
+  * restores session when access token exists and /users/me/ succeeds
+  * handles invalid token by clearing localStorage and transitioning to unauthenticated
+  * coalesces multiple concurrent initialize calls into a single in-flight request
+  * clears state and calls logout endpoint on logout
+- src/app/[locale]/(auth)/login/login-flow.test.tsx (4 tests passed):
+  * renders login form with email and password inputs
+  * navigates admin/manager roles to /admin upon successful login
+  * navigates customer role to /dashboard upon successful login
+  * displays error toast when backend rejects credentials

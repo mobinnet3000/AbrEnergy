@@ -7,7 +7,7 @@ import { buildHomepageMetadata, fetchHomepage } from '@/lib/homepage';
 export async function generateMetadata({ params }: { params: Promise<{ locale?: string }> }): Promise<Metadata> {
   const { locale = 'fa' } = await params;
   const homepage = await fetchHomepage(locale);
-  return buildHomepageMetadata(homepage);
+  return buildHomepageMetadata(homepage, locale);
 }
 
 export default function HomePage() {

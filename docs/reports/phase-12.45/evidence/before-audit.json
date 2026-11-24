@@ -1,0 +1,860 @@
+{
+  "mode": "before",
+  "timestamp": "2026-11-12T13:35:25.599Z",
+  "discoveredSlugs": {
+    "productSlug": "محصول-نمونه-ادمین-نمونه",
+    "categorySlug": "cat-test-676034"
+  },
+  "totalScreenshots": 36,
+  "audits": [
+    {
+      "route": "/fa/products",
+      "locale": "fa",
+      "viewport": "desktop",
+      "dir": "rtl",
+      "expectedDir": "rtl",
+      "horizontalOverflow": false,
+      "brokenImages": [],
+      "consoleErrors": [
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 47672c18-c5f7-4167-b680-105d68adcf58",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 745475f0-90b2-43d2-8819-786fe2df575d",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 0ad5068b-a2ea-4bb1-81b5-1e867e576638",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 59aeb32a-14a8-491c-ad90-260572f4b806",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 638c1717-2280-413a-82bf-79d6787d0b7c",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 47a0a7f9-bf5c-47fb-a9c8-720078326b56",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 5c1b8566-789f-4cf2-858d-419af6e3ac8c",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 80e2a776-c8f5-49d2-9459-aa7673f66456",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 5837e5e1-f985-460e-8587-8994df17db88",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 429746d6-04cf-424b-b0df-88e1352c125f",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. fe5dcb97-60fa-4f76-8869-17887fdf777c",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 1d333102-d621-4a73-9e19-8a03957e97bc",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. ec682518-771f-4194-a37b-20b842b36e77",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. eaa3dd7b-f789-47c3-be8c-2f830723a3f2",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 6e522dd0-735b-4d86-ae95-b76dd934247d",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 47672c18-c5f7-4167-b680-105d68adcf58",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 745475f0-90b2-43d2-8819-786fe2df575d",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 0ad5068b-a2ea-4bb1-81b5-1e867e576638",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 59aeb32a-14a8-491c-ad90-260572f4b806",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 638c1717-2280-413a-82bf-79d6787d0b7c",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 47a0a7f9-bf5c-47fb-a9c8-720078326b56",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 5c1b8566-789f-4cf2-858d-419af6e3ac8c",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 80e2a776-c8f5-49d2-9459-aa7673f66456",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 5837e5e1-f985-460e-8587-8994df17db88",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 429746d6-04cf-424b-b0df-88e1352c125f",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. fe5dcb97-60fa-4f76-8869-17887fdf777c",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 1d333102-d621-4a73-9e19-8a03957e97bc",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. ec682518-771f-4194-a37b-20b842b36e77",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. eaa3dd7b-f789-47c3-be8c-2f830723a3f2",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 6e522dd0-735b-4d86-ae95-b76dd934247d"
+      ],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "before/desktop/fa-products-list.png"
+    },
+    {
+      "route": "/fa/products/category",
+      "locale": "fa",
+      "viewport": "desktop",
+      "dir": "rtl",
+      "expectedDir": "rtl",
+      "horizontalOverflow": false,
+      "brokenImages": [],
+      "consoleErrors": [],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "before/desktop/fa-categories-index.png"
+    },
+    {
+      "route": "/fa/products/category/cat-test-676034",
+      "locale": "fa",
+      "viewport": "desktop",
+      "dir": "rtl",
+      "expectedDir": "rtl",
+      "horizontalOverflow": false,
+      "brokenImages": [],
+      "consoleErrors": [],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "before/desktop/fa-category-detail.png"
+    },
+    {
+      "route": "/fa/products/محصول-نمونه-ادمین-نمونه",
+      "locale": "fa",
+      "viewport": "desktop",
+      "dir": "rtl",
+      "expectedDir": "rtl",
+      "horizontalOverflow": false,
+      "brokenImages": [],
+      "consoleErrors": [],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "before/desktop/fa-product-detail.png"
+    },
+    {
+      "route": "/en/products",
+      "locale": "en",
+      "viewport": "desktop",
+      "dir": "ltr",
+      "expectedDir": "ltr",
+      "horizontalOverflow": false,
+      "brokenImages": [],
+      "consoleErrors": [
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 47672c18-c5f7-4167-b680-105d68adcf58",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 745475f0-90b2-43d2-8819-786fe2df575d",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 0ad5068b-a2ea-4bb1-81b5-1e867e576638",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 59aeb32a-14a8-491c-ad90-260572f4b806",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 638c1717-2280-413a-82bf-79d6787d0b7c",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 47a0a7f9-bf5c-47fb-a9c8-720078326b56",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 5c1b8566-789f-4cf2-858d-419af6e3ac8c",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 80e2a776-c8f5-49d2-9459-aa7673f66456",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 5837e5e1-f985-460e-8587-8994df17db88",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 429746d6-04cf-424b-b0df-88e1352c125f",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. fe5dcb97-60fa-4f76-8869-17887fdf777c",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 1d333102-d621-4a73-9e19-8a03957e97bc",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. ec682518-771f-4194-a37b-20b842b36e77",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. eaa3dd7b-f789-47c3-be8c-2f830723a3f2",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 6e522dd0-735b-4d86-ae95-b76dd934247d",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 47672c18-c5f7-4167-b680-105d68adcf58",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 745475f0-90b2-43d2-8819-786fe2df575d",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 0ad5068b-a2ea-4bb1-81b5-1e867e576638",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 59aeb32a-14a8-491c-ad90-260572f4b806",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 638c1717-2280-413a-82bf-79d6787d0b7c",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 47a0a7f9-bf5c-47fb-a9c8-720078326b56",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 5c1b8566-789f-4cf2-858d-419af6e3ac8c",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 80e2a776-c8f5-49d2-9459-aa7673f66456",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 5837e5e1-f985-460e-8587-8994df17db88",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 429746d6-04cf-424b-b0df-88e1352c125f",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. fe5dcb97-60fa-4f76-8869-17887fdf777c",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 1d333102-d621-4a73-9e19-8a03957e97bc",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. ec682518-771f-4194-a37b-20b842b36e77",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. eaa3dd7b-f789-47c3-be8c-2f830723a3f2",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 6e522dd0-735b-4d86-ae95-b76dd934247d"
+      ],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "before/desktop/en-products-list.png"
+    },
+    {
+      "route": "/en/products/category",
+      "locale": "en",
+      "viewport": "desktop",
+      "dir": "ltr",
+      "expectedDir": "ltr",
+      "horizontalOverflow": false,
+      "brokenImages": [],
+      "consoleErrors": [],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "before/desktop/en-categories-index.png"
+    },
+    {
+      "route": "/en/products/category/cat-test-676034",
+      "locale": "en",
+      "viewport": "desktop",
+      "dir": "ltr",
+      "expectedDir": "ltr",
+      "horizontalOverflow": false,
+      "brokenImages": [],
+      "consoleErrors": [],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "before/desktop/en-category-detail.png"
+    },
+    {
+      "route": "/en/products/محصول-نمونه-ادمین-نمونه",
+      "locale": "en",
+      "viewport": "desktop",
+      "dir": "ltr",
+      "expectedDir": "ltr",
+      "horizontalOverflow": false,
+      "brokenImages": [],
+      "consoleErrors": [],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "before/desktop/en-product-detail.png"
+    },
+    {
+      "route": "/ar/products",
+      "locale": "ar",
+      "viewport": "desktop",
+      "dir": "rtl",
+      "expectedDir": "rtl",
+      "horizontalOverflow": false,
+      "brokenImages": [],
+      "consoleErrors": [
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 47672c18-c5f7-4167-b680-105d68adcf58",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 745475f0-90b2-43d2-8819-786fe2df575d",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 0ad5068b-a2ea-4bb1-81b5-1e867e576638",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 59aeb32a-14a8-491c-ad90-260572f4b806",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 638c1717-2280-413a-82bf-79d6787d0b7c",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 47a0a7f9-bf5c-47fb-a9c8-720078326b56",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 5c1b8566-789f-4cf2-858d-419af6e3ac8c",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 80e2a776-c8f5-49d2-9459-aa7673f66456",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 5837e5e1-f985-460e-8587-8994df17db88",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 429746d6-04cf-424b-b0df-88e1352c125f",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. fe5dcb97-60fa-4f76-8869-17887fdf777c",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 1d333102-d621-4a73-9e19-8a03957e97bc",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. ec682518-771f-4194-a37b-20b842b36e77",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. eaa3dd7b-f789-47c3-be8c-2f830723a3f2",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 6e522dd0-735b-4d86-ae95-b76dd934247d",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 47672c18-c5f7-4167-b680-105d68adcf58",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 745475f0-90b2-43d2-8819-786fe2df575d",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 0ad5068b-a2ea-4bb1-81b5-1e867e576638",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 59aeb32a-14a8-491c-ad90-260572f4b806",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 638c1717-2280-413a-82bf-79d6787d0b7c",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 47a0a7f9-bf5c-47fb-a9c8-720078326b56",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 5c1b8566-789f-4cf2-858d-419af6e3ac8c",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 80e2a776-c8f5-49d2-9459-aa7673f66456",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 5837e5e1-f985-460e-8587-8994df17db88",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 429746d6-04cf-424b-b0df-88e1352c125f",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. fe5dcb97-60fa-4f76-8869-17887fdf777c",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 1d333102-d621-4a73-9e19-8a03957e97bc",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. ec682518-771f-4194-a37b-20b842b36e77",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. eaa3dd7b-f789-47c3-be8c-2f830723a3f2",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 6e522dd0-735b-4d86-ae95-b76dd934247d"
+      ],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "before/desktop/ar-products-list.png"
+    },
+    {
+      "route": "/ar/products/category",
+      "locale": "ar",
+      "viewport": "desktop",
+      "dir": "rtl",
+      "expectedDir": "rtl",
+      "horizontalOverflow": false,
+      "brokenImages": [],
+      "consoleErrors": [],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "before/desktop/ar-categories-index.png"
+    },
+    {
+      "route": "/ar/products/category/cat-test-676034",
+      "locale": "ar",
+      "viewport": "desktop",
+      "dir": "rtl",
+      "expectedDir": "rtl",
+      "horizontalOverflow": false,
+      "brokenImages": [],
+      "consoleErrors": [],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "before/desktop/ar-category-detail.png"
+    },
+    {
+      "route": "/ar/products/محصول-نمونه-ادمین-نمونه",
+      "locale": "ar",
+      "viewport": "desktop",
+      "dir": "rtl",
+      "expectedDir": "rtl",
+      "horizontalOverflow": false,
+      "brokenImages": [],
+      "consoleErrors": [],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "before/desktop/ar-product-detail.png"
+    },
+    {
+      "route": "/fa/products",
+      "locale": "fa",
+      "viewport": "tablet",
+      "dir": "rtl",
+      "expectedDir": "rtl",
+      "horizontalOverflow": false,
+      "brokenImages": [],
+      "consoleErrors": [
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 47672c18-c5f7-4167-b680-105d68adcf58",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 745475f0-90b2-43d2-8819-786fe2df575d",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 0ad5068b-a2ea-4bb1-81b5-1e867e576638",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 59aeb32a-14a8-491c-ad90-260572f4b806",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 638c1717-2280-413a-82bf-79d6787d0b7c",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 47a0a7f9-bf5c-47fb-a9c8-720078326b56",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 5c1b8566-789f-4cf2-858d-419af6e3ac8c",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 80e2a776-c8f5-49d2-9459-aa7673f66456",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 5837e5e1-f985-460e-8587-8994df17db88",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 429746d6-04cf-424b-b0df-88e1352c125f",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. fe5dcb97-60fa-4f76-8869-17887fdf777c",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 1d333102-d621-4a73-9e19-8a03957e97bc",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. ec682518-771f-4194-a37b-20b842b36e77",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. eaa3dd7b-f789-47c3-be8c-2f830723a3f2",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 6e522dd0-735b-4d86-ae95-b76dd934247d"
+      ],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "before/tablet/fa-products-list.png"
+    },
+    {
+      "route": "/fa/products/category",
+      "locale": "fa",
+      "viewport": "tablet",
+      "dir": "rtl",
+      "expectedDir": "rtl",
+      "horizontalOverflow": false,
+      "brokenImages": [],
+      "consoleErrors": [],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "before/tablet/fa-categories-index.png"
+    },
+    {
+      "route": "/fa/products/category/cat-test-676034",
+      "locale": "fa",
+      "viewport": "tablet",
+      "dir": "rtl",
+      "expectedDir": "rtl",
+      "horizontalOverflow": false,
+      "brokenImages": [],
+      "consoleErrors": [],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "before/tablet/fa-category-detail.png"
+    },
+    {
+      "route": "/fa/products/محصول-نمونه-ادمین-نمونه",
+      "locale": "fa",
+      "viewport": "tablet",
+      "dir": "rtl",
+      "expectedDir": "rtl",
+      "horizontalOverflow": false,
+      "brokenImages": [],
+      "consoleErrors": [],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "before/tablet/fa-product-detail.png"
+    },
+    {
+      "route": "/en/products",
+      "locale": "en",
+      "viewport": "tablet",
+      "dir": "ltr",
+      "expectedDir": "ltr",
+      "horizontalOverflow": false,
+      "brokenImages": [],
+      "consoleErrors": [
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 47672c18-c5f7-4167-b680-105d68adcf58",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 745475f0-90b2-43d2-8819-786fe2df575d",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 0ad5068b-a2ea-4bb1-81b5-1e867e576638",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 59aeb32a-14a8-491c-ad90-260572f4b806",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 638c1717-2280-413a-82bf-79d6787d0b7c",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 47a0a7f9-bf5c-47fb-a9c8-720078326b56",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 5c1b8566-789f-4cf2-858d-419af6e3ac8c",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 80e2a776-c8f5-49d2-9459-aa7673f66456",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 5837e5e1-f985-460e-8587-8994df17db88",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 429746d6-04cf-424b-b0df-88e1352c125f",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. fe5dcb97-60fa-4f76-8869-17887fdf777c",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 1d333102-d621-4a73-9e19-8a03957e97bc",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. ec682518-771f-4194-a37b-20b842b36e77",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. eaa3dd7b-f789-47c3-be8c-2f830723a3f2",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 6e522dd0-735b-4d86-ae95-b76dd934247d",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 47672c18-c5f7-4167-b680-105d68adcf58",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 745475f0-90b2-43d2-8819-786fe2df575d",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 0ad5068b-a2ea-4bb1-81b5-1e867e576638",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 59aeb32a-14a8-491c-ad90-260572f4b806",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 638c1717-2280-413a-82bf-79d6787d0b7c",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 47a0a7f9-bf5c-47fb-a9c8-720078326b56",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 5c1b8566-789f-4cf2-858d-419af6e3ac8c",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 80e2a776-c8f5-49d2-9459-aa7673f66456",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 5837e5e1-f985-460e-8587-8994df17db88",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 429746d6-04cf-424b-b0df-88e1352c125f",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. fe5dcb97-60fa-4f76-8869-17887fdf777c",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 1d333102-d621-4a73-9e19-8a03957e97bc",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. ec682518-771f-4194-a37b-20b842b36e77",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. eaa3dd7b-f789-47c3-be8c-2f830723a3f2",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 6e522dd0-735b-4d86-ae95-b76dd934247d"
+      ],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "before/tablet/en-products-list.png"
+    },
+    {
+      "route": "/en/products/category",
+      "locale": "en",
+      "viewport": "tablet",
+      "dir": "ltr",
+      "expectedDir": "ltr",
+      "horizontalOverflow": false,
+      "brokenImages": [],
+      "consoleErrors": [],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "before/tablet/en-categories-index.png"
+    },
+    {
+      "route": "/en/products/category/cat-test-676034",
+      "locale": "en",
+      "viewport": "tablet",
+      "dir": "ltr",
+      "expectedDir": "ltr",
+      "horizontalOverflow": false,
+      "brokenImages": [],
+      "consoleErrors": [],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "before/tablet/en-category-detail.png"
+    },
+    {
+      "route": "/en/products/محصول-نمونه-ادمین-نمونه",
+      "locale": "en",
+      "viewport": "tablet",
+      "dir": "ltr",
+      "expectedDir": "ltr",
+      "horizontalOverflow": false,
+      "brokenImages": [],
+      "consoleErrors": [],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "before/tablet/en-product-detail.png"
+    },
+    {
+      "route": "/ar/products",
+      "locale": "ar",
+      "viewport": "tablet",
+      "dir": "rtl",
+      "expectedDir": "rtl",
+      "horizontalOverflow": false,
+      "brokenImages": [],
+      "consoleErrors": [
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 47672c18-c5f7-4167-b680-105d68adcf58",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 745475f0-90b2-43d2-8819-786fe2df575d",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 0ad5068b-a2ea-4bb1-81b5-1e867e576638",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 59aeb32a-14a8-491c-ad90-260572f4b806",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 638c1717-2280-413a-82bf-79d6787d0b7c",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 47a0a7f9-bf5c-47fb-a9c8-720078326b56",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 5c1b8566-789f-4cf2-858d-419af6e3ac8c",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 80e2a776-c8f5-49d2-9459-aa7673f66456",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 5837e5e1-f985-460e-8587-8994df17db88",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 429746d6-04cf-424b-b0df-88e1352c125f",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. fe5dcb97-60fa-4f76-8869-17887fdf777c",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 1d333102-d621-4a73-9e19-8a03957e97bc",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. ec682518-771f-4194-a37b-20b842b36e77",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. eaa3dd7b-f789-47c3-be8c-2f830723a3f2",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 6e522dd0-735b-4d86-ae95-b76dd934247d",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 47672c18-c5f7-4167-b680-105d68adcf58",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 745475f0-90b2-43d2-8819-786fe2df575d",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 0ad5068b-a2ea-4bb1-81b5-1e867e576638",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 59aeb32a-14a8-491c-ad90-260572f4b806",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 638c1717-2280-413a-82bf-79d6787d0b7c",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 47a0a7f9-bf5c-47fb-a9c8-720078326b56",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 5c1b8566-789f-4cf2-858d-419af6e3ac8c",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 80e2a776-c8f5-49d2-9459-aa7673f66456",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 5837e5e1-f985-460e-8587-8994df17db88",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 429746d6-04cf-424b-b0df-88e1352c125f",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. fe5dcb97-60fa-4f76-8869-17887fdf777c",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 1d333102-d621-4a73-9e19-8a03957e97bc",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. ec682518-771f-4194-a37b-20b842b36e77",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. eaa3dd7b-f789-47c3-be8c-2f830723a3f2",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 6e522dd0-735b-4d86-ae95-b76dd934247d"
+      ],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "before/tablet/ar-products-list.png"
+    },
+    {
+      "route": "/ar/products/category",
+      "locale": "ar",
+      "viewport": "tablet",
+      "dir": "rtl",
+      "expectedDir": "rtl",
+      "horizontalOverflow": false,
+      "brokenImages": [],
+      "consoleErrors": [],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "before/tablet/ar-categories-index.png"
+    },
+    {
+      "route": "/ar/products/category/cat-test-676034",
+      "locale": "ar",
+      "viewport": "tablet",
+      "dir": "rtl",
+      "expectedDir": "rtl",
+      "horizontalOverflow": false,
+      "brokenImages": [],
+      "consoleErrors": [],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "before/tablet/ar-category-detail.png"
+    },
+    {
+      "route": "/ar/products/محصول-نمونه-ادمین-نمونه",
+      "locale": "ar",
+      "viewport": "tablet",
+      "dir": "rtl",
+      "expectedDir": "rtl",
+      "horizontalOverflow": false,
+      "brokenImages": [],
+      "consoleErrors": [],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "before/tablet/ar-product-detail.png"
+    },
+    {
+      "route": "/fa/products",
+      "locale": "fa",
+      "viewport": "mobile",
+      "dir": "rtl",
+      "expectedDir": "rtl",
+      "horizontalOverflow": false,
+      "brokenImages": [],
+      "consoleErrors": [
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 47672c18-c5f7-4167-b680-105d68adcf58",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 745475f0-90b2-43d2-8819-786fe2df575d",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 0ad5068b-a2ea-4bb1-81b5-1e867e576638",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 59aeb32a-14a8-491c-ad90-260572f4b806",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 638c1717-2280-413a-82bf-79d6787d0b7c",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 47a0a7f9-bf5c-47fb-a9c8-720078326b56",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 5c1b8566-789f-4cf2-858d-419af6e3ac8c",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 80e2a776-c8f5-49d2-9459-aa7673f66456",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 5837e5e1-f985-460e-8587-8994df17db88",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 429746d6-04cf-424b-b0df-88e1352c125f",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. fe5dcb97-60fa-4f76-8869-17887fdf777c",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 1d333102-d621-4a73-9e19-8a03957e97bc",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. ec682518-771f-4194-a37b-20b842b36e77",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. eaa3dd7b-f789-47c3-be8c-2f830723a3f2",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 6e522dd0-735b-4d86-ae95-b76dd934247d",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 47672c18-c5f7-4167-b680-105d68adcf58",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 745475f0-90b2-43d2-8819-786fe2df575d",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 0ad5068b-a2ea-4bb1-81b5-1e867e576638",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 59aeb32a-14a8-491c-ad90-260572f4b806",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 638c1717-2280-413a-82bf-79d6787d0b7c",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 47a0a7f9-bf5c-47fb-a9c8-720078326b56",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 5c1b8566-789f-4cf2-858d-419af6e3ac8c",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 80e2a776-c8f5-49d2-9459-aa7673f66456",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 5837e5e1-f985-460e-8587-8994df17db88",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 429746d6-04cf-424b-b0df-88e1352c125f",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. fe5dcb97-60fa-4f76-8869-17887fdf777c",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 1d333102-d621-4a73-9e19-8a03957e97bc",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. ec682518-771f-4194-a37b-20b842b36e77",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. eaa3dd7b-f789-47c3-be8c-2f830723a3f2",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 6e522dd0-735b-4d86-ae95-b76dd934247d"
+      ],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "before/mobile/fa-products-list.png"
+    },
+    {
+      "route": "/fa/products/category",
+      "locale": "fa",
+      "viewport": "mobile",
+      "dir": "rtl",
+      "expectedDir": "rtl",
+      "horizontalOverflow": false,
+      "brokenImages": [],
+      "consoleErrors": [],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "before/mobile/fa-categories-index.png"
+    },
+    {
+      "route": "/fa/products/category/cat-test-676034",
+      "locale": "fa",
+      "viewport": "mobile",
+      "dir": "rtl",
+      "expectedDir": "rtl",
+      "horizontalOverflow": false,
+      "brokenImages": [],
+      "consoleErrors": [],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "before/mobile/fa-category-detail.png"
+    },
+    {
+      "route": "/fa/products/محصول-نمونه-ادمین-نمونه",
+      "locale": "fa",
+      "viewport": "mobile",
+      "dir": "rtl",
+      "expectedDir": "rtl",
+      "horizontalOverflow": false,
+      "brokenImages": [],
+      "consoleErrors": [],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "before/mobile/fa-product-detail.png"
+    },
+    {
+      "route": "/en/products",
+      "locale": "en",
+      "viewport": "mobile",
+      "dir": "ltr",
+      "expectedDir": "ltr",
+      "horizontalOverflow": false,
+      "brokenImages": [],
+      "consoleErrors": [
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 47672c18-c5f7-4167-b680-105d68adcf58",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 745475f0-90b2-43d2-8819-786fe2df575d",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 0ad5068b-a2ea-4bb1-81b5-1e867e576638",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 59aeb32a-14a8-491c-ad90-260572f4b806",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 638c1717-2280-413a-82bf-79d6787d0b7c",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 47a0a7f9-bf5c-47fb-a9c8-720078326b56",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 5c1b8566-789f-4cf2-858d-419af6e3ac8c",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 80e2a776-c8f5-49d2-9459-aa7673f66456",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 5837e5e1-f985-460e-8587-8994df17db88",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 429746d6-04cf-424b-b0df-88e1352c125f",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. fe5dcb97-60fa-4f76-8869-17887fdf777c",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 1d333102-d621-4a73-9e19-8a03957e97bc",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. ec682518-771f-4194-a37b-20b842b36e77",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. eaa3dd7b-f789-47c3-be8c-2f830723a3f2",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 6e522dd0-735b-4d86-ae95-b76dd934247d",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 47672c18-c5f7-4167-b680-105d68adcf58",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 745475f0-90b2-43d2-8819-786fe2df575d",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 0ad5068b-a2ea-4bb1-81b5-1e867e576638",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 59aeb32a-14a8-491c-ad90-260572f4b806",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 638c1717-2280-413a-82bf-79d6787d0b7c",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 47a0a7f9-bf5c-47fb-a9c8-720078326b56",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 5c1b8566-789f-4cf2-858d-419af6e3ac8c",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 80e2a776-c8f5-49d2-9459-aa7673f66456",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 5837e5e1-f985-460e-8587-8994df17db88",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 429746d6-04cf-424b-b0df-88e1352c125f",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. fe5dcb97-60fa-4f76-8869-17887fdf777c",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 1d333102-d621-4a73-9e19-8a03957e97bc",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. ec682518-771f-4194-a37b-20b842b36e77",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. eaa3dd7b-f789-47c3-be8c-2f830723a3f2",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 6e522dd0-735b-4d86-ae95-b76dd934247d"
+      ],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "before/mobile/en-products-list.png"
+    },
+    {
+      "route": "/en/products/category",
+      "locale": "en",
+      "viewport": "mobile",
+      "dir": "ltr",
+      "expectedDir": "ltr",
+      "horizontalOverflow": false,
+      "brokenImages": [],
+      "consoleErrors": [],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "before/mobile/en-categories-index.png"
+    },
+    {
+      "route": "/en/products/category/cat-test-676034",
+      "locale": "en",
+      "viewport": "mobile",
+      "dir": "ltr",
+      "expectedDir": "ltr",
+      "horizontalOverflow": false,
+      "brokenImages": [],
+      "consoleErrors": [],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "before/mobile/en-category-detail.png"
+    },
+    {
+      "route": "/en/products/محصول-نمونه-ادمین-نمونه",
+      "locale": "en",
+      "viewport": "mobile",
+      "dir": "ltr",
+      "expectedDir": "ltr",
+      "horizontalOverflow": false,
+      "brokenImages": [],
+      "consoleErrors": [],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "before/mobile/en-product-detail.png"
+    },
+    {
+      "route": "/ar/products",
+      "locale": "ar",
+      "viewport": "mobile",
+      "dir": "rtl",
+      "expectedDir": "rtl",
+      "horizontalOverflow": false,
+      "brokenImages": [],
+      "consoleErrors": [
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 47672c18-c5f7-4167-b680-105d68adcf58",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 745475f0-90b2-43d2-8819-786fe2df575d",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 0ad5068b-a2ea-4bb1-81b5-1e867e576638",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 59aeb32a-14a8-491c-ad90-260572f4b806",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 638c1717-2280-413a-82bf-79d6787d0b7c",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 47a0a7f9-bf5c-47fb-a9c8-720078326b56",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 5c1b8566-789f-4cf2-858d-419af6e3ac8c",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 80e2a776-c8f5-49d2-9459-aa7673f66456",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 5837e5e1-f985-460e-8587-8994df17db88",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 429746d6-04cf-424b-b0df-88e1352c125f",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. fe5dcb97-60fa-4f76-8869-17887fdf777c",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 1d333102-d621-4a73-9e19-8a03957e97bc",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. ec682518-771f-4194-a37b-20b842b36e77",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. eaa3dd7b-f789-47c3-be8c-2f830723a3f2",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 6e522dd0-735b-4d86-ae95-b76dd934247d",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 47672c18-c5f7-4167-b680-105d68adcf58",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 745475f0-90b2-43d2-8819-786fe2df575d",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 0ad5068b-a2ea-4bb1-81b5-1e867e576638",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 59aeb32a-14a8-491c-ad90-260572f4b806",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 638c1717-2280-413a-82bf-79d6787d0b7c",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 47a0a7f9-bf5c-47fb-a9c8-720078326b56",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 5c1b8566-789f-4cf2-858d-419af6e3ac8c",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 80e2a776-c8f5-49d2-9459-aa7673f66456",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 5837e5e1-f985-460e-8587-8994df17db88",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 429746d6-04cf-424b-b0df-88e1352c125f",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. fe5dcb97-60fa-4f76-8869-17887fdf777c",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 1d333102-d621-4a73-9e19-8a03957e97bc",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. ec682518-771f-4194-a37b-20b842b36e77",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. eaa3dd7b-f789-47c3-be8c-2f830723a3f2",
+        "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. 6e522dd0-735b-4d86-ae95-b76dd934247d"
+      ],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "before/mobile/ar-products-list.png"
+    },
+    {
+      "route": "/ar/products/category",
+      "locale": "ar",
+      "viewport": "mobile",
+      "dir": "rtl",
+      "expectedDir": "rtl",
+      "horizontalOverflow": false,
+      "brokenImages": [],
+      "consoleErrors": [],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "before/mobile/ar-categories-index.png"
+    },
+    {
+      "route": "/ar/products/category/cat-test-676034",
+      "locale": "ar",
+      "viewport": "mobile",
+      "dir": "rtl",
+      "expectedDir": "rtl",
+      "horizontalOverflow": false,
+      "brokenImages": [],
+      "consoleErrors": [],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "before/mobile/ar-category-detail.png"
+    },
+    {
+      "route": "/ar/products/محصول-نمونه-ادمین-نمونه",
+      "locale": "ar",
+      "viewport": "mobile",
+      "dir": "rtl",
+      "expectedDir": "rtl",
+      "horizontalOverflow": false,
+      "brokenImages": [],
+      "consoleErrors": [],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "before/mobile/ar-product-detail.png"
+    }
+  ],
+  "interactiveQa": {
+    "initialCards": 12,
+    "afterSearchUrl": "http://localhost:3000/fa/products",
+    "afterSearchCards": 1,
+    "afterSortUrl": "http://localhost:3000/fa/products?ordering=-created_at",
+    "afterFeaturedUrl": "http://localhost:3000/fa/products?featured=true&ordering=-created_at",
+    "afterFeaturedCards": 6,
+    "navigatedUrl": "http://localhost:3000/fa/products/%D9%85%D8%AD%D8%B5%D9%88%D9%84-%D9%86%D9%85%D9%88%D9%86%D9%87-%D8%A7%D8%AF%D9%85%DB%8C%D9%86-%D9%86%D9%85%D9%88%D9%86%D9%87"
+  }
+}

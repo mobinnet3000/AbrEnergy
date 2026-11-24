@@ -151,7 +151,7 @@ describe('Phase 11 — hero visual experience', () => {
     const h1 = container.querySelector('h1');
     expect(h1?.textContent?.replace(/\s+/g, '')).toBe('طلوعآفتاب،ازخانهشماست');
     expect(container.querySelectorAll('h1')).toHaveLength(1);
-    expect(h1?.className).toContain('hero-slogan-display');
+    expect(h1?.className).toContain('font-heading');
     expect(screen.getByTestId('hero-slogan')).toBeTruthy();
   });
 
@@ -191,25 +191,22 @@ describe('Phase 11 — product showcase', () => {
     ];
   }
 
-  it('3. renders the active spotlight with title, detail CTA, and rail', () => {
+  it('3. renders the featured grid with title and detail CTA', () => {
     mocks.featured = { data: { results: twoProducts() }, isLoading: false };
     render(<FeaturedProductsSection />);
-    const spotlight = screen.getByTestId('featured-spotlight');
-    expect(within(spotlight).getByText('پنل خورشیدی ۵۵۰ وات')).toBeTruthy();
+    const grid = screen.getByTestId('featured-grid');
+    expect(within(grid).getByText('پنل خورشیدی ۵۵۰ وات')).toBeTruthy();
     expect(
-      spotlight.querySelector('a[href="/products/panel-550"]'),
+      grid.querySelector('a[href="/products/panel-550"]'),
     ).toBeTruthy();
-    expect(screen.getByTestId('featured-rail')).toBeTruthy();
   });
 
   it('4. shows discounted pricing struck-through with the backend badge', () => {
     mocks.featured = { data: { results: twoProducts() }, isLoading: false };
     const { container } = render(<FeaturedProductsSection />);
-    const spotlight = screen.getByTestId('featured-spotlight');
-    // Second product is discounted: navigate the spotlight to it.
-    fireEvent.click(within(spotlight).getByLabelText('بعدی — پنل خورشیدی ۵۵۰ وات'));
-    expect(within(spotlight).getByText('اینورتر ۵ کیلووات')).toBeTruthy();
-    expect(container.querySelector('[data-testid="featured-spotlight"] .line-through')).toBeTruthy();
+    const grid = screen.getByTestId('featured-grid');
+    expect(within(grid).getByText('اینورتر ۵ کیلووات')).toBeTruthy();
+    expect(container.querySelector('[data-testid="featured-grid"] .line-through')).toBeTruthy();
   });
 
   it('5. shows the contact price note without inventing a number', () => {
@@ -217,15 +214,15 @@ describe('Phase 11 — product showcase', () => {
       data: {
         results: [
           product({ price: { state: 'contact_for_price', currency: 'IRR' } }),
-          product({ id: 'p-2', title: 'اینورتر ۵ کیلووات', slug: 'inverter-5k' }),
+          product({ id: 'p-2', title: 'اینورتر ۵ کیلووات', slug: 'inverter-5k', price: { state: 'contact_for_price', currency: 'IRR' } }),
         ],
       },
       isLoading: false,
     };
     const { container } = render(<FeaturedProductsSection />);
-    const spotlight = container.querySelector('[data-testid="featured-spotlight"]');
-    expect(within(spotlight as HTMLElement).getByText('برای اطلاع از قیمت تماس بگیرید')).toBeTruthy();
-    expect(spotlight?.textContent).not.toMatch(/تومان/);
+    const grid = container.querySelector('[data-testid="featured-grid"]');
+    expect(within(grid as HTMLElement).getAllByText('برای اطلاع از قیمت تماس بگیرید').length).toBeGreaterThanOrEqual(1);
+    expect(grid?.textContent).not.toMatch(/تومان/);
   });
 
   it('6. exposes no pricing at all for hidden prices', () => {
@@ -233,35 +230,31 @@ describe('Phase 11 — product showcase', () => {
       data: {
         results: [
           product({ price: { state: 'hidden', currency: 'IRR' } }),
-          product({ id: 'p-2', title: 'اینورتر ۵ کیلووات', slug: 'inverter-5k' }),
+          product({ id: 'p-2', title: 'اینورتر ۵ کیلووات', slug: 'inverter-5k', price: { state: 'hidden', currency: 'IRR' } }),
         ],
       },
       isLoading: false,
     };
     const { container } = render(<FeaturedProductsSection />);
-    const spotlight = container.querySelector('[data-testid="featured-spotlight"]');
-    expect(spotlight?.textContent).not.toMatch(/تومان/);
-    expect(spotlight?.querySelector('.line-through')).toBeNull();
+    const grid = container.querySelector('[data-testid="featured-grid"]');
+    expect(grid?.textContent).not.toMatch(/تومان/);
+    expect(grid?.querySelector('.line-through')).toBeNull();
   });
 
-  it('7. navigates next/previous through the spotlight with wrap-around', () => {
+  it('7. renders multiple products in a responsive grid without carousel clipping', () => {
     mocks.featured = { data: { results: twoProducts() }, isLoading: false };
     render(<FeaturedProductsSection />);
-    const spotlight = screen.getByTestId('featured-spotlight');
-    fireEvent.click(within(spotlight).getByLabelText('بعدی — پنل خورشیدی ۵۵۰ وات'));
-    expect(within(screen.getByTestId('featured-spotlight')).getByText('اینورتر ۵ کیلووات')).toBeTruthy();
-    fireEvent.click(within(screen.getByTestId('featured-spotlight')).getByLabelText('بعدی — اینورتر ۵ کیلووات'));
-    // Wraps back to the first product.
-    expect(within(screen.getByTestId('featured-spotlight')).getByText('پنل خورشیدی ۵۵۰ وات')).toBeTruthy();
-    fireEvent.click(within(screen.getByTestId('featured-spotlight')).getByLabelText('قبلی — پنل خورشیدی ۵۵۰ وات'));
-    expect(within(screen.getByTestId('featured-spotlight')).getByText('اینورتر ۵ کیلووات')).toBeTruthy();
+    const grid = screen.getByTestId('featured-grid');
+    expect(within(grid).getByText('پنل خورشیدی ۵۵۰ وات')).toBeTruthy();
+    expect(within(grid).getByText('اینورتر ۵ کیلووات')).toBeTruthy();
+    expect(grid.querySelectorAll('article')).toHaveLength(2);
   });
 
   it('8. hides the showcase when there are no featured products', () => {
     mocks.featured = { data: { results: [] }, isLoading: false };
     const { container } = render(<FeaturedProductsSection />);
     expect(container.querySelector('[data-testid="featured-products"]')).toBeNull();
-    expect(container.querySelector('[data-testid="featured-spotlight"]')).toBeNull();
+    expect(container.querySelector('[data-testid="featured-grid"]')).toBeNull();
   });
 
   it('9. renders nothing when the CMS disables the section', () => {
@@ -273,32 +266,19 @@ describe('Phase 11 — product showcase', () => {
     expect(container.innerHTML).toBe('');
   });
 
-  it('19. exposes carousel semantics, labelled controls, and active state', () => {
+  it('19. exposes accessible product links and headings in the grid', () => {
     mocks.featured = { data: { results: twoProducts() }, isLoading: false };
     render(<FeaturedProductsSection />);
-    const rail = screen.getByTestId('featured-rail');
-    expect(rail.getAttribute('role')).toBe('region');
-    expect(rail.getAttribute('aria-roledescription')).toBe('carousel');
-    const spotlight = screen.getByTestId('featured-spotlight');
-    expect(within(spotlight).getByLabelText('بعدی — پنل خورشیدی ۵۵۰ وات')).toBeTruthy();
-    // Active dot carries aria-current; counter is a live region.
-    const dots = spotlight.querySelectorAll('button[aria-current="true"]');
-    expect(dots.length).toBe(1);
-    expect(spotlight.querySelector('[aria-live="polite"]')?.textContent).toContain('1 / 2');
+    const grid = screen.getByTestId('featured-grid');
+    expect(grid.querySelectorAll('a[href^="/products/"]').length).toBeGreaterThanOrEqual(2);
   });
 
-  it('20. scrolls instantly on the rail when reduced motion is preferred', () => {
+  it('20. renders all featured products immediately when reduced motion is preferred', () => {
     motionCtl.reduce = true;
     mocks.featured = { data: { results: twoProducts() }, isLoading: false };
-    const spy = vi.fn();
-    Element.prototype.scrollBy = spy;
     render(<FeaturedProductsSection />);
-    const region = screen.getByTestId('featured-rail');
-    Object.defineProperty(region, 'clientWidth', { value: 500, configurable: true });
-    fireEvent.click(screen.getByLabelText('بعدی'));
-    expect(spy).toHaveBeenCalledWith({ left: -400, behavior: 'auto' });
-    // Spotlight still paints the active product without motion.
-    expect(within(screen.getByTestId('featured-spotlight')).getByText('پنل خورشیدی ۵۵۰ وات')).toBeTruthy();
+    expect(within(screen.getByTestId('featured-grid')).getByText('پنل خورشیدی ۵۵۰ وات')).toBeTruthy();
+    expect(within(screen.getByTestId('featured-grid')).getByText('اینورتر ۵ کیلووات')).toBeTruthy();
   });
 });
 

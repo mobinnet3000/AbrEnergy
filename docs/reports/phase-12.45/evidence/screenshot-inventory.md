@@ -1,0 +1,45 @@
+# فهرست اسکرین‌شات‌های فاز ۱۲.۴۵ (Products & Catalog Visual Redesign)
+
+- تعداد کل اسکرین‌شات‌های `before`: **۳۶**
+- تعداد کل اسکرین‌شات‌های `after`: **۳۶**
+- زبان‌ها: `fa` (RTL)، `en` (LTR)، `ar` (RTL)
+- ابعاد: `desktop` (`1440×900`)، `tablet` (`768×1024`)، `mobile` (`390×844`)
+
+| ردیف | مسیر | زبان | Viewport | جهت | Overflow | تصویر خراب | خطای کنسول | فایل Before | فایل After |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 1 | `/fa/products` | `fa` | `desktop` | `rtl` | NO | 0 | 0 | [before/desktop/fa-products-list.png](../before/desktop/fa-products-list.png) | [after/desktop/fa-products-list.png](../after/desktop/fa-products-list.png) |
+| 2 | `/fa/products` | `fa` | `tablet` | `rtl` | NO | 0 | 0 | [before/tablet/fa-products-list.png](../before/tablet/fa-products-list.png) | [after/tablet/fa-products-list.png](../after/tablet/fa-products-list.png) |
+| 3 | `/fa/products` | `fa` | `mobile` | `rtl` | NO | 0 | 0 | [before/mobile/fa-products-list.png](../before/mobile/fa-products-list.png) | [after/mobile/fa-products-list.png](../after/mobile/fa-products-list.png) |
+| 4 | `/fa/products/category` | `fa` | `desktop` | `rtl` | NO | 0 | 0 | [before/desktop/fa-categories-index.png](../before/desktop/fa-categories-index.png) | [after/desktop/fa-categories-index.png](../after/desktop/fa-categories-index.png) |
+| 5 | `/fa/products/category` | `fa` | `tablet` | `rtl` | NO | 0 | 0 | [before/tablet/fa-categories-index.png](../before/tablet/fa-categories-index.png) | [after/tablet/fa-categories-index.png](../after/tablet/fa-categories-index.png) |
+| 6 | `/fa/products/category` | `fa` | `mobile` | `rtl` | NO | 0 | 0 | [before/mobile/fa-categories-index.png](../before/mobile/fa-categories-index.png) | [after/mobile/fa-categories-index.png](../after/mobile/fa-categories-index.png) |
+| 7 | `/fa/products/category/cat-test-676034` | `fa` | `desktop` | `rtl` | NO | 0 | 0 | [before/desktop/fa-category-detail.png](../before/desktop/fa-category-detail.png) | [after/desktop/fa-category-detail.png](../after/desktop/fa-category-detail.png) |
+| 8 | `/fa/products/category/cat-test-676034` | `fa` | `tablet` | `rtl` | NO | 0 | 0 | [before/tablet/fa-category-detail.png](../before/tablet/fa-category-detail.png) | [after/tablet/fa-category-detail.png](../after/tablet/fa-category-detail.png) |
+| 9 | `/fa/products/category/cat-test-676034` | `fa` | `mobile` | `rtl` | NO | 0 | 0 | [before/mobile/fa-category-detail.png](../before/mobile/fa-category-detail.png) | [after/mobile/fa-category-detail.png](../after/mobile/fa-category-detail.png) |
+| 10 | `/fa/products/محصول-نمونه-ادمین-نمونه` | `fa` | `desktop` | `rtl` | NO | 0 | 0 | [before/desktop/fa-product-detail.png](../before/desktop/fa-product-detail.png) | [after/desktop/fa-product-detail.png](../after/desktop/fa-product-detail.png) |
+| 11 | `/fa/products/محصول-نمونه-ادمین-نمونه` | `fa` | `tablet` | `rtl` | NO | 0 | 0 | [before/tablet/fa-product-detail.png](../before/tablet/fa-product-detail.png) | [after/tablet/fa-product-detail.png](../after/tablet/fa-product-detail.png) |
+| 12 | `/fa/products/محصول-نمونه-ادمین-نمونه` | `fa` | `mobile` | `rtl` | NO | 0 | 0 | [before/mobile/fa-product-detail.png](../before/mobile/fa-product-detail.png) | [after/mobile/fa-product-detail.png](../after/mobile/fa-product-detail.png) |
+| 13 | `/en/products` | `en` | `desktop` | `ltr` | NO | 0 | 0 | [before/desktop/en-products-list.png](../before/desktop/en-products-list.png) | [after/desktop/en-products-list.png](../after/desktop/en-products-list.png) |
+| 14 | `/en/products` | `en` | `tablet` | `ltr` | NO | 0 | 0 | [before/tablet/en-products-list.png](../before/tablet/en-products-list.png) | [after/tablet/en-products-list.png](../after/tablet/en-products-list.png) |
+| 15 | `/en/products` | `en` | `mobile` | `ltr` | NO | 0 | 0 | [before/mobile/en-products-list.png](../before/mobile/en-products-list.png) | [after/mobile/en-products-list.png](../after/mobile/en-products-list.png) |
+| 16 | `/en/products/category` | `en` | `desktop` | `ltr` | NO | 0 | 0 | [before/desktop/en-categories-index.png](../before/desktop/en-categories-index.png) | [after/desktop/en-categories-index.png](../after/desktop/en-categories-index.png) |
+| 17 | `/en/products/category` | `en` | `tablet` | `ltr` | NO | 0 | 0 | [before/tablet/en-categories-index.png](../before/tablet/en-categories-index.png) | [after/tablet/en-categories-index.png](../after/tablet/en-categories-index.png) |
+| 18 | `/en/products/category` | `en` | `mobile` | `ltr` | NO | 0 | 0 | [before/mobile/en-categories-index.png](../before/mobile/en-categories-index.png) | [after/mobile/en-categories-index.png](../after/mobile/en-categories-index.png) |
+| 19 | `/en/products/category/cat-test-676034` | `en` | `desktop` | `ltr` | NO | 0 | 0 | [before/desktop/en-category-detail.png](../before/desktop/en-category-detail.png) | [after/desktop/en-category-detail.png](../after/desktop/en-category-detail.png) |
+| 20 | `/en/products/category/cat-test-676034` | `en` | `tablet` | `ltr` | NO | 0 | 0 | [before/tablet/en-category-detail.png](../before/tablet/en-category-detail.png) | [after/tablet/en-category-detail.png](../after/tablet/en-category-detail.png) |
+| 21 | `/en/products/category/cat-test-676034` | `en` | `mobile` | `ltr` | NO | 0 | 0 | [before/mobile/en-category-detail.png](../before/mobile/en-category-detail.png) | [after/mobile/en-category-detail.png](../after/mobile/en-category-detail.png) |
+| 22 | `/en/products/محصول-نمونه-ادمین-نمونه` | `en` | `desktop` | `ltr` | NO | 0 | 0 | [before/desktop/en-product-detail.png](../before/desktop/en-product-detail.png) | [after/desktop/en-product-detail.png](../after/desktop/en-product-detail.png) |
+| 23 | `/en/products/محصول-نمونه-ادمین-نمونه` | `en` | `tablet` | `ltr` | NO | 0 | 0 | [before/tablet/en-product-detail.png](../before/tablet/en-product-detail.png) | [after/tablet/en-product-detail.png](../after/tablet/en-product-detail.png) |
+| 24 | `/en/products/محصول-نمونه-ادمین-نمونه` | `en` | `mobile` | `ltr` | NO | 0 | 0 | [before/mobile/en-product-detail.png](../before/mobile/en-product-detail.png) | [after/mobile/en-product-detail.png](../after/mobile/en-product-detail.png) |
+| 25 | `/ar/products` | `ar` | `desktop` | `rtl` | NO | 0 | 0 | [before/desktop/ar-products-list.png](../before/desktop/ar-products-list.png) | [after/desktop/ar-products-list.png](../after/desktop/ar-products-list.png) |
+| 26 | `/ar/products` | `ar` | `tablet` | `rtl` | NO | 0 | 0 | [before/tablet/ar-products-list.png](../before/tablet/ar-products-list.png) | [after/tablet/ar-products-list.png](../after/tablet/ar-products-list.png) |
+| 27 | `/ar/products` | `ar` | `mobile` | `rtl` | NO | 0 | 0 | [before/mobile/ar-products-list.png](../before/mobile/ar-products-list.png) | [after/mobile/ar-products-list.png](../after/mobile/ar-products-list.png) |
+| 28 | `/ar/products/category` | `ar` | `desktop` | `rtl` | NO | 0 | 0 | [before/desktop/ar-categories-index.png](../before/desktop/ar-categories-index.png) | [after/desktop/ar-categories-index.png](../after/desktop/ar-categories-index.png) |
+| 29 | `/ar/products/category` | `ar` | `tablet` | `rtl` | NO | 0 | 0 | [before/tablet/ar-categories-index.png](../before/tablet/ar-categories-index.png) | [after/tablet/ar-categories-index.png](../after/tablet/ar-categories-index.png) |
+| 30 | `/ar/products/category` | `ar` | `mobile` | `rtl` | NO | 0 | 0 | [before/mobile/ar-categories-index.png](../before/mobile/ar-categories-index.png) | [after/mobile/ar-categories-index.png](../after/mobile/ar-categories-index.png) |
+| 31 | `/ar/products/category/cat-test-676034` | `ar` | `desktop` | `rtl` | NO | 0 | 0 | [before/desktop/ar-category-detail.png](../before/desktop/ar-category-detail.png) | [after/desktop/ar-category-detail.png](../after/desktop/ar-category-detail.png) |
+| 32 | `/ar/products/category/cat-test-676034` | `ar` | `tablet` | `rtl` | NO | 0 | 0 | [before/tablet/ar-category-detail.png](../before/tablet/ar-category-detail.png) | [after/tablet/ar-category-detail.png](../after/tablet/ar-category-detail.png) |
+| 33 | `/ar/products/category/cat-test-676034` | `ar` | `mobile` | `rtl` | NO | 0 | 0 | [before/mobile/ar-category-detail.png](../before/mobile/ar-category-detail.png) | [after/mobile/ar-category-detail.png](../after/mobile/ar-category-detail.png) |
+| 34 | `/ar/products/محصول-نمونه-ادمین-نمونه` | `ar` | `desktop` | `rtl` | NO | 0 | 0 | [before/desktop/ar-product-detail.png](../before/desktop/ar-product-detail.png) | [after/desktop/ar-product-detail.png](../after/desktop/ar-product-detail.png) |
+| 35 | `/ar/products/محصول-نمونه-ادمین-نمونه` | `ar` | `tablet` | `rtl` | NO | 0 | 0 | [before/tablet/ar-product-detail.png](../before/tablet/ar-product-detail.png) | [after/tablet/ar-product-detail.png](../after/tablet/ar-product-detail.png) |
+| 36 | `/ar/products/محصول-نمونه-ادمین-نمونه` | `ar` | `mobile` | `rtl` | NO | 0 | 0 | [before/mobile/ar-product-detail.png](../before/mobile/ar-product-detail.png) | [after/mobile/ar-product-detail.png](../after/mobile/ar-product-detail.png) |

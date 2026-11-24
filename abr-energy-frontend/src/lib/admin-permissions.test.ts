@@ -47,14 +47,18 @@ describe('admin permissions (UI shaping only — backend remains authoritative)'
     expect(canManageProducts('customer')).toBe(false);
   });
 
-  it('gates homepage and content to content & seo managers', () => {
+  it('gates homepage and content strictly to content managers (not seo_manager or product_manager)', () => {
     expect(canManageHomepage('super_admin')).toBe(true);
+    expect(canManageHomepage('website_admin')).toBe(true);
     expect(canManageHomepage('content_manager')).toBe(true);
-    expect(canManageHomepage('seo_manager')).toBe(true);
+    expect(canManageHomepage('seo_manager')).toBe(false);
+    expect(canManageHomepage('product_manager')).toBe(false);
     expect(canManageHomepage('engineer')).toBe(false);
     expect(canManageHomepage('customer')).toBe(false);
 
     expect(canManageContent('content_manager')).toBe(true);
+    expect(canManageContent('seo_manager')).toBe(false);
+    expect(canManageContent('product_manager')).toBe(false);
     expect(canManageContent('customer')).toBe(false);
   });
 
@@ -105,16 +109,18 @@ describe('admin permissions (UI shaping only — backend remains authoritative)'
     expect(canViewAdminItem([...restricted], null)).toBe(false);
   });
 
-  it('Phase 10.1 (E-01/I-01, Option A) — services/projects CMS surfaces stay visible to content_manager', () => {
+  it('Phase 10.1 / 12.37 — services/projects CMS surfaces stay visible to content_manager and hidden from non-content roles', () => {
     // Backend writes for services/projects are gated by IsContentManager, so
-    // the CMS UI must keep offering these workflows to content_manager (no
-    // admin-only role restriction on the nav entries, shell admitted).
+    // the CMS UI keeps offering these workflows to content_manager while
+    // hiding them from unrelated staff roles (engineer, product_manager, etc.).
     const entries = adminNavSections.flatMap((s) => s.items);
     for (const href of ['/admin/services', '/admin/projects']) {
       const entry = entries.find((i) => i.href === href);
       expect(entry).toBeDefined();
-      expect(entry!.roles).toBeUndefined();
+      expect(entry!.roles).toEqual(['super_admin', 'website_admin', 'content_manager']);
       expect(canViewAdminItem(entry!.roles, 'content_manager')).toBe(true);
+      expect(canViewAdminItem(entry!.roles, 'engineer')).toBe(false);
+      expect(canViewAdminItem(entry!.roles, 'product_manager')).toBe(false);
     }
     expect(canAccessAdminShell('content_manager')).toBe(true);
   });

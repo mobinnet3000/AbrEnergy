@@ -1,0 +1,262 @@
+﻿node.exe : npm notice run abr-energy-frontend@0.1.0 test
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Users\User.RD-01\AppData\Roa ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (npm notice run ...tend@0.1.0 test:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+npm notice run vitest run
+
+[1m[46m RUN [49m[22m [36mv3.2.7 [39m[90mE:/Ilia Jamali/prog/abar/AbrEnergy/abr-energy-frontend[39m
+
+[90mstderr[2m | src/app/[locale]/admin/articles/article-editors-dirty.test.tsx[2m > [22m[2mArticle new — dirty 
+guard (Phase 9.2)[2m > [22m[2mdirty back-link opens the dialog; Stay keeps edits, Leave navigates once
+[22m[39mNot implemented: navigation to another Document
+
+[90mstderr[2m | src/app/[locale]/admin/projects/project-editors-dirty.test.tsx[2m > [22m[2mProject new — dirty 
+guard (Phase 9.2)[2m > [22m[2mdirty back-link opens the dialog; Stay keeps edits, Leave navigates once
+[22m[39mNot implemented: navigation to another Document
+
+[90mstderr[2m | src/app/[locale]/admin/services/service-editors-dirty.test.tsx[2m > [22m[2mService new — dirty 
+guard (Phase 9.2)[2m > [22m[2mdirty back-link opens the dialog; Stay keeps edits, Leave navigates once
+[22m[39mNot implemented: navigation to another Document
+
+[90mstderr[2m | src/app/[locale]/admin/articles/article-editors-dirty.test.tsx[2m > [22m[2mArticle new — dirty 
+guard (Phase 9.2)[2m > [22m[2mfailed save preserves edits and keeps the form dirty
+[22m[39mNot implemented: navigation to another Document
+
+ [32m✓[39m src/app/[locale]/admin/projects/projects-list.test.tsx [2m([22m[2m12 tests[22m[2m)[22m[33m 2026[2mms[22m[39m
+   [33m[2m✓[22m[39m Admin projects list — search debounce (Phase 9.2)[2m > [22mtyping a search resets the page to 1 [33m 511[2mms[22m[39m
+   [33m[2m✓[22m[39m Admin projects list — featured filter + pagination (Phase 9.2)[2m > [22mfeatured filter is sent, resets the page, and persists across pages [33m 709[2mms[22m[39m
+[90mstderr[2m | src/app/[locale]/admin/projects/project-editors-dirty.test.tsx[2m > [22m[2mProject edit — dirty 
+guard (Phase 9.2)[2m > [22m[2mdirty back-link opens the dialog; Stay keeps edits, Leave navigates once
+[22m[39mNot implemented: navigation to another Document
+
+[90mstderr[2m | src/app/[locale]/admin/services/service-editors-dirty.test.tsx[2m > [22m[2mService edit — dirty 
+guard (Phase 9.2)[2m > [22m[2mdirty back-link opens the dialog; Stay keeps edits, Leave navigates once
+[22m[39mNot implemented: navigation to another Document
+
+[90mstderr[2m | src/app/[locale]/admin/articles/article-editors-dirty.test.tsx[2m > [22m[2mArticle edit — dirty 
+guard (Phase 9.2)[2m > [22m[2mdirty back-link opens the dialog; Stay keeps edits, Leave navigates once
+[22m[39mNot implemented: navigation to another Document
+
+ [32m✓[39m src/app/[locale]/admin/services/services-list.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 2176[2mms[22m[39m
+   [33m[2m✓[22m[39m Admin services list — search debounce (Phase 9.2)[2m > [22mtyping a search resets the page to 1 [33m 601[2mms[22m[39m
+   [33m[2m✓[22m[39m Admin services list — filters + pagination (Phase 9.2)[2m > [22mstatus + featured filters are sent, reset the page, and persist across pages [33m 846[2mms[22m[39m
+ [32m✓[39m src/app/[locale]/admin/projects/projects-list-url.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 1977[2mms[22m[39m
+   [33m[2m✓[22m[39m Projects list — search + featured + pager URL flow (Phase 9.3-A)[2m > [22mfeatured change replaces the URL and resets the page [33m 1205[2mms[22m[39m
+ [32m✓[39m src/app/[locale]/admin/articles/articles-list-url.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 2057[2mms[22m[39m
+   [33m[2m✓[22m[39m Articles list — filter resets page via replace; pager pushes (Phase 9.3-A)[2m > [22mstatus change replaces the URL and drops page=1 [33m 1107[2mms[22m[39m
+   [33m[2m✓[22m[39m Articles list — back/forward reconstructs from the URL (Phase 9.3-A)[2m > [22mexternal URL change restores search + status + page [33m 347[2mms[22m[39m
+ [32m✓[39m src/components/ui/overlay-layering.test.tsx [2m([22m[2m12 tests[22m[2m)[22m[33m 3396[2mms[22m[39m
+   [33m[2m✓[22m[39m PHASE 12.33 — Overlay, Dropdown & Popover Layering Architecture Suite[2m > [22mScenario 1: Select inside a normal dashboard form updates state and closes [33m 802[2mms[22m[39m
+   [33m[2m✓[22m[39m PHASE 12.33 — Overlay, Dropdown & Popover Layering Architecture Suite[2m > [22mScenario 2: Select inside a Dialog renders at z-60 above backdrop (z-50) and updates form [33m 409[2mms[22m[39m
+   [33m[2m✓[22m[39m PHASE 12.33 — Overlay, Dropdown & Popover Layering Architecture Suite[2m > [22mScenario 4: Nested Dialog + Dropdown correctly stacks and allows selection [33m 383[2mms[22m[39m
+   [33m[2m✓[22m[39m PHASE 12.33 — Overlay, Dropdown & Popover Layering Architecture Suite[2m > [22mScenario 6: Searchable dropdown inside a modal accepts typing and updates selection [33m 361[2mms[22m[39m
+   [33m[2m✓[22m[39m PHASE 12.33 — Overlay, Dropdown & Popover Layering Architecture Suite[2m > [22mScenario 7: Persian RTL dropdown selection aligns text and commits value [33m 351[2mms[22m[39m
+ [32m✓[39m src/app/[locale]/admin/services/services-list-url.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 2592[2mms[22m[39m
+   [33m[2m✓[22m[39m Services list — filters replace + reset page; pager pushes (Phase 9.3-A)[2m > [22mstatus + featured changes replace the URL and drop page=1 [33m 1581[2mms[22m[39m
+   [33m[2m✓[22m[39m Services list — back/forward reconstructs from the URL (Phase 9.3-A)[2m > [22mexternal URL change restores search + status + featured + page without resurrection [33m 367[2mms[22m[39m
+ [32m✓[39m src/app/[locale]/admin/services/service-editors-dirty.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 3046[2mms[22m[39m
+   [33m[2m✓[22m[39m Service new — dirty guard (Phase 9.2)[2m > [22mclean form navigates directly with no dialog [33m 360[2mms[22m[39m
+   [33m[2m✓[22m[39m Service new — dirty guard (Phase 9.2)[2m > [22mdirty back-link opens the dialog; Stay keeps edits, Leave navigates once [33m 1095[2mms[22m[39m
+   [33m[2m✓[22m[39m Service new — dirty guard (Phase 9.2)[2m > [22mfailed save preserves edits and keeps the form dirty [33m 303[2mms[22m[39m
+   [33m[2m✓[22m[39m Service edit — dirty guard (Phase 9.2)[2m > [22mdirty back-link opens the dialog; Stay keeps edits, Leave navigates once [33m 497[2mms[22m[39m
+ [32m✓[39m src/app/[locale]/admin/articles/article-editors-dirty.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 3036[2mms[22m[39m
+   [33m[2m✓[22m[39m Article new — dirty guard (Phase 9.2)[2m > [22mdirty back-link opens the dialog; Stay keeps edits, Leave navigates once [33m 906[2mms[22m[39m
+   [33m[2m✓[22m[39m Article new — dirty guard (Phase 9.2)[2m > [22mfailed save preserves edits and keeps the form dirty [33m 319[2mms[22m[39m
+   [33m[2m✓[22m[39m Article edit — dirty guard (Phase 9.2)[2m > [22mdirty back-link opens the dialog; Stay keeps edits, Leave navigates once [33m 564[2mms[22m[39m
+ [32m✓[39m src/app/[locale]/admin/projects/project-editors-dirty.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 3161[2mms[22m[39m
+   [33m[2m✓[22m[39m Project new — dirty guard (Phase 9.2)[2m > [22mclean form navigates directly with no dialog [33m 310[2mms[22m[39m
+   [33m[2m✓[22m[39m Project new — dirty guard (Phase 9.2)[2m > [22mdirty back-link opens the dialog; Stay keeps edits, Leave navigates once [33m 1041[2mms[22m[39m
+   [33m[2m✓[22m[39m Project new — dirty guard (Phase 9.2)[2m > [22mfailed save preserves edits and keeps the form dirty [33m 354[2mms[22m[39m
+   [33m[2m✓[22m[39m Project edit — dirty guard (Phase 9.2)[2m > [22mdirty back-link opens the dialog; Stay keeps edits, Leave navigates once [33m 568[2mms[22m[39m
+   [33m[2m✓[22m[39m Project edit — dirty guard (Phase 9.2)[2m > [22mfailed save preserves edits and keeps the form dirty [33m 386[2mms[22m[39m
+ [32m✓[39m src/app/[locale]/admin/products/categories/categories-list-url.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 2440[2mms[22m[39m
+   [33m[2m✓[22m[39m Categories list — deep-link / refresh reconstruction (Phase 9.3-A)[2m > [22minitializes search + active + featured + parent from the URL [33m 354[2mms[22m[39m
+   [33m[2m✓[22m[39m Categories list — deep-link / refresh reconstruction (Phase 9.3-A)[2m > [22mignores a stray page param — no fake pagination exists [33m 542[2mms[22m[39m
+   [33m[2m✓[22m[39m Categories list — filters replace the URL (Phase 9.3-A)[2m > [22mactive change replaces the URL [33m 664[2mms[22m[39m
+   [33m[2m✓[22m[39m Categories list — filters replace the URL (Phase 9.3-A)[2m > [22mparent change replaces the URL with the parent id [33m 335[2mms[22m[39m
+   [33m[2m✓[22m[39m Categories list — back/forward reconstructs from the URL (Phase 9.3-A)[2m > [22mexternal URL change restores search + filters without resurrection [33m 333[2mms[22m[39m
+ [32m✓[39m src/app/[locale]/admin/products/categories/category-save-continue.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[33m 3846[2mms[22m[39m
+   [33m[2m✓[22m[39m Category create — Save & Continue[2m > [22mpersists, stays on the editor, and resets dirty state [33m 873[2mms[22m[39m
+   [33m[2m✓[22m[39m Category create — Save & Continue[2m > [22ma second Save & Continue updates the same entity (no duplicate) [33m 503[2mms[22m[39m
+   [33m[2m✓[22m[39m Category create — Save & Continue[2m > [22mSave after a continue updates the same entity then leaves to the list [33m 437[2mms[22m[39m
+   [33m[2m✓[22m[39m Category create — Save & Continue[2m > [22mfailed Save & Continue preserves edits, stays, and keeps error mapping [33m 361[2mms[22m[39m
+   [33m[2m✓[22m[39m Category create — Save & Continue[2m > [22mdirty Cancel prompts; Stay cancels, Leave navigates (guard intact) [33m 736[2mms[22m[39m
+ [32m✓[39m src/app/[locale]/admin/products/products-list-url.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 2524[2mms[22m[39m
+   [33m[2m✓[22m[39m Products list — deep-link / refresh reconstruction (Phase 9.3-A)[2m > [22minitializes search + page from a minimal URL [33m 453[2mms[22m[39m
+   [33m[2m✓[22m[39m Products list — filters replace + reset page; pager pushes (Phase 9.3-A)[2m > [22mstatus change replaces the URL and drops page=1 [33m 866[2mms[22m[39m
+   [33m[2m✓[22m[39m Products list — filters replace + reset page; pager pushes (Phase 9.3-A)[2m > [22mcategory change replaces the URL with the category id [33m 393[2mms[22m[39m
+   [33m[2m✓[22m[39m Products list — back/forward reconstructs from the URL (Phase 9.3-A)[2m > [22mexternal URL change restores search + filters + page without resurrection [33m 304[2mms[22m[39m
+ [32m✓[39m src/app/[locale]/admin/products/categories/category-duplicate.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 3542[2mms[22m[39m
+   [33m[2m✓[22m[39m Admin categories — duplicate action visibility[2m > [22mrenders Duplicate for managers [33m 997[2mms[22m[39m
+   [33m[2m✓[22m[39m Admin categories — duplicate request behavior[2m > [22missues exactly one POST per click and blocks double-submit while pending [33m 846[2mms[22m[39m
+   [33m[2m✓[22m[39m Admin categories — duplicate request behavior[2m > [22mon success toasts and navigates to the RETURNED duplicate id [33m 364[2mms[22m[39m
+   [33m[2m✓[22m[39m Admin categories — duplicate error mapping[2m > [22mnetwork failure surfaces server_connection_failed [33m 334[2mms[22m[39m
+ [32m✓[39m src/app/[locale]/admin/dashboard-hub.test.tsx [2m([22m[2m25 tests[22m[2m)[22m[33m 4480[2mms[22m[39m
+   [33m[2m✓[22m[39m Dashboard hub — quick actions (Phase 9.3-B)[2m > [22mmanager role sees all create actions plus media library [33m 705[2mms[22m[39m
+   [33m[2m✓[22m[39m Dashboard hub — quick actions (Phase 9.3-B)[2m > [22mquick actions navigate via SPA router.push (never window.location) [33m 317[2mms[22m[39m
+   [33m[2m✓[22m[39m Dashboard hub — needs attention (Phase 9.3-B)[2m > [22mzero counts render as 0 (informative, still linked) — never faked [33m 310[2mms[22m[39m
+   [33m[2m✓[22m[39m Dashboard hub — recent items (Phase 9.3-B)[2m > [22mrenders real records with status and links to existing edit routes [33m 344[2mms[22m[39m
+ [32m✓[39m src/app/[locale]/admin/products/list-efficiency.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[33m 3192[2mms[22m[39m
+   [33m[2m✓[22m[39m Admin products list — search debounce[2m > [22minput is immediate; A → AB → ABC issues one final query, never intermediates [33m 607[2mms[22m[39m
+   [33m[2m✓[22m[39m Admin products list — search debounce[2m > [22mtyping a search resets the page to 1 [33m 754[2mms[22m[39m
+   [33m[2m✓[22m[39m Admin lists — SPA navigation (no full-page reload)[2m > [22mproduct row edit navigates via the SPA router to the edit page [33m 516[2mms[22m[39m
+   [33m[2m✓[22m[39m Admin lists — SPA navigation (no full-page reload)[2m > [22mcategory row edit and add-child navigate via the SPA router [33m 474[2mms[22m[39m
+ [32m✓[39m src/app/[locale]/admin/products/product-duplicate.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 3877[2mms[22m[39m
+   [33m[2m✓[22m[39m Admin products — duplicate action visibility[2m > [22mrenders Duplicate for managers [33m 1336[2mms[22m[39m
+   [33m[2m✓[22m[39m Admin products — duplicate request behavior[2m > [22missues exactly one POST per click and blocks double-submit while pending [33m 619[2mms[22m[39m
+   [33m[2m✓[22m[39m Admin products — duplicate request behavior[2m > [22mon success toasts and navigates to the RETURNED duplicate id [33m 361[2mms[22m[39m
+   [33m[2m✓[22m[39m Admin products — duplicate request behavior[2m > [22mdoes not trigger a dirty-navigation dialog and leaves URL state alone [33m 385[2mms[22m[39m
+   [33m[2m✓[22m[39m Admin products — duplicate error mapping[2m > [22m403 surfaces permission_denied with no navigation [33m 376[2mms[22m[39m
+   [33m[2m✓[22m[39m Admin products — duplicate error mapping[2m > [22mnetwork failure surfaces server_connection_failed [33m 330[2mms[22m[39m
+   [33m[2m✓[22m[39m Admin products — duplicate error mapping[2m > [22m400 validation surfaces field context (never [object Object]) [33m 343[2mms[22m[39m
+ [32m✓[39m src/components/shared/media-picker-dialog.test.tsx [2m([22m[2m19 tests[22m[2m)[22m[33m 6877[2mms[22m[39m
+   [33m[2m✓[22m[39m MediaPickerDialog — open, modes, states[2m > [22mopens from the trigger and sends the image type filter [33m 694[2mms[22m[39m
+   [33m[2m✓[22m[39m Phase 9.5 — consumer integrations[2m > [22mproduct documents: choose-existing appends a PDF row; upload stays available [33m 1213[2mms[22m[39m
+   [33m[2m✓[22m[39m Phase 9.5 — consumer integrations[2m > [22mhomepage OG: choose-existing writes og_image_id and save sends the id (no copy) [33m 2622[2mms[22m[39m
+   [33m[2m✓[22m[39m Phase 9.5 — consumer integrations[2m > [22marticle cover: choose-existing stores the id and submits cover_image (no copy) [33m 374[2mms[22m[39m
+ [32m✓[39m src/lib/error-mapping.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 2338[2mms[22m[39m
+   [33m[2m✓[22m[39m Homepage Studio nested errors (BUG-06)[2m > [22m15. surfaces nested validation errors with field context (inline + toast) [33m 691[2mms[22m[39m
+   [33m[2m✓[22m[39m Homepage Studio nested errors (BUG-06)[2m > [22m18a. failed save keeps edits (form stays dirty, retry possible) [33m 433[2mms[22m[39m
+ [32m✓[39m src/components/homepage/read-only-ux.test.tsx [2m([22m[2m13 tests[22m[2m)[22m[33m 3946[2mms[22m[39m
+   [33m[2m✓[22m[39m Phase 8.4 read-only UX — permission-gated Studio (BUG-05)[2m > [22mnon-manager role sees a read-only notice (not color-only: icon + text) [33m 760[2mms[22m[39m
+   [33m[2m✓[22m[39m Phase 8.4 read-only UX — permission-gated Studio (BUG-05)[2m > [22mmanager role: editing a field works and makes the form dirty (guard prompts) [33m 432[2mms[22m[39m
+   [33m[2m✓[22m[39m Phase 8.4 read-only UX — permission-gated Studio (BUG-05)[2m > [22mdirty guard still works end-to-end: Leave proceeds, Stay cancels [33m 381[2mms[22m[39m
+   [33m[2m✓[22m[39m Phase 8.4 read-only UX — permission-gated Studio (BUG-05)[2m > [22mfailed save preserves dirty state (Cancel still prompts) [33m 487[2mms[22m[39m
+   [33m[2m✓[22m[39m Phase 8.4 read-only UX — permission-gated Studio (BUG-05)[2m > [22mSave & Continue success clears dirty state (Cancel navigates clean) [33m 305[2mms[22m[39m
+   [33m[2m✓[22m[39m Phase 8.4 read-only UX — permission-gated Studio (BUG-05)[2m > [22maccessibility: switches keep label/checked semantics in both modes [33m 372[2mms[22m[39m
+ [32m✓[39m src/app/[locale]/admin/media-gallery.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 1217[2mms[22m[39m
+   [33m[2m✓[22m[39m Phase 12.20 — CMS Media and Gallery Management[2m > [22mAdmin Media Library (/admin/media)[2m > [22mrenders media library with files and supports filtering [33m 596[2mms[22m[39m
+ [32m✓[39m src/app/[locale]/admin/users/users-flow.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 1708[2mms[22m[39m
+   [33m[2m✓[22m[39m Admin Users Flow (Phase 12.21)[2m > [22mdisplays last-super-admin protection warning when editing sole active super admin [33m 589[2mms[22m[39m
+   [33m[2m✓[22m[39m Admin Users Flow (Phase 12.21)[2m > [22mallows updating role and status for non-super-admin users [33m 826[2mms[22m[39m
+ [32m✓[39m src/components/products/category-selector.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 1012[2mms[22m[39m
+   [33m[2m✓[22m[39m CategorySelector[2m > [22msupports an empty (no category) value [33m 491[2mms[22m[39m
+   [33m[2m✓[22m[39m CategorySelector[2m > [22mkeeps working when categories change (no hardcoded data) [33m 344[2mms[22m[39m
+ [32m✓[39m src/app/[locale]/(auth)/login/login-flow.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 937[2mms[22m[39m
+   [33m[2m✓[22m[39m LoginPage — Authentication & RBAC Redirection[2m > [22mnavigates admin/manager roles to /admin upon successful login [33m 484[2mms[22m[39m
+ [32m✓[39m src/app/[locale]/admin/phase-12-37-rbac-consistency.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 1511[2mms[22m[39m
+   [33m[2m✓[22m[39m Phase 12.37 — Frontend/Backend RBAC Consistency[2m > [22mhides content quick actions from product_manager on AdminDashboardPage [33m 842[2mms[22m[39m
+   [33m[2m✓[22m[39m Phase 12.37 — Frontend/Backend RBAC Consistency[2m > [22mhides Homepage Studio and content quick actions from seo_manager on AdminDashboardPage [33m 457[2mms[22m[39m
+ [32m✓[39m src/app/[locale]/admin/articles/articles-list.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[33m 1711[2mms[22m[39m
+   [33m[2m✓[22m[39m Admin articles list — search debounce (Phase 9.2)[2m > [22mtyping a search resets the page to 1 [33m 356[2mms[22m[39m
+   [33m[2m✓[22m[39m Admin articles list — status filter + pagination (Phase 9.2)[2m > [22mstatus filter is sent, resets the page, and is preserved during pagination [33m 679[2mms[22m[39m
+ [32m✓[39m src/app/[locale]/(public)/contact/contact-public-flow.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 1147[2mms[22m[39m
+   [33m[2m✓[22m[39m Public Contact Form Flow (Phase 12.21)[2m > [22msubmits contact form and normalizes Persian digits to ASCII [33m 534[2mms[22m[39m
+   [33m[2m✓[22m[39m Public Contact Form Flow (Phase 12.21)[2m > [22mpreserves user input when server returns an error [33m 312[2mms[22m[39m
+ [32m✓[39m src/app/[locale]/(public)/downloads/downloads-flow.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 917[2mms[22m[39m
+   [33m[2m✓[22m[39m Phase 12.20 — Downloads Page Flow[2m > [22mrenders real downloadable documents with valid URLs and metadata [33m 641[2mms[22m[39m
+ [32m✓[39m src/components/shared/phase-12-22-unified-template.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 1010[2mms[22m[39m
+   [33m[2m✓[22m[39m Phase 12.22 — Unified Internal Public Template Contracts[2m > [22mAboutPage adheres to the canonical shell, container-page header, and single H1 [33m 509[2mms[22m[39m
+ [32m✓[39m src/app/[locale]/(public)/calculator/calculator-flow.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 946[2mms[22m[39m
+   [33m[2m✓[22m[39m Phase 12.22 — Off-Grid Solar Calculator Flow & Canonical Template[2m > [22mrenders calculator page within InternalPageShell and canonical container-page header [33m 508[2mms[22m[39m
+   [33m[2m✓[22m[39m Phase 12.22 — Off-Grid Solar Calculator Flow & Canonical Template[2m > [22mdisplays input parameter fields and calculates system sizing upon submission [33m 355[2mms[22m[39m
+ [32m✓[39m src/app/[locale]/(public)/products/category/[slug]/category-detail-flow.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 981[2mms[22m[39m
+   [33m[2m✓[22m[39m CategoryClient detail & journey flow (Phase 12.19)[2m > [22mrenders breadcrumb trail linking Home -> Products -> Categories -> Parent -> Current Category [33m 551[2mms[22m[39m
+ [32m✓[39m src/app/[locale]/(public)/products/products-url-flow.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 1430[2mms[22m[39m
+   [33m[2m✓[22m[39m ProductsClient URL synchronization (Phase 12.19)[2m > [22mreplaces URL and resets page to 1 when changing category filter [33m 325[2mms[22m[39m
+   [33m[2m✓[22m[39m ProductsClient URL synchronization (Phase 12.19)[2m > [22mrenders a prominent link to the category index page [33m 464[2mms[22m[39m
+ [32m✓[39m src/app/[locale]/(public)/products/category/category-index.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 1473[2mms[22m[39m
+   [33m[2m✓[22m[39m CategoryIndexClient (Phase 12.19)[2m > [22mrenders the CMS category hierarchy and distinguishes top-level from subcategories [33m 1072[2mms[22m[39m
+ [32m✓[39m src/components/home/phase-11-visual-experience.test.tsx [2m([22m[2m22 tests[22m[2m)[22m[33m 914[2mms[22m[39m
+ [32m✓[39m src/components/home/phase-12-1-homepage-reference-match.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[33m 1079[2mms[22m[39m
+   [33m[2m✓[22m[39m Phase 12.1 — first-viewport reference composition[2m > [22m5. dedicated category rail navigates to real category routes with RTL keyboard support [33m 409[2mms[22m[39m
+ [32m✓[39m src/app/[locale]/admin/inquiries/inquiries-flow.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 663[2mms[22m[39m
+ [32m✓[39m src/components/home/phase-12-7-homepage-product-experience.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 874[2mms[22m[39m
+   [33m[2m✓[22m[39m Phase 12.7 — homepage product experience hierarchy[2m > [22m3. dedicated category rail links to real category routes (no invented ids) [33m 489[2mms[22m[39m
+ [32m✓[39m src/components/home/phase-12-13-slug-links.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 728[2mms[22m[39m
+   [33m[2m✓[22m[39m Phase 12.13 — listing pages never link empty/blank slugs[2m > [22mservices list renders only slug-bearing services and links to the real detail route [33m 447[2mms[22m[39m
+[90mstderr[2m | src/components/home/phase-12-39-transformation.test.tsx
+[22m[39mTHREE.WARNING: Multiple instances of Three.js being imported.
+
+ [32m✓[39m src/components/home/phase-12-39-transformation.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 888[2mms[22m[39m
+   [33m[2m✓[22m[39m Phase 12.39 — Design Foundation, Global Shells & Homepage Transformation[2m > [22m4. Navigation hierarchy: header keeps 6 top-level items + dedicated Calculator CTA and accessible mobile drawer [33m 380[2mms[22m[39m
+ [32m✓[39m src/components/products/public/product-gallery.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 544[2mms[22m[39m
+   [33m[2m✓[22m[39m ProductGallery[2m > [22mshows the cover image first with thumbnails and a counter [33m 343[2mms[22m[39m
+ [32m✓[39m src/app/[locale]/admin/notifications/notifications-flow.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 702[2mms[22m[39m
+   [33m[2m✓[22m[39m Admin Notifications Flow (Phase 12.21)[2m > [22mtriggers mark-all-read mutation when Mark All Read button is clicked [33m 420[2mms[22m[39m
+ [32m✓[39m src/components/products/public/product-catalog.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[33m 704[2mms[22m[39m
+ [32m✓[39m src/app/[locale]/admin/contacts/contacts-flow.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 616[2mms[22m[39m
+ [32m✓[39m src/components/homepage/homepage-studio.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 551[2mms[22m[39m
+ [32m✓[39m src/app/[locale]/(public)/services/services-flow.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 640[2mms[22m[39m
+   [33m[2m✓[22m[39m Phase 12.20 — Services Flow[2m > [22mrenders services listing with published active services only [33m 474[2mms[22m[39m
+ [32m✓[39m src/components/shared/confirm-dialog.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 543[2mms[22m[39m
+   [33m[2m✓[22m[39m ConfirmDialog[2m > [22mrenders Persian title/description and calls onConfirm [33m 448[2mms[22m[39m
+ [32m✓[39m src/components/products/product-media-manager.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 511[2mms[22m[39m
+ [32m✓[39m src/components/shared/phase-12-18-internal-shell.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 479[2mms[22m[39m
+ [32m✓[39m src/app/[locale]/(public)/products/[slug]/product-detail-breadcrumbs.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 740[2mms[22m[39m
+   [33m[2m✓[22m[39m ProductDetailClient breadcrumbs & category journey (Phase 12.19)[2m > [22mrenders complete hierarchy in breadcrumbs from root category to subcategory [33m 634[2mms[22m[39m
+ [32m✓[39m src/components/home/phase-12-11-homepage-featured-filter.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 618[2mms[22m[39m
+   [33m[2m✓[22m[39m Phase 12.11 — homepage category display & featured filter[2m > [22m1. category section renders the category links without a duplicate pill navigation row [33m 367[2mms[22m[39m
+ [32m✓[39m src/components/home/phase-12-homepage-visual-rebuild.test.tsx [2m([22m[2m12 tests[22m[2m)[22m[33m 632[2mms[22m[39m
+ [32m✓[39m src/components/homepage/picker-debounce.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 445[2mms[22m[39m
+ [32m✓[39m src/app/[locale]/(public)/projects/projects-flow.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 607[2mms[22m[39m
+   [33m[2m✓[22m[39m Phase 12.20 — Projects Flow[2m > [22mrenders projects listing with localized status, type badges, and real metrics [33m 446[2mms[22m[39m
+ [32m✓[39m src/app/[locale]/(public)/articles/articles-flow.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 532[2mms[22m[39m
+   [33m[2m✓[22m[39m Phase 12.20 — Articles Flow[2m > [22mrenders articles listing with published articles and honest metadata [33m 402[2mms[22m[39m
+ [32m✓[39m src/components/home/homepage.test.tsx [2m([22m[2m22 tests[22m[2m)[22m[33m 508[2mms[22m[39m
+ [32m✓[39m src/components/layout/phase-12-10-cms-nav-theme.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 372[2mms[22m[39m
+ [32m✓[39m src/components/home/phase-12-3-visual-composition.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 414[2mms[22m[39m
+ [32m✓[39m src/components/home/phase-12-5-homepage-redesign.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 358[2mms[22m[39m
+ [32m✓[39m src/components/products/public/product-card.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 338[2mms[22m[39m
+ [32m✓[39m src/components/ui/select-localization.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 343[2mms[22m[39m
+ [32m✓[39m src/components/home/phase-12-2-visual-corrections.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 308[2mms[22m[39m
+ [32m✓[39m src/components/layout/phase-12-11-nav-detail-links.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[32m 291[2mms[22m[39m
+ [32m✓[39m src/components/home/phase-12-4-theme.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[32m 292[2mms[22m[39m
+ [32m✓[39m src/components/products/public/product-detail-sections.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[32m 157[2mms[22m[39m
+ [32m✓[39m src/components/layout/footer-address.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[32m 176[2mms[22m[39m
+ [32m✓[39m src/components/layout/phase-12-13-rtl-dropdown.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[32m 231[2mms[22m[39m
+ [32m✓[39m src/app/[locale]/admin/seo/seo-dashboard.test.tsx [2m([22m[2m1 test[22m[2m)[22m[32m 222[2mms[22m[39m
+ [32m✓[39m src/components/products/public/product-price.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[32m 147[2mms[22m[39m
+ [32m✓[39m src/components/products/product-badges.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[32m 133[2mms[22m[39m
+ [32m✓[39m src/components/home/phase-12-6-homepage-art-direction.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[32m 200[2mms[22m[39m
+ [32m✓[39m src/hooks/use-dirty-navigation-guard.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 109[2mms[22m[39m
+ [32m✓[39m src/hooks/use-debounced-value.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 55[2mms[22m[39m
+ [32m✓[39m src/components/home/phase-12-4-frontend-recovery.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[32m 255[2mms[22m[39m
+[90mstderr[2m | src/components/home/phase-12-14-request-count.test.tsx[2m > [22m[2mPhase 12.14 — homepage 
+sections skip duplicate fallback fetches when CMS supplies items[2m > [22m[2mFeaturedProductsSection: product 
+fallback disabled with CMS items but category tree still fetched
+[22m[39mEach child in a list should have a unique "key" prop.
+
+Check the render method of `FeaturedProductsSection`. See https://react.dev/link/warning-keys for more information.
+
+ [32m✓[39m src/components/home/phase-12-14-request-count.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[32m 169[2mms[22m[39m
+ [32m✓[39m src/app/favicon-regression.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 66[2mms[22m[39m
+ [32m✓[39m src/lib/product-form.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 46[2mms[22m[39m
+ [32m✓[39m src/lib/product-metadata.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32m✓[39m src/lib/homepage-preview.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 38[2mms[22m[39m
+ [32m✓[39m src/stores/auth-store.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m src/lib/api-errors.test.ts [2m([22m[2m20 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+ [32m✓[39m src/lib/category-tree.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+ [32m✓[39m src/lib/homepage.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m src/lib/homepage-form.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+ [32m✓[39m src/lib/preview.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m src/lib/admin-list-query.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m src/lib/cms-form-contracts.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m src/lib/phase-12-25-resilience.test.tsx [2m([22m[2m16 tests[22m[2m)[22m[32m 74[2mms[22m[39m
+ [32m✓[39m src/lib/homepage-locale.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m src/lib/catalog-sitemap.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m src/lib/content-sitemap.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m src/lib/public-catalog-locale.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m src/lib/content-metadata.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32m✓[39m src/config/navigation-cms.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m src/api/admin-content-lists.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m src/lib/catalog-query.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m src/api/public-products-api.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m src/lib/admin-permissions.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m src/config/nav-separation.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m src/lib/site-metadata.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m src/lib/notification-route.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m src/lib/media-url.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m src/app/robots.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m src/lib/project-helpers.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m src/lib/product-permissions.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m src/lib/slug.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m104 passed[39m[22m[90m (104)[39m
+[2m      Tests [22m [1m[32m773 passed[39m[22m[90m (773)[39m
+[2m   Start at [22m 14:55:38
+[2m   Duration [22m 50.07s[2m (transform 11.19s, setup 114.50s, collect 203.60s, tests 96.17s, environment 424.48s, prepare 25.92s)[22m
+

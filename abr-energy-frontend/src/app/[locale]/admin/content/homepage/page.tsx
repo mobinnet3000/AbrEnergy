@@ -353,6 +353,32 @@ export default function HomepageStudioPage() {
             </ul>
           </div>
         )}
+        <nav
+          aria-label={t('admin.homepage_sections_nav')}
+          className="sticky top-14 z-20 mb-6 flex items-center gap-1.5 overflow-x-auto rounded-xl border border-border bg-card/95 p-2 shadow-xs backdrop-blur-md"
+        >
+          {[
+            { id: 'hp-hero', label: t('admin.homepage_hero') },
+            { id: 'hp-visuals', label: t('admin.homepage_visuals') },
+            { id: 'hp-featured', label: t('admin.homepage_featured') },
+            { id: 'hp-categories', label: t('admin.homepage_categories') },
+            { id: 'hp-services', label: t('admin.homepage_services') },
+            { id: 'hp-calculator', label: t('admin.homepage_calculator') },
+            { id: 'hp-projects', label: t('admin.homepage_projects') },
+            { id: 'hp-articles', label: t('admin.homepage_articles') },
+            { id: 'hp-contact', label: t('admin.homepage_contact') },
+            { id: 'hp-seo', label: t('admin.seo_section') },
+          ].map((sec) => (
+            <a
+              key={sec.id}
+              href={`#${sec.id}`}
+              className="shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            >
+              {sec.label}
+            </a>
+          ))}
+        </nav>
+
         <fieldset
           disabled={!canEdit}
           aria-describedby={!canEdit ? 'homepage-readonly-notice' : undefined}
@@ -360,7 +386,7 @@ export default function HomepageStudioPage() {
         >
           <div className="space-y-6">
             {/* ── Hero ── */}
-            <Card>
+            <Card id="hp-hero" className="scroll-mt-32">
               <CardHeader>
                 <CardTitle>{t('admin.homepage_hero')}</CardTitle>
                 <CardDescription>{t('admin.homepage_hero_hint')}</CardDescription>
@@ -412,7 +438,7 @@ export default function HomepageStudioPage() {
             </div>
 
             {/* ── Floating visuals ── */}
-            <Card>
+            <Card id="hp-visuals" className="scroll-mt-32">
               <CardHeader>
                 <CardTitle>{t('admin.homepage_visuals')}</CardTitle>
                 <CardDescription>{t('admin.homepage_visuals_hint')}</CardDescription>
@@ -423,7 +449,7 @@ export default function HomepageStudioPage() {
             </Card>
 
             {/* ── Featured products ── */}
-            <Card>
+            <Card id="hp-featured" className="scroll-mt-32">
               <CardHeader>
                 <CardTitle>{t('admin.homepage_featured')}</CardTitle>
                 <CardDescription>{t('admin.homepage_featured_hint')}</CardDescription>
@@ -443,7 +469,7 @@ export default function HomepageStudioPage() {
             </Card>
 
             {/* ── Categories ── */}
-            <Card>
+            <Card id="hp-categories" className="scroll-mt-32">
               <CardHeader>
                 <CardTitle>{t('admin.homepage_categories')}</CardTitle>
                 <CardDescription>{t('admin.homepage_categories_hint')}</CardDescription>
@@ -463,7 +489,7 @@ export default function HomepageStudioPage() {
             </Card>
 
             {/* ── Services ── */}
-            <Card>
+            <Card id="hp-services" className="scroll-mt-32">
               <CardHeader>
                 <CardTitle>{t('admin.homepage_services')}</CardTitle>
                 <CardDescription>{t('admin.homepage_services_hint')}</CardDescription>
@@ -483,7 +509,7 @@ export default function HomepageStudioPage() {
             </Card>
 
             {/* ── Calculator ── */}
-            <Card>
+            <Card id="hp-calculator" className="scroll-mt-32">
               <CardHeader>
                 <CardTitle>{t('admin.homepage_calculator')}</CardTitle>
                 <CardDescription>{t('admin.homepage_calculator_hint')}</CardDescription>
@@ -504,7 +530,7 @@ export default function HomepageStudioPage() {
             </Card>
 
             {/* ── Projects ── */}
-            <Card>
+            <Card id="hp-projects" className="scroll-mt-32">
               <CardHeader>
                 <CardTitle>{t('admin.homepage_projects')}</CardTitle>
                 <CardDescription>{t('admin.homepage_projects_hint')}</CardDescription>
@@ -524,7 +550,7 @@ export default function HomepageStudioPage() {
             </Card>
 
             {/* ── Articles ── */}
-            <Card>
+            <Card id="hp-articles" className="scroll-mt-32">
               <CardHeader>
                 <CardTitle>{t('admin.homepage_articles')}</CardTitle>
                 <CardDescription>{t('admin.homepage_articles_hint')}</CardDescription>
@@ -557,7 +583,7 @@ export default function HomepageStudioPage() {
             </Card>
 
             {/* ── Contact ── */}
-            <Card>
+            <Card id="hp-contact" className="scroll-mt-32">
               <CardHeader>
                 <CardTitle>{t('admin.homepage_contact')}</CardTitle>
                 <CardDescription>{t('admin.homepage_contact_hint')}</CardDescription>
@@ -589,7 +615,7 @@ export default function HomepageStudioPage() {
             </Card>
 
             {/* ── SEO ── */}
-            <Card>
+            <Card id="hp-seo" className="scroll-mt-32">
               <CardHeader>
                 <CardTitle>{t('admin.seo_section')}</CardTitle>
                 <CardDescription>{t('admin.homepage_seo_hint')}</CardDescription>

@@ -1,0 +1,33 @@
+=== BACKEND PYTEST SUITE EXECUTION SUMMARY ===
+Date: 2026-11-11T16:02:14+03:30
+Command: Set-Location "AbrEnergy"; python -m pytest
+Environment: Windows, Python 3.14.6, Django 5.2.16, pytest 8.4.2
+Settings Module: config.settings.test
+Database: PostgreSQL on localhost:5432 (test_abrenv_test)
+
+Execution Results:
+- Total tests collected: 339
+- Total tests passed: 339
+- Failed: 0
+- Skipped: 0
+- Exit code: 0
+- Execution duration: 9.01s
+
+Categories of Tests Covered:
+1. Role-Based Access Control (RBAC):
+   - All 9 roles defined and validated.
+   - IsProductManager, IsSupportManager, IsSEOManager, IsStaffOrAnalyst, IsActivityLogViewer permissions verified.
+   - User creation restricted exclusively to Super Admin.
+   - Demotion and deletion protection for last active super administrator.
+2. Direct Object Reference (IDOR) Protection:
+   - Notifications querysets filtered strictly by recipient=request.user.
+   - Calculation history querysets filtered by user=request.user.
+   - Privilege escalation blocked in /users/me/ profile updates.
+3. Content & XSS Protection:
+   - HTML XSS payloads stripped on save via bleach across articles, products, projects, services translations.
+   - SQLi payloads in search fields treated as literal strings.
+4. Core Business Workflows:
+   - Solar calculator logic (off-grid, lithium, lead acid, tubular).
+   - Inquiries and contact request lifecycle.
+   - Product catalog, category hierarchies, and specifications.
+   - Media file upload validation, magic byte checks (%PDF-), PIL verification.

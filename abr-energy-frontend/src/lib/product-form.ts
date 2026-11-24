@@ -61,6 +61,18 @@ export interface ProductRelationFormItem {
   is_active: boolean;
 }
 
+export interface ProductTranslationFields {
+  title: string;
+  slug: string;
+  short_description: string;
+  description: string;
+  features: string;
+  meta_title: string;
+  meta_description: string;
+}
+
+export type ProductTranslationMap = Record<'fa' | 'en' | 'ar', ProductTranslationFields>;
+
 export interface ProductFormState {
   title: string;
   slug: string;
@@ -71,6 +83,7 @@ export interface ProductFormState {
   features: string;
   meta_title: string;
   meta_description: string;
+  translations: ProductTranslationMap;
   status: ProductStatus;
   visibility: ProductVisibility;
   is_active: boolean;
@@ -129,6 +142,14 @@ export function emptyPrice(): ProductPriceInput {
   };
 }
 
+export function emptyProductTranslations(): ProductTranslationMap {
+  return {
+    fa: { title: '', slug: '', short_description: '', description: '', features: '', meta_title: '', meta_description: '' },
+    en: { title: '', slug: '', short_description: '', description: '', features: '', meta_title: '', meta_description: '' },
+    ar: { title: '', slug: '', short_description: '', description: '', features: '', meta_title: '', meta_description: '' },
+  };
+}
+
 export function emptyProductForm(): ProductFormState {
   return {
     title: '',
@@ -140,6 +161,7 @@ export function emptyProductForm(): ProductFormState {
     features: '',
     meta_title: '',
     meta_description: '',
+    translations: emptyProductTranslations(),
     status: 'draft',
     visibility: 'public',
     is_active: true,
@@ -175,16 +197,47 @@ export function productToForm(d: ProductDetail): ProductFormState {
       alt_text: im.alt_text ?? '',
       caption: im.caption ?? '',
     }));
+
+  const translations = emptyProductTranslations();
+  const rawTr = (d as unknown as { translations?: Record<string, Record<string, string>> })?.translations;
+  if (rawTr) {
+    for (const locale of ['fa', 'en', 'ar'] as const) {
+      if (rawTr[locale]) {
+        translations[locale] = {
+          title: rawTr[locale].title ?? '',
+          slug: rawTr[locale].slug ?? '',
+          short_description: rawTr[locale].short_description ?? '',
+          description: rawTr[locale].description ?? '',
+          features: rawTr[locale].features ?? '',
+          meta_title: rawTr[locale].meta_title ?? '',
+          meta_description: rawTr[locale].meta_description ?? '',
+        };
+      }
+    }
+  }
+  if (!translations.fa.title && d.title) {
+    translations.fa = {
+      title: d.title ?? '',
+      slug: d.slug ?? '',
+      short_description: d.short_description ?? '',
+      description: d.description ?? '',
+      features: d.features ?? '',
+      meta_title: d.meta_title ?? '',
+      meta_description: d.meta_description ?? '',
+    };
+  }
+
   return {
-    title: d.title ?? '',
-    slug: d.slug ?? '',
+    title: translations.fa.title || d.title || '',
+    slug: translations.fa.slug || d.slug || '',
     sku: d.sku ?? '',
     category: d.category ?? '',
-    short_description: d.short_description ?? '',
-    description: d.description ?? '',
-    features: d.features ?? '',
-    meta_title: d.meta_title ?? '',
-    meta_description: d.meta_description ?? '',
+    short_description: translations.fa.short_description || d.short_description || '',
+    description: translations.fa.description || d.description || '',
+    features: translations.fa.features || d.features || '',
+    meta_title: translations.fa.meta_title || d.meta_title || '',
+    meta_description: translations.fa.meta_description || d.meta_description || '',
+    translations,
     status: d.status ?? 'draft',
     visibility: d.visibility ?? 'public',
     is_active: d.is_active ?? true,
@@ -278,18 +331,32 @@ export function buildProductPayload(form: ProductFormState): ProductWritePayload
   if (images_data.length > 0 && !images_data.some((im) => im.is_cover)) {
     images_data[0].is_cover = true;
   }
+  const translationsPayload: Record<string, import('@/types').ProductFaTranslation> = {};
+  for (const locale of ['fa', 'en', 'ar'] as const) {
+    const locValues = form.translations?.[locale];
+    const title = (locValues?.title ?? (locale === 'fa' ? form.title : '')).trim();
+    const slug = (locValues?.slug ?? (locale === 'fa' ? form.slug : '')).trim();
+    const short_desc = locValues?.short_description ?? (locale === 'fa' ? form.short_description : '');
+    const desc = locValues?.description ?? (locale === 'fa' ? form.description : '');
+    const feat = locValues?.features ?? (locale === 'fa' ? form.features : '');
+    const meta_t = locValues?.meta_title ?? (locale === 'fa' ? form.meta_title : '');
+    const meta_d = locValues?.meta_description ?? (locale === 'fa' ? form.meta_description : '');
+
+    if (locale === 'fa' || title || slug || short_desc || desc || feat || meta_t || meta_d) {
+      translationsPayload[locale] = {
+        title: title || (locale === 'fa' ? form.title.trim() : ''),
+        ...(slug ? { slug } : {}),
+        short_description: short_desc,
+        description: desc,
+        features: feat,
+        meta_title: meta_t,
+        meta_description: meta_d,
+      };
+    }
+  }
+
   return {
-    translations: {
-      fa: {
-        title: form.title.trim(),
-        ...(form.slug.trim() ? { slug: form.slug.trim() } : {}),
-        short_description: form.short_description,
-        description: form.description,
-        features: form.features,
-        meta_title: form.meta_title,
-        meta_description: form.meta_description,
-      },
-    },
+    translations: translationsPayload,
     category: form.category || null,
     sku: form.sku.trim(),
     status: form.status,

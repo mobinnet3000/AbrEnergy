@@ -7,6 +7,7 @@ import { useMemo } from 'react';
 import { motion, useScroll, useSpring } from 'framer-motion';
 import {
   ArrowLeft,
+  ArrowRight,
   Calendar,
   Clock,
   Eye,
@@ -15,30 +16,34 @@ import {
 } from 'lucide-react';
 import type { AxiosError } from 'axios';
 import axiosInstance from '@/api/axios';
-import { ScrollReveal } from '@/components/home/ScrollReveal';
 import { sanitizeHtml } from '@/lib/sanitize';
 import { useLocale } from '@/i18n';
+import type { Locale } from '@/i18n/config';
 import type { Article } from '@/types';
-import { InternalPageShell, PageLoading, BreadcrumbTrail } from '@/components/shared';
+import { InternalPageShell, PageLoading, BreadcrumbTrail, FallbackLanguageBanner } from '@/components/shared';
 import { ErrorState, NotFoundState } from '@/components/shared/states';
 
 function statusOf(error: unknown): number | undefined {
   return (error as AxiosError)?.response?.status;
 }
 
-function calculateReadingTime(html?: string): string | null {
+function calculateReadingTime(html: string | undefined, locale: Locale): string | null {
   if (!html) return null;
   const text = html.replace(/<[^>]*>/g, '').trim();
   if (!text) return null;
   const words = text.split(/\s+/).length;
   const mins = Math.max(1, Math.round(words / 200));
-  return `${mins.toLocaleString('fa-IR')} دقیقه مطالعه`;
+  if (locale === 'fa') return `${mins.toLocaleString('fa-IR')} دقیقه مطالعه`;
+  if (locale === 'ar') return `${mins.toLocaleString('ar-SA')} دقائق للقراءة`;
+  return `${mins} min read`;
 }
 
 export default function ArticleDetailPage() {
-  const { t } = useLocale();
+  const { locale, isRTL, t } = useLocale();
   const params = useParams();
   const slug = params?.slug as string;
+  const ArrowIcon = isRTL ? ArrowLeft : ArrowRight;
+  const intlLocale = locale === 'fa' ? 'fa-IR' : locale === 'ar' ? 'ar-SA' : 'en-US';
 
   const {
     data: article,
@@ -103,7 +108,11 @@ export default function ArticleDetailPage() {
           ) : (
             <ErrorState
               title={is429 ? (t('common.rate_limit_title') || 'محدودیت درخواست') : t('common.error')}
-              message={is429 ? (t('common.rate_limit_hint') || 'تعداد درخواست‌ها بیش از حد مجاز است. لطفاً کمی بعد دوباره تلاش کنید.') : t('admin.failed_load_articles')}
+              message={
+                is429
+                  ? (t('common.rate_limit_hint') || 'تعداد درخواست‌ها بیش از حد مجاز است. لطفاً کمی بعد دوباره تلاش کنید.')
+                  : t('admin.failed_load_articles')
+              }
               action={{ label: t('products.retry'), onClick: () => refetch() }}
             />
           )}
@@ -124,7 +133,7 @@ export default function ArticleDetailPage() {
   const headings: { id: string; text: string }[] = [];
   const contentWithIds = sanitizeHtml(article.content || '').replace(
     /<h2[^>]*>(.*?)<\/h2>/gi,
-    (match, p1, offset) => {
+    (_match, p1, offset) => {
       const id = `heading-${offset}`;
       const text = p1.replace(/<[^>]*>/g, '').trim();
       if (text) {
@@ -134,20 +143,20 @@ export default function ArticleDetailPage() {
     },
   );
 
-  const readTime = calculateReadingTime(article.content);
+  const readTime = calculateReadingTime(article.content, locale);
   const displayDate = article.publish_date || article.created_at;
 
   return (
     <InternalPageShell>
       {/* Reading progress bar */}
       <motion.div
-        className="fixed top-0 start-0 end-0 h-[3px] z-50 bg-gradient-to-r from-primary via-emerald-500 to-emerald-400 origin-left"
+        className="fixed top-0 start-0 end-0 z-50 h-[3px] origin-left bg-gradient-to-r from-[#086634] via-[#10B981] to-[#34D399]"
         style={{ scaleX }}
       />
 
-      {/* Hero */}
-      <section className="relative overflow-hidden pb-8 pt-6 sm:pb-12 sm:pt-8">
-        <div className="container-page relative z-10">
+      {/* ===== EDITORIAL HEADER ===== */}
+      <section className="border-b border-border bg-surface-subtle/70 py-8 sm:py-12">
+        <div className="container-page max-w-5xl">
           <BreadcrumbTrail
             trail={[
               { label: t('common.back_home'), href: '/' },
@@ -157,175 +166,187 @@ export default function ArticleDetailPage() {
             className="mb-6"
           />
 
+          <FallbackLanguageBanner isFallback={(article as unknown as { is_fallback?: boolean })?.is_fallback} />
+
           <div className="max-w-3xl">
             {article.category_title && (
-              <motion.p
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                className="mb-4 text-xs font-semibold uppercase tracking-[0.25em] text-primary"
-              >
+              <span className="mb-3 inline-flex items-center rounded-md border border-primary/20 bg-brand-soft px-2.5 py-1 text-xs font-semibold text-primary">
                 {article.category_title}
-              </motion.p>
+              </span>
             )}
-            <motion.h1
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6 }}
-              className="font-heading mb-6 text-3xl font-bold tracking-tight text-foreground sm:text-4xl md:text-5xl lg:text-6xl leading-[1.15]"
+            <h1
+              dir="auto"
+              className="font-heading mb-5 text-3xl font-bold tracking-tight text-foreground sm:text-4xl md:text-5xl leading-[1.2]"
             >
               {article.title}
-            </motion.h1>
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.1 }}
-              className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground"
-            >
+            </h1>
+            <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
               {article.author_name && (
-                <span className="flex items-center gap-1.5">
-                  <User className="h-3.5 w-3.5 text-primary" /> {article.author_name}
+                <span className="inline-flex items-center gap-1.5">
+                  <User className="h-3.5 w-3.5 text-primary" aria-hidden />
+                  <span>{article.author_name}</span>
                 </span>
               )}
               {displayDate && (
-                <span className="flex items-center gap-1.5">
-                  <Calendar className="h-3.5 w-3.5 text-primary" />
-                  {new Date(displayDate).toLocaleDateString('fa-IR', {
-                    year: 'numeric',
-                    month: 'long',
-                    day: 'numeric',
-                  })}
+                <span className="inline-flex items-center gap-1.5">
+                  <Calendar className="h-3.5 w-3.5 text-primary" aria-hidden />
+                  <span>
+                    {new Date(displayDate).toLocaleDateString(intlLocale, {
+                      year: 'numeric',
+                      month: 'long',
+                      day: 'numeric',
+                    })}
+                  </span>
                 </span>
               )}
               {readTime && (
-                <span className="flex items-center gap-1.5">
-                  <Clock className="h-3.5 w-3.5 text-primary" /> {readTime}
+                <span className="inline-flex items-center gap-1.5">
+                  <Clock className="h-3.5 w-3.5 text-primary" aria-hidden />
+                  <span>{readTime}</span>
                 </span>
               )}
               {typeof article.view_count === 'number' && (
-                <span className="flex items-center gap-1.5">
-                  <Eye className="h-3.5 w-3.5 text-primary" /> {article.view_count}{' '}
-                  {t('articles.views')}
+                <span className="inline-flex items-center gap-1.5">
+                  <Eye className="h-3.5 w-3.5 text-primary" aria-hidden />
+                  <span>
+                    {article.view_count} {t('articles.views')}
+                  </span>
                 </span>
               )}
-            </motion.div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Cover Image */}
+      {/* ===== COVER IMAGE ===== */}
       {article.cover_image_url && (
-        <section className="container-page pb-10 md:pb-14">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="overflow-hidden rounded-2xl border border-border/80 shadow-xs dark:border-white/10 max-w-4xl"
-          >
+        <section className="container-page max-w-5xl pt-8 sm:pt-10">
+          <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
             <img
               src={article.cover_image_url}
               alt={article.title}
-              className="aspect-[2/1] w-full object-cover"
+              className="aspect-[2.1/1] w-full object-cover"
               loading="eager"
             />
-          </motion.div>
+          </div>
         </section>
       )}
 
-      {/* Content & Table of Contents */}
-      <section className="pb-20 sm:pb-28 md:pb-36">
-        <div className="container-page max-w-4xl">
-          {headings.length > 0 && (
-            <div className="mb-10 rounded-2xl border border-border/80 bg-card p-5 shadow-xs dark:border-white/10 dark:bg-card/70 sm:p-6">
-              <p className="font-heading mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-primary">
-                {t('articles.table_of_contents')}
-              </p>
-              <nav className="space-y-2">
-                {headings.map((h) => (
-                  <a
-                    key={h.id}
-                    href={`#${h.id}`}
-                    className="block text-sm text-muted-foreground transition-colors duration-200 hover:text-primary"
-                  >
-                    {h.text}
-                  </a>
-                ))}
-              </nav>
-            </div>
-          )}
+      {/* ===== READER BODY ===== */}
+      <section className="section-padding">
+        <div className="container-page max-w-5xl">
+          <div className={headings.length > 0 ? 'grid gap-10 lg:grid-cols-12' : ''}>
+            {/* Sticky TOC on desktop when headings exist */}
+            {headings.length > 0 && (
+              <aside className="lg:order-2 lg:col-span-4">
+                <div className="rounded-2xl border border-border bg-card p-5 shadow-xs lg:sticky lg:top-24">
+                  <p className="font-mono mb-3 text-xs font-semibold uppercase tracking-wider text-primary">
+                    {t('articles.table_of_contents')}
+                  </p>
+                  <nav className="space-y-2 border-s-2 border-primary/20 ps-3">
+                    {headings.map((h) => (
+                      <a
+                        key={h.id}
+                        href={`#${h.id}`}
+                        className="block text-sm text-muted-foreground transition-colors hover:text-primary"
+                      >
+                        {h.text}
+                      </a>
+                    ))}
+                  </nav>
+                </div>
+              </aside>
+            )}
 
-          <div className="prose prose-neutral max-w-none text-base leading-relaxed text-foreground/80 dark:prose-invert [&_h2]:font-heading [&_h3]:font-heading [&_h2]:text-foreground [&_h3]:text-foreground [&_p]:leading-relaxed [&_a]:text-primary [&_a:hover]:underline [&_img]:rounded-xl">
-            <div dangerouslySetInnerHTML={{ __html: contentWithIds }} />
-          </div>
+            <div className={headings.length > 0 ? 'lg:order-1 lg:col-span-8' : 'mx-auto max-w-4xl'}>
+              <div className="rounded-2xl border border-border bg-card p-6 shadow-xs sm:p-10">
+                <div
+                  dir="auto"
+                  className="prose prose-neutral max-w-none text-base leading-relaxed text-foreground/85 dark:prose-invert [&_h2]:font-heading [&_h3]:font-heading [&_h2]:text-foreground [&_h3]:text-foreground [&_p]:leading-relaxed [&_a]:text-primary [&_a:hover]:underline [&_img]:rounded-xl"
+                >
+                  <div dangerouslySetInnerHTML={{ __html: contentWithIds }} />
+                </div>
 
-          {Array.isArray(article.tags) && article.tags.length > 0 && (
-            <ScrollReveal variant="fade">
-              <div className="mt-12 flex flex-wrap items-center gap-2 border-t border-border/60 pt-8 dark:border-white/[0.06]">
-                <Tag className="h-4 w-4 text-muted-foreground me-1" />
-                {article.tags.map((tag: { id: string; title: string }) => (
-                  <span
-                    key={tag.id}
-                    className="rounded-lg border border-border bg-muted px-3 py-1 text-xs text-muted-foreground"
-                  >
-                    {tag.title}
-                  </span>
-                ))}
+                {Array.isArray(article.tags) && article.tags.length > 0 && (
+                  <div className="mt-10 flex flex-wrap items-center gap-2 border-t border-border pt-6">
+                    <Tag className="me-1 h-4 w-4 text-primary" aria-hidden />
+                    {article.tags.map((tag: { id: string; title: string }) => (
+                      <span
+                        key={tag.id}
+                        className="rounded-md border border-primary/20 bg-brand-soft px-3 py-1 text-xs font-medium text-primary"
+                      >
+                        {tag.title}
+                      </span>
+                    ))}
+                  </div>
+                )}
               </div>
-            </ScrollReveal>
-          )}
 
-          {/* CTA */}
-          <ScrollReveal variant="scale">
-            <div className="mt-16 rounded-2xl border border-border/80 bg-card/60 p-8 text-center shadow-xs dark:border-white/10 dark:bg-card/40 md:p-10">
-              <p className="font-heading mb-2 text-lg font-semibold text-foreground">
-                {t('articles.cta_title')}
-              </p>
-              <p className="mx-auto mb-6 max-w-md text-sm text-muted-foreground">
-                {t('articles.cta_desc')}
-              </p>
-              <Link
-                href="/contact"
-                className="inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-md shadow-primary/15 transition-all duration-300 hover:bg-brand-strong active:scale-[0.98]"
-              >
-                {t('contact.title')}{' '}
-                <ArrowLeft className="h-4 w-4 rtl:rotate-0 rotate-180" />
-              </Link>
-            </div>
-          </ScrollReveal>
-
-          {/* Related Articles */}
-          {related.length > 0 && (
-            <section className="mt-16 border-t border-border/60 pt-12 dark:border-white/[0.06]">
-              <h2 className="font-heading mb-6 text-xl font-bold text-foreground">
-                {t('articles.related')}
-              </h2>
-              <div className="grid gap-4 sm:grid-cols-3">
-                {related.map((a) => (
-                  <Link key={a.id} href={`/articles/${a.slug}`} className="group block">
-                    <div className="flex h-full flex-col justify-between rounded-xl border border-border/80 bg-card p-4 shadow-xs transition-all hover:border-primary/40 dark:border-white/10 dark:bg-card/70">
-                      <div>
-                        {a.category_title && (
-                          <p className="text-[11px] font-semibold text-primary">
-                            {a.category_title}
-                          </p>
-                        )}
-                        <h3 className="font-heading mt-1 text-sm font-semibold text-foreground transition-colors line-clamp-2 group-hover:text-primary">
-                          {a.title}
-                        </h3>
-                      </div>
-                      {(a.publish_date || a.created_at) && (
-                        <p className="mt-3 text-[11px] text-muted-foreground">
-                          {new Date(a.publish_date || a.created_at || '').toLocaleDateString(
-                            'fa-IR',
-                            { year: 'numeric', month: 'short' },
-                          )}
-                        </p>
-                      )}
-                    </div>
+              {/* Corporate CTA */}
+              <div className="relative mt-10 overflow-hidden rounded-2xl border border-[#086634]/30 bg-[#080B09] p-8 text-slate-100 shadow-lg sm:p-10">
+                <div
+                  aria-hidden
+                  className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#086634] via-[#10B981] to-[#064B2B]"
+                />
+                <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
+                  <div className="max-w-lg">
+                    <span dir="ltr" className="font-mono text-[11px] font-semibold text-emerald-400">
+                      AbarEnergy • TECHNICAL DESK
+                    </span>
+                    <p className="font-heading mt-1 text-xl font-bold text-white">
+                      {t('articles.cta_title')}
+                    </p>
+                    <p className="mt-2 text-sm text-slate-300">{t('articles.cta_desc')}</p>
+                  </div>
+                  <Link
+                    href="/contact"
+                    className="inline-flex h-11 shrink-0 items-center gap-2 rounded-lg bg-[#086634] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#064B2B]"
+                  >
+                    <span>{t('contact.title')}</span>
+                    <ArrowIcon className="h-4 w-4" aria-hidden />
                   </Link>
-                ))}
+                </div>
               </div>
-            </section>
-          )}
+
+              {/* Related Articles */}
+              {related.length > 0 && (
+                <section className="mt-14 border-t border-border pt-10">
+                  <h2 className="font-heading mb-6 text-xl font-bold text-foreground">
+                    {t('articles.related')}
+                  </h2>
+                  <div className="grid gap-4 sm:grid-cols-3">
+                    {related.map((a) => (
+                      <Link key={a.id} href={`/articles/${a.slug}`} className="group block">
+                        <div className="card-engineering flex h-full flex-col justify-between p-4">
+                          <div>
+                            {a.category_title && (
+                              <p className="text-[11px] font-semibold text-primary">
+                                {a.category_title}
+                              </p>
+                            )}
+                            <h3
+                              dir="auto"
+                              className="font-heading mt-1.5 text-sm font-bold text-foreground transition-colors line-clamp-2 group-hover:text-primary"
+                            >
+                              {a.title}
+                            </h3>
+                          </div>
+                          {(a.publish_date || a.created_at) && (
+                            <p className="mt-3 text-[11px] text-muted-foreground">
+                              {new Date(a.publish_date || a.created_at || '').toLocaleDateString(
+                                intlLocale,
+                                { year: 'numeric', month: 'short' },
+                              )}
+                            </p>
+                          )}
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                </section>
+              )}
+            </div>
+          </div>
         </div>
       </section>
     </InternalPageShell>

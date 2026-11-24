@@ -95,15 +95,15 @@ function product() {
 
 beforeEach(() => vi.clearAllMocks());
 
-describe('Phase 12.10 — navigation hierarchy', () => {
-  it('1. config exposes the employer menu with nested children', () => {
+describe('Phase 12.10 / 12.39 — navigation hierarchy', () => {
+  it('1. config exposes the streamlined 6-item menu with nested children', () => {
     expect(navigationConfig.map((n) => n.href)).toEqual([
-      '/', '/products', '/services', '/projects', '/articles', '/gallery', '/downloads', '/calculator', '/contact',
+      '/', '/products', '/services', '/projects', '/articles', '/contact',
     ]);
     expect(navigationConfig.find((n) => n.href === '/products')?.source).toBe('product-categories');
     expect(navigationConfig.find((n) => n.href === '/services')?.children).toHaveLength(7);
     expect(navigationConfig.find((n) => n.href === '/projects')?.children).toHaveLength(4);
-    expect(navigationConfig.find((n) => n.href === '/downloads')?.children).toHaveLength(2);
+    expect(navigationConfig.find((n) => n.labelKey === 'nav.resources')?.children).toHaveLength(4);
   });
 
   it('2. product parent toggles its submenu from the live category API', () => {
@@ -127,39 +127,34 @@ describe('Phase 12.10 — navigation hierarchy', () => {
   });
 });
 
-describe('Phase 12.10 — light/dark theme integrity', () => {
-  it('4. footer is light in light theme and dark in dark theme', () => {
+describe('Phase 12.10 / 12.39 — theme token integrity', () => {
+  it('4. footer uses AbarEnergy technical black and corporate green surface tokens', () => {
     render(<Footer />);
     const footer = screen.getByTestId('site-footer');
-    expect(footer.className).toContain('bg-neutral-100');
-    expect(footer.className).toContain('dark:bg-black');
-    expect(footer.className).not.toContain('bg-neutral-950');
+    expect(footer.className).toContain('bg-[#080B09]');
   });
 
-  it('5. calculator section adapts: light surface + dark override', () => {
+  it('5. calculator section uses Technical Navy surface with Amber CTA', () => {
     render(<CalculatorSection />);
     const el = screen.getByTestId('calculator-teaser');
-    expect(el.className).toContain('dark:from-emerald-950');
-    expect(el.className).toContain('from-emerald-50');
+    expect(el.className).toContain('bg-secondary');
   });
 
-  it('6. hero floating visual card carries a dark-theme surface', () => {
+  it('6. hero showcase card uses engineering card surface token', () => {
     render(
       <HomepageShowcase
         products={[product() as never]}
         visuals={[{ id: 'v-1', image_url: 'http://localhost:8000/media/v.png', alt: '', order: 0, enabled: true, link_url: '' } as never]}
       />,
     );
-    const floating = screen.getByTestId('hero-floating-visual');
-    const card = floating.querySelector('div');
-    expect(card?.className).toContain('dark:bg-neutral-900');
+    const showcase = screen.getByTestId('hero-showcase');
+    expect(showcase.className).toContain('card-engineering');
   });
 
-  it('7. contact CTA card has a dark surface in dark theme (no white leak)', () => {
+  it('7. contact CTA panel uses theme-aware border and surface tokens', () => {
     render(<ContactSection />);
     const panel = screen.getByTestId('contact-panel');
-    const card = panel.querySelector('.rounded-3xl');
-    expect(card?.className).toContain('bg-white');
-    expect(card?.className).toContain('dark:bg-neutral-900');
+    expect(panel.className).toContain('bg-surface-subtle');
+    expect(panel.querySelector('.rounded-xl')).toBeTruthy();
   });
 });

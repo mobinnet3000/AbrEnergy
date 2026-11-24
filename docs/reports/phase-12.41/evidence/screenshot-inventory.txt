@@ -1,0 +1,29 @@
+﻿
+FullName                                                                                                Length
+--------                                                                                                ------
+E:\Ilia Jamali\prog\abar\AbrEnergy\docs\reports\phase-12.41\after\admin\desktop\en-dashboard.png        336815
+E:\Ilia Jamali\prog\abar\AbrEnergy\docs\reports\phase-12.41\after\admin\desktop\fa-articles.png         123038
+E:\Ilia Jamali\prog\abar\AbrEnergy\docs\reports\phase-12.41\after\admin\desktop\fa-categories.png       119734
+E:\Ilia Jamali\prog\abar\AbrEnergy\docs\reports\phase-12.41\after\admin\desktop\fa-dashboard.png        306628
+E:\Ilia Jamali\prog\abar\AbrEnergy\docs\reports\phase-12.41\after\admin\desktop\fa-homepage.png         116604
+E:\Ilia Jamali\prog\abar\AbrEnergy\docs\reports\phase-12.41\after\admin\desktop\fa-media.png             88848
+E:\Ilia Jamali\prog\abar\AbrEnergy\docs\reports\phase-12.41\after\admin\desktop\fa-products.png         159755
+E:\Ilia Jamali\prog\abar\AbrEnergy\docs\reports\phase-12.41\after\admin\desktop\fa-projects.png         113683
+E:\Ilia Jamali\prog\abar\AbrEnergy\docs\reports\phase-12.41\after\admin\desktop\fa-services.png         102378
+E:\Ilia Jamali\prog\abar\AbrEnergy\docs\reports\phase-12.41\after\admin\desktop\fa-settings.png         134678
+E:\Ilia Jamali\prog\abar\AbrEnergy\docs\reports\phase-12.41\after\admin\desktop\fa-users.png            102363
+E:\Ilia Jamali\prog\abar\AbrEnergy\docs\reports\phase-12.41\after\admin\mobile\fa-dashboard.png          38983
+E:\Ilia Jamali\prog\abar\AbrEnergy\docs\reports\phase-12.41\after\admin\mobile\fa-drawer-open.png        46460
+E:\Ilia Jamali\prog\abar\AbrEnergy\docs\reports\phase-12.41\after\admin\mobile\fa-products.png           46178
+E:\Ilia Jamali\prog\abar\AbrEnergy\docs\reports\phase-12.41\after\admin\tablet\fa-dashboard.png          71728
+E:\Ilia Jamali\prog\abar\AbrEnergy\docs\reports\phase-12.41\after\admin\tablet\fa-products.png          108774
+E:\Ilia Jamali\prog\abar\AbrEnergy\docs\reports\phase-12.41\after\customer\desktop\en-overview.png      155024
+E:\Ilia Jamali\prog\abar\AbrEnergy\docs\reports\phase-12.41\after\customer\desktop\fa-calculations.png  104679
+E:\Ilia Jamali\prog\abar\AbrEnergy\docs\reports\phase-12.41\after\customer\desktop\fa-notifications.png  80354
+E:\Ilia Jamali\prog\abar\AbrEnergy\docs\reports\phase-12.41\after\customer\desktop\fa-overview.png      144752
+E:\Ilia Jamali\prog\abar\AbrEnergy\docs\reports\phase-12.41\after\customer\desktop\fa-profile.png        64721
+E:\Ilia Jamali\prog\abar\AbrEnergy\docs\reports\phase-12.41\after\customer\mobile\fa-calculations.png    37728
+E:\Ilia Jamali\prog\abar\AbrEnergy\docs\reports\phase-12.41\after\customer\mobile\fa-overview.png        36866
+E:\Ilia Jamali\prog\abar\AbrEnergy\docs\reports\phase-12.41\after\customer\tablet\fa-overview.png        59299
+
+

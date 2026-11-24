@@ -1,5 +1,22 @@
-from decimal import Decimal
+"""
+AbarEnergy Calculator Module.
+Provides both the authoritative Phase 13 engineering calculator engine
+and backward-compatible legacy off-grid calculations.
+"""
 
+from decimal import Decimal
+from apps.calculator.services import (
+    SOLAR_PERFORMANCE_COEFFICIENT,
+    BATTERY_SAFETY_COEFFICIENT,
+    BATTERY_NOMINAL_VOLTAGES,
+    calculate_appliance_energy,
+    calculate_total_daily_energy,
+    calculate_solar_panel_capacity,
+    calculate_battery_capacity,
+    calculate_solar_system,
+)
+
+# Legacy constants preserved for backward compatibility
 PANEL_STANDARDC_POWER = Decimal("550")  # Watts
 PANEL_EFFICIENCY = Decimal("0.85")
 BATTERY_DEPTH_OF_DISCHARGE = {
@@ -20,8 +37,7 @@ def calculate_off_grid(
     city: str = "",
 ) -> dict:
     """
-    Off-Grid solar system calculator.
-    Returns a dict with all calculated values.
+    Legacy Off-Grid solar system calculator (retained for backward compatibility).
     """
     if irradiation <= 0:
         raise ValueError("Irradiation must be greater than 0")
@@ -59,3 +75,16 @@ def calculate_off_grid(
         "estimated_cost": round(total_cost, 0),
         "roi_years": round(roi_years, 1),
     }
+
+
+__all__ = [
+    "SOLAR_PERFORMANCE_COEFFICIENT",
+    "BATTERY_SAFETY_COEFFICIENT",
+    "BATTERY_NOMINAL_VOLTAGES",
+    "calculate_appliance_energy",
+    "calculate_total_daily_energy",
+    "calculate_solar_panel_capacity",
+    "calculate_battery_capacity",
+    "calculate_solar_system",
+    "calculate_off_grid",
+]

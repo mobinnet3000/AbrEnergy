@@ -56,6 +56,7 @@ const MOCK_CATEGORIES = [
 ];
 
 const updateMediaMock = vi.fn();
+const deleteMediaMock = vi.fn();
 const createGalleryMock = vi.fn();
 const updateGalleryMock = vi.fn();
 const deleteGalleryMock = vi.fn();
@@ -74,6 +75,11 @@ vi.mock('@/hooks/use-api', () => ({
   useUpdateAdminMedia: () => ({
     mutate: updateMediaMock,
     mutateAsync: updateMediaMock,
+    isPending: false,
+  }),
+  useDeleteAdminMedia: () => ({
+    mutate: deleteMediaMock,
+    mutateAsync: deleteMediaMock,
     isPending: false,
   }),
   useAdminGalleryImages: () => ({

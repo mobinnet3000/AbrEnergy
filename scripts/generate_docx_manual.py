@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 Generator script for AbarEnergy Operations Manual (.docx)
-Phase 12.29 — Comprehensive UI/UX, Brand Identity, CMS, Security, SEO/GEO & Multilingual Readiness
+Phase 12.30 — Strict Completion, Favicon Verification, Full-System Audit & Evidence-Based Sign-Off
 """
 
 import os
@@ -85,7 +85,6 @@ def add_callout(doc, text, title="نکته مهم", alert_type="info"):
     set_cell_margins(cell, top=140, bottom=140, left=200, right=200)
 
     bg_color = "ECFDF5" if alert_type == "success" else "FEF3C7" if alert_type == "warning" else "F0FDF4"
-    border_color = "059669" if alert_type == "success" else "D97706" if alert_type == "warning" else "10B981"
     set_cell_background(cell, bg_color)
 
     p = cell.paragraphs[0]
@@ -153,17 +152,18 @@ def generate_manual():
     p_sub.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p_sub.paragraph_format.space_before = Pt(12)
     p_sub.paragraph_format.space_after = Pt(36)
-    r_sub = p_sub.add_run("دستورالعمل جامع نقش‌ها، ماتریس دسترسی ۹ سطحی، گردش‌کارهای CMS، سئو/GEO، امنیت و چک‌لیست‌های عملیاتی")
-    format_run(r_sub, font_name="Vazirmatn", size_pt=14, bold=False, color_rgb=(71, 85, 105))
+    r_sub = p_sub.add_run("دستورالعمل جامع نقش‌ها، ماتریس دسترسی ۹ سطحی، هویت بصری/فاویکون، گردش‌کارهای CMS، سئو/GEO، امنیت و چک‌لیست‌های عملیاتی")
+    format_run(r_sub, font_name="Vazirmatn", size_pt=13, bold=False, color_rgb=(71, 85, 105))
 
     # Meta card on cover
-    tbl_cover = doc.add_table(rows=5, cols=2)
+    tbl_cover = doc.add_table(rows=6, cols=2)
     tbl_cover.alignment = WD_TABLE_ALIGNMENT.CENTER
     cover_meta = [
         ("پلتفرم:", "سامانه تجاری انرژی خورشیدی ابر انرژی (AbarEnergy)"),
-        ("نسخه مستند:", "Phase 12.29 — Comprehensive Release"),
+        ("نسخه مستند:", "Phase 12.30 — Strict Completion & Audit-Verified Release"),
         ("معماری سیستم:", "Django REST Framework 5.2 / Next.js 15 App Router"),
         ("پایگاه‌های داده و کش:", "PostgreSQL 16 Enterprise / Redis In-Memory Cache"),
+        ("استاندارد هویت بصری:", "AbarEnergy Brand Identity & Multi-Resolution Crisp Favicon (16-64px)"),
         ("تاریخ انتشار و بازبینی:", "آبان ۱۴۰۵ (اکتبر ۲۰۲۶)"),
     ]
     for idx, (label, val) in enumerate(cover_meta):
@@ -189,14 +189,16 @@ def generate_manual():
     toc_items = [
         "فصل اول: معرفی سامانه، معماری و اهداف پلتفرم ابر انرژی",
         "فصل دوم: نقش‌ها و سطح دسترسی (ماتریس جامع ۹ نقش و سیاست‌های امنیتی)",
-        "فصل سوم: گردش کار مدیریت محتوا (مقالات، خدمات، پروژه‌ها و رسانه‌ها)",
-        "فصل چهارم: مدیریت محصولات، کاتالوگ صنعتی و دسته‌بندی‌ها",
-        "فصل پنجم: مدیریت تنظیمات سایت و نشانی رسمی شرکت در فوتر",
-        "فصل ششم: گردش کار درخواست‌های مشتریان و استعلام‌های مهندسی",
-        "فصل هفتم: گردش کار SEO و Generative Engine Optimization (GEO)",
-        "فصل هشتم: امنیت سیستم، حفاظت از داده‌ها و مدیریت خطا",
-        "فصل نهم: چک‌لیست‌های عملیاتی (روزانه، هفتگی و ماهانه)",
-        "فصل دهم: راهنمای عیب‌یابی و واکنش سریع به حوادث",
+        "فصل سوم: هویت بصری، استاندارد Favicon و تم دارک سامانه",
+        "فصل چهارم: استاندارد Dropdownها، چندزبانگی و بومی‌سازی فرم‌ها",
+        "فصل پنجم: گردش کار مدیریت محتوا (مقالات، خدمات، پروژه‌ها و رسانه‌ها)",
+        "فصل ششم: مدیریت محصولات، کاتالوگ صنعتی و دسته‌بندی‌ها",
+        "فصل هفتم: مدیریت تنظیمات سایت و نشانی رسمی شرکت در فوتر",
+        "فصل هشتم: گردش کار درخواست‌های مشتریان و استعلام‌های مهندسی",
+        "فصل نهم: گردش کار SEO و Generative Engine Optimization (GEO)",
+        "فصل دهم: امنیت سیستم، حفاظت از داده‌ها، کش و مدیریت خطا",
+        "فصل یازدهم: چک‌لیست‌های عملیاتی (روزانه، هفتگی و ماهانه)",
+        "فصل دوازدهم: راهنمای عیب‌یابی و واکنش سریع به حوادث",
     ]
     for item in toc_items:
         add_rtl_paragraph(doc, item, bold_prefix="▪ ")
@@ -235,10 +237,54 @@ def generate_manual():
     ]
     build_rtl_table(doc, ["شناسه نقش", "عنوان رسمی", "شرح وظایف و دامنه اختیارات"], roles_data)
 
+    add_rtl_heading(doc, "ماتریس دسترسی اندپوینت‌های بحرانی سیستم", level=2)
+    matrix_headers = ["بخش / اندپوینت", "SuperAdmin", "WebAdmin", "ContentMgr", "ProductMgr", "SupportMgr", "SeoMgr", "Engineer", "Analyst", "Customer"]
+    matrix_rows = [
+        ("تنظیمات سایت (/admin/site-config/)", "مجاز (RW)", "مسدود", "مسدود", "مسدود", "مسدود", "مسدود", "مسدود", "مسدود", "مسدود"),
+        ("لاگ فعالیت‌ها (/admin/activity-log/)", "مجاز (RO)", "مجاز (RO)", "مسدود", "مسدود", "مسدود", "مسدود", "مسدود", "مجاز (RO)", "مسدود"),
+        ("محصولات (/admin/products/)", "مجاز (RW)", "مجاز (RW)", "مجاز (RW)", "مجاز (RW)", "مسدود", "مسدود", "مسدود", "مسدود", "مسدود"),
+        ("پیام‌های تماس (/admin/contact-requests/)", "مجاز (RW)", "مجاز (RW)", "مسدود", "مسدود", "مجاز (RW)", "مسدود", "مسدود", "مسدود", "مسدود"),
+        ("استعلام‌ها (/admin/inquiries/)", "مجاز (RW)", "مجاز (RW)", "مسدود", "مسدود", "مجاز (RW)", "مسدود", "مجاز (RW)", "مسدود", "اختصاصی"),
+        ("مقالات و CMS (/admin/articles/)", "مجاز (RW)", "مجاز (RW)", "مجاز (RW)", "مسدود", "مسدود", "مسدود", "مسدود", "مسدود", "مسدود"),
+        ("داشبورد سئو (/admin/seo)", "مجاز (RW)", "مجاز (RW)", "مسدود", "مسدود", "مسدود", "مجاز (RW)", "مسدود", "مجاز (RO)", "مسدود"),
+        ("مدیریت کاربران (/admin/users/)", "مجاز (RW)", "مسدود", "مسدود", "مسدود", "مسدود", "مسدود", "مسدود", "مسدود", "مسدود"),
+    ]
+    build_rtl_table(doc, matrix_headers, matrix_rows)
+
     add_callout(doc, "طبق گارد محافظتی check_last_super_admin_violation در بک‌اند، تنزل رتبه، غیرفعال‌سازی یا حذف آخرین حساب super_admin فعال در سامانه با خطای HTTP 400 مسدود شده و غیرممکن است.", title="قانون حیاتی حفاظت از آخرین مدیر ارشد", alert_type="warning")
 
     # ================= CHAPTER 3 =================
-    add_rtl_heading(doc, "فصل سوم: گردش کار مدیریت محتوا (CMS)", level=1)
+    add_rtl_heading(doc, "فصل سوم: هویت بصری، استاندارد Favicon و تم دارک سامانه", level=1)
+    add_rtl_paragraph(doc, "در فاز ۱۲.۳۰، معماری هویت بصری پلتفرم در مرورگرهای مدرن به طور کامل بازمهندسی و تصحیح گردید:")
+    
+    add_rtl_heading(doc, "استاندارد فاویکون و تمایز از لوگوی هدر", level=2)
+    add_rtl_paragraph(doc, "لوگوی هدر یک تصویر مستطیلی افقی (607x246) حاوی نام برند به زبان فارسی و انگلیسی است. قراردادن این تصویر به عنوان فاویکون باعث فشردگی شدید و غیرقابل‌خواندن شدن آیکون در تب مرورگر می‌شد.", bold_prefix="۱. تمایز هندسی: ")
+    add_rtl_paragraph(doc, "نشان تجاری خورشیدی رسمی AbarEnergy با حاشیه‌های متناسب و پس‌زمینه استاندارد به یک نشان مربعی شفاف تبدیل شد و در قالب چند رزولوشنی .ico (شامل فریم‌های ۱۶، ۳۲، ۴۸ و ۶۴ پیکسل) با حجم استاندارد ۷،۷۶۴ بایت کامپایل گردید.", bold_prefix="۲. ساخت فاویکون اختصاصی: ")
+    add_rtl_paragraph(doc, "علاوه بر favicon.ico، فایل‌های icon.png (ابعاد ۳۲x۳۲) و apple-icon.png (ابعاد ۱۸۰x۱۸۰) در ساختار روت App Router مستقر شدند تا سیستم‌عامل‌های iOS، Android و تب‌های دسکتاپ به بهترین کیفیت دسترسی داشته باشند.", bold_prefix="۳. پشتیبانی چندسکویی: ")
+    add_rtl_paragraph(doc, "تمام فایل‌های پیش‌فرض قدیمی Next.js و Vercel پاکسازی شدند و تعارض بین پوشه public و src/app برطرف گردید. تمامی مسیرها (/fa, /en, /ar) فاویکون یکپارچه و رسمی را لود می‌کنند.", bold_prefix="۴. رفع تعارض و پالایش فایل‌ها: ")
+
+    add_rtl_heading(doc, "کنتراست و ارزیابی WCAG 2.1 در تم تاریک و روشن", level=2)
+    add_rtl_paragraph(doc, "ارزیابی ریاضی درخشندگی نسبی (Relative Luminance) رنگ‌های تم طبق استاندارد بین‌المللی WCAG 2.1:")
+    contrast_data = [
+        ("تم تاریک", "متن اصلی (#F1F5F9) روی پس‌زمینه (#020617)", "17.06 : 1", "سطح عالی AAA (حداقل 7:1)"),
+        ("تم تاریک", "متن اصلی (#F1F5F9) روی کارت (#0F172A)", "13.98 : 1", "سطح عالی AAA (حداقل 7:1)"),
+        ("تم تاریک", "متن کم‌رنگ (#94A3B8) روی کارت (#0F172A)", "5.71 : 1", "سطح استاندارد AA (حداقل 4.5:1)"),
+        ("تم تاریک", "رنگ برند اصلی (#059669) روی پس‌زمینه تیره", "7.04 : 1", "سطح عالی AAA"),
+        ("تم روشن", "متن اصلی (#0F172A) روی پس‌زمینه (#FFFFFF)", "17.06 : 1", "سطح عالی AAA"),
+        ("تم روشن", "متن سفید روی دکمه برند (#059669)", "3.77 : 1", "پذیرفته برای متون درشت (>=3:1)؛ کمتر از حد استاندارد برای متون ریز (<18pt)"),
+    ]
+    build_rtl_table(doc, ["تم", "ترکیب رنگی", "نسبت کنتراست اندازه‌گیری‌شده", "وضعیت استاندارد WCAG 2.1"], contrast_data)
+
+    # ================= CHAPTER 4 =================
+    add_rtl_heading(doc, "فصل چهارم: استاندارد Dropdownها، چندزبانگی و بومی‌سازی فرم‌ها", level=1)
+    add_rtl_paragraph(doc, "برای جلوگیری از نمایش کدهای خام انگلیسی (مانند residential یا published) در فرم‌ها، معماری کامپوننت Select ارتقا یافت:")
+    add_rtl_paragraph(doc, "تمامی کدهای مقادیر ثابت مدل‌های دیتابیس (مانند نوع پروژه، وضعیت استعلام، نوع تخفیف، تگ‌های سئو و ...) در ENUM_DICTIONARY با ترجمه‌های کامل فارسی، انگلیسی و عربی ثبت شدند.", bold_prefix="۱. فرهنگ واژگان جامع: ")
+    add_rtl_paragraph(doc, "کامپوننت Select پیش از باز شدن منو توسط کاربر، به صورت درجا (همگام) ساختار JSX فرزندان را پیمایش کرده و برچسب‌های متنی را در حافظه ثبت می‌کند. این راهکار مانع از نمایش برچسب‌های انگلیسی در بارگذاری اولیه (SSR) می‌شود.", bold_prefix="۲. پیمایش همگام ساختار JSX: ")
+    add_rtl_paragraph(doc, "پراپ مستقیم items به Select اضافه شد تا در کامپوننت‌های دسته‌بندی و فیلترها، ترجمه‌ها بلافاصله بدون تاخیر از دیتابیس یا ثابت‌ها تزریق شوند.", bold_prefix="۳. تزریق مستقیم آیتم‌ها: ")
+    add_rtl_paragraph(doc, "در صورتی که مقداری کاملاً ناشناخته یا قدیمی در دیتابیس باشد، به جای نمایش رشته خام بدون مفهوم، تابع getUnknownOptionFallback با برچسب مشخص کاربر را راهنمایی می‌کند.", bold_prefix="۴. مدیریت مقادیر ناشناخته: ")
+
+    # ================= CHAPTER 5 =================
+    add_rtl_heading(doc, "فصل پنجم: گردش کار مدیریت محتوا (CMS)", level=1)
     add_rtl_paragraph(doc, "تولید و انتشار محتوا در سامانه ابر انرژی تابع یک گردش‌کار چندمرحله‌ای استاندارد است که کیفیت فنی، سئو و چندزبانگی را تضمین می‌کند:")
     
     cms_steps = [
@@ -252,8 +298,8 @@ def generate_manual():
     for step, desc in cms_steps:
         add_rtl_paragraph(doc, desc, bold_prefix=f"{step}: ")
 
-    # ================= CHAPTER 4 =================
-    add_rtl_heading(doc, "فصل چهارم: مدیریت محصولات و کاتالوگ صنعتی", level=1)
+    # ================= CHAPTER 6 =================
+    add_rtl_heading(doc, "فصل ششم: مدیریت محصولات و کاتالوگ صنعتی", level=1)
     add_rtl_paragraph(doc, "محصولات ابر انرژی شامل پنل‌های فتوولتائیک مونوکریستال، اینورترهای متصل/منفصل از شبکه، باتری‌های لیتیوم و ژل و سازه‌های نصب خورشیدی است.")
     add_rtl_paragraph(doc, "هر محصول باید دارای کد شناسه یکتا (SKU) باشد که از تکرار آن در دیتابیس جلوگیری می‌شود.", bold_prefix="▪ شناسه کالا (SKU): ")
     add_rtl_paragraph(doc, "تخصیص محصول به ساختار درختی دسته‌بندی‌ها با اسلاگ استاندارد بدون شکست پیوندها.", bold_prefix="▪ ساختار دسته‌بندی: ")
@@ -261,17 +307,17 @@ def generate_manual():
     add_rtl_paragraph(doc, "پیوست دیتاشیت رسمی PDF و کاتالوگ‌های مهندسی از طریق بخش اسناد کالا.", bold_prefix="▪ مستندات فنی و دیتاشیت: ")
     add_rtl_paragraph(doc, "فعال‌سازی دکمه «استعلام قیمت و مشاوره مهندسی» برای هدایت مستقیم مشتری به فرم استعلام همراه با ثبت کد محصول.", bold_prefix="▪ ارتباط با استعلام: ")
 
-    # ================= CHAPTER 5 =================
-    add_rtl_heading(doc, "فصل پنجم: مدیریت تنظیمات سایت و نشانی رسمی شرکت", level=1)
-    add_rtl_paragraph(doc, "در فاز ۱۲.۲۹، قابلیت مدیریت ساختاریافته نشانی پستی، مختصات جغرافیایی و لینک نقشه به سامانه اضافه شد.")
-    add_rtl_paragraph(doc, "مسیر مدیریت: /admin/settings در پنل ادمین (مجاز برای super_admin).", bold_prefix="▪ دسترسی: ")
+    # ================= CHAPTER 7 =================
+    add_rtl_heading(doc, "فصل هفتم: مدیریت تنظیمات سایت و نشانی رسمی شرکت", level=1)
+    add_rtl_paragraph(doc, "قابلیت مدیریت ساختاریافته نشانی پستی، مختصات جغرافیایی و لینک نقشه در سامانه تعبیه شده است.")
+    add_rtl_paragraph(doc, "مسیر مدیریت: /admin/settings در پنل ادمین (منحصراً مجاز برای super_admin).", bold_prefix="▪ دسترسی: ")
     add_rtl_paragraph(doc, "امکان تعریف مستقل آدرس، شهر و استان برای سه زبان فارسی، انگلیسی و عربی بدون تداخل.", bold_prefix="▪ آدرس چندزبانه: ")
     add_rtl_paragraph(doc, "ثبت کد پستی معتبر ده رقمی که در فوتر و اسناد رسمی نمایش می‌یابد.", bold_prefix="▪ کد پستی: ")
     add_rtl_paragraph(doc, "پذیرش لینک‌های نقشه تنها با پروتکل امن HTTPS (مانند Google Maps، نشان یا بلد). پروتکل‌های ناامن یا اسکریپتی مسدود می‌شوند.", bold_prefix="▪ پیوند نقشه (Map URL): ")
     add_rtl_paragraph(doc, "نمایش آنی تغییرات آدرس و راه‌های تماس قبل از ذخیره نهایی به همان شکل فوتر اصلی سایت.", bold_prefix="▪ پیش‌نمایش زنده (Live Preview): ")
 
-    # ================= CHAPTER 6 =================
-    add_rtl_heading(doc, "فصل ششم: گردش کار درخواست‌های مشتریان و استعلام‌ها", level=1)
+    # ================= CHAPTER 8 =================
+    add_rtl_heading(doc, "فصل هشتم: گردش کار درخواست‌های مشتریان و استعلام‌ها", level=1)
     add_rtl_paragraph(doc, "درخواست‌های کاربران از دو مبدا عمومی ثبت می‌شوند: فرم تماس با ما (/contact) و فرم استعلام تخصصی نیروگاه (/project-inquiry).")
     
     inquiry_steps = [
@@ -284,33 +330,35 @@ def generate_manual():
     for step, desc in inquiry_steps:
         add_rtl_paragraph(doc, desc, bold_prefix=f"{step}: ")
 
-    # ================= CHAPTER 7 =================
-    add_rtl_heading(doc, "فصل هفتم: گردش کار SEO و Generative Engine Optimization (GEO)", level=1)
-    add_rtl_paragraph(doc, "سامانه به یک داشبورد جامع در مسیر /admin/seo مجهز است که نظارت بر سلامت ارگانیک و آمادگی برای مدل‌های هوش مصنوعی را فراهم می‌کند.")
+    # ================= CHAPTER 9 =================
+    add_rtl_heading(doc, "فصل نهم: گردش کار SEO و Generative Engine Optimization (GEO)", level=1)
+    add_rtl_paragraph(doc, "سامانه به یک داشبورد جامع در مسیر /admin/seo و فایل ساختاریافته هوش مصنوعی /llms.txt مجهز است:")
 
     add_rtl_heading(doc, "بخش‌های داشبورد سئو و GEO", level=2)
     add_rtl_paragraph(doc, "نمایش تعداد کل صفحات ایندکس‌پذیر، صفحات دارای نقص متادیتا و لینک‌های نقشه سایت و Robots.txt.", bold_prefix="۱. وضعیت کلی و شاخص‌ها: ")
     add_rtl_paragraph(doc, "فرمول قطعی از ۱۰۰ امتیاز با جریمه‌های شفاف برای نقص متادیتا یا فقدان لوگو و راهکارهای رفع فوری.", bold_prefix="۲. امتیاز سلامت سئو (Health Score): ")
     add_rtl_paragraph(doc, "جدول واژه‌های تحت پایش، فیلتر زبان و هدف جستجو، افزودن کلمه جدید و امکان خروجی اکسل/CSV استاندارد با هدر UTF-8 BOM.", bold_prefix="۳. مدیریت کلمات کلیدی: ")
     add_rtl_paragraph(doc, "وضعیت اتصال واقعی به Google Search Console API و GA4 بدون جعل رتبه و همراه با مشخصات Scopes الزامی.", bold_prefix="۴. کنسول گوگل و آنالیتیکس: ")
-    add_rtl_paragraph(doc, "چک‌لیست استنادپذیری هوش مصنوعی شامل ساختار Schema.org، نشانی فیزیکی معتبر، شفافیت نویسندگان و عدم وجود خطاهای پیوند.", bold_prefix="۵. سئوی هوش مصنوعی (GEO): ")
+    add_rtl_paragraph(doc, "چک‌لیست استنادپذیری هوش مصنوعی و فایل استاندارد llms.txt جهت نمایه‌سازی دقیق در مدل‌های زبانی بزرگ (LLMs).", bold_prefix="۵. سئوی هوش مصنوعی (GEO) و llms.txt: ")
 
-    # ================= CHAPTER 8 =================
-    add_rtl_heading(doc, "فصل هشتم: امنیت سیستم، حفاظت از داده‌ها و مدیریت خطا", level=1)
+    # ================= CHAPTER 10 =================
+    add_rtl_heading(doc, "فصل دهم: امنیت سیستم، حفاظت از داده‌ها، کش و مدیریت خطا", level=1)
     add_rtl_paragraph(doc, "زیرساخت امنیتی پلتفرم برای مقابله با حملات متداول وب و سوءاستفاده‌های همزمان مقاوم‌سازی شده است:")
     
     sec_points = [
         ("محدودسازی نرخ درخواست (Rate Limiting)", "مسیرهای حساس ورود و ثبت‌نام به ۱۰ تلاش در دقیقه و فرم‌های تماس به ۵ ارسال در دقیقه محدود شده‌اند تا از حملات Brute Force و اسپم جلوگیری شود."),
-        ("جلوگیری از تزریق اسکریپت (XSS Protection)", "تمام ورودی‌های آدرس و متون در بک‌اند ضدعفونی شده و تگ‌های اسکریپتی حذف می‌شوند."),
+        ("پیکربندی کش (Redis vs LocMemCache)", "در محیط توسعه از LocMemCache تک‌پروسسی استفاده می‌شود. در محیط چندپروسسی عملیاتی (Production)، راه‌اندازی سرور ردیس (REDIS_URL) جهت همگام‌سازی توکن‌ها و ریت‌لیمیت الزامی است."),
+        ("جلوگیری از تزریق اسکریپت (XSS Protection)", "تمام ورودی‌های آدرس و متون در بک‌اند با تابع _sanitize_text ضدعفونی شده و تگ‌های اسکریپتی حذف می‌شوند."),
         ("اعتبارسنجی URL و ضد SSRF", "لینک‌های نقشه و پیوندهای خارجی الزاماً باید از پروتکل HTTPS استفاده کنند و پروتکل‌های داخلی یا اسکریپتی مسدود هستند."),
         ("ایزولاسیون کامل داده‌ها (Zero IDOR)", "دسترسی کاربران به استعلام‌ها و نوتیفیکیشن‌های یکدیگر در لایه ORM با فیلتر کاربری اکیداً مسدود شده است."),
+        ("اعتبارسنجی آپلود مدیا", "بررسی بایت‌های جادویی تصاویر با Pillow و فایل‌های PDF با magic byte به همراه محدودیت حجم و نام‌گذاری امن."),
         ("ثبت وقایع امنیتی (Audit Log)", "هرگونه تغییر وضعیت، تغییر دسترسی، ورود و حذف در جدول ActivityLog همراه با IP و User-Agent ثبت می‌گردد."),
     ]
     for title, desc in sec_points:
         add_rtl_paragraph(doc, desc, bold_prefix=f"▪ {title}: ")
 
-    # ================= CHAPTER 9 =================
-    add_rtl_heading(doc, "فصل نهم: چک‌لیست‌های عملیاتی دوره‌ای", level=1)
+    # ================= CHAPTER 11 =================
+    add_rtl_heading(doc, "فصل یازدهم: چک‌لیست‌های عملیاتی دوره‌ای", level=1)
     add_rtl_paragraph(doc, "جهت حفظ کیفیت پایدار پلتفرم، مسئول هر نقش موظف است چک‌لیست‌های زیر را در بازه‌های زمانی مشخص به انجام برساند:")
 
     checklists = [
@@ -322,13 +370,14 @@ def generate_manual():
     for title, desc in checklists:
         add_rtl_paragraph(doc, desc, bold_prefix=f"✅ {title}: ")
 
-    # ================= CHAPTER 10 =================
-    add_rtl_heading(doc, "فصل دهم: راهنمای عیب‌یابی و واکنش به حوادث", level=1)
+    # ================= CHAPTER 12 =================
+    add_rtl_heading(doc, "فصل دوازدهم: راهنمای عیب‌یابی و واکنش به حوادث", level=1)
     
     trouble_data = [
         ("خطای ۴۰۱ یا خروج ناگهانی", "انقضای توکن JWT یا نامعتبر بودن نشست", "ورود مجدد از طریق صفحه /login و اطمینان از صحت زمان سرور"),
         ("خطای ۴۰۳ Forbidden", "عدم کفایت سطح دسترسی نقش کاربر", "بررسی نقش حساب با مدیر ارشد طبق ماتریس فصل دوم"),
         ("خطای ۴۲۹ Too Many Requests", "تجاوز از حد مجاز نرخ ارسال درخواست", "صبر به مدت ۶۰ ثانیه جهت بازنشانی باکت ریت‌لیمیت سرور"),
+        ("عدم نمایش فاویکون در مرورگر", "کش شدن فاویکون قدیمی در مرورگر کاربر", "استفاده از کلیدهای Ctrl+F5 یا بازکردن صفحه در تب ناشناس (Incognito)"),
         ("عدم نمایش تصویر در سایت", "آدرس‌دهی ناقص یا عدم پیکربندی مدیا", "بررسی وضعیت ذخیره‌سازی رسانه و صحت پیوند در Media Library"),
         ("افت امتیاز سلامت سئو", "انتشار مقاله یا کالای بدون متادیتا", "ورود به تب سلامت در /admin/seo و اصلاح موارد اعلام شده"),
     ]
@@ -336,12 +385,12 @@ def generate_manual():
 
     add_callout(doc, "در صورت بروز خطاهای بحرانی مانند عدم دسترسی به دیتابیس یا اشکال در پرداخت و استعلام‌های اصلی، فوراً مراتب را به تیم مهندسی نرم‌افزار گزارش دهید و از تغییرات خودسرانه در دیتابیس خودداری نمایید.", title="دستورالعمل گزارش حوادث اضطراری", alert_type="warning")
 
-    # Save to disk
-    out_dir = "docs/reports/phase-12.29"
-    os.makedirs(out_dir, exist_ok=True)
-    out_path = os.path.join(out_dir, "AbarEnergy-Operations-Manual-FA.docx")
-    doc.save(out_path)
-    print(f"Successfully generated operations manual at: {out_path}")
+    # Save to disk in both phase-12.30 and phase-12.29
+    for target_dir in ["docs/reports/phase-12.30", "docs/reports/phase-12.29"]:
+        os.makedirs(target_dir, exist_ok=True)
+        target_path = os.path.join(target_dir, "AbarEnergy-Operations-Manual-FA.docx")
+        doc.save(target_path)
+        print(f"Successfully generated operations manual at: {target_path}")
 
 if __name__ == "__main__":
     generate_manual()

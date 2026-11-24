@@ -1,0 +1,8 @@
+﻿node.exe : npm notice run abr-energy-frontend@0.1.0 typecheck
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Users\User.RD-01\AppData\Roa ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (npm notice run ...0.1.0 typecheck:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+npm notice run tsc --noEmit

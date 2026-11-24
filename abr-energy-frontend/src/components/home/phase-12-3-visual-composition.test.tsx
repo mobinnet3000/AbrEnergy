@@ -113,12 +113,13 @@ beforeEach(() => {
 });
 
 describe('Phase 12.3 — slogan is brand identity, not showcase caption', () => {
-  it('1. slogan H1 is prominent display type (Phase 12.5: art-directed focal point)', () => {
+  it('1. slogan H1 is prominent display type (Precision Engineering focal point)', () => {
     const { container } = render(<HeroSection />);
     const h1 = container.querySelector('h1');
     expect(h1?.textContent?.replace(/\s+/g, '')).toBe('طلوعآفتاب،ازخانهشماست');
     expect(container.querySelectorAll('h1')).toHaveLength(1);
-    expect(h1?.className).toContain('hero-slogan-display');
+    expect(h1?.className).toContain('font-heading');
+    expect(h1?.getAttribute('dir')).toBe('auto');
   });
 
   it('2. hero stays light + compact (no min-h-screen, tight padding)', () => {
@@ -126,11 +127,10 @@ describe('Phase 12.3 — slogan is brand identity, not showcase caption', () => 
     mocks.categories = { data: [category()], isLoading: false };
     const { container } = render(<HeroSection />);
     const hero = container.querySelector('[data-section="hero"]');
-    expect(hero?.className).toContain('showcase-light');
+    expect(hero?.className).toContain('bg-background');
     expect(hero?.className).not.toContain('min-h-screen');
     expect(hero?.className).not.toContain('bg-black');
-    // Phase 12.5 — art-directed grid needs fixed-header clearance (pt-24) + breathing room.
-    expect(hero?.querySelector('.container-page')?.className).toContain('pt-24');
+    expect(hero?.className).toContain('pt-24');
   });
 
   it('3. brand zone + showcase share ONE upper section (slogan first, nav in global header only)', () => {
@@ -150,38 +150,37 @@ describe('Phase 12.3 — slogan is brand identity, not showcase caption', () => 
     expect(slogan!.compareDocumentPosition(stage!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it('4. Hero3D stays mounted but subordinate (faint, behind content)', () => {
+  it('4. Hero mounts cleanly with relative engineering surface', () => {
     const { container } = render(<HeroSection />);
     const hero = container.querySelector('[data-section="hero"]');
-    expect(hero?.className).toContain('showcase-light');
+    expect(hero?.className).toContain('bg-background');
     expect(hero?.className).toContain('relative');
   });
 });
 
 describe('Phase 12.3 — light editorial continuation', () => {
-  it('5. featured section is light + compact with light-tone rail cards', () => {
+  it('5. featured section uses engineering surface with responsive grid cards', () => {
     mocks.featured = {
       data: { results: [product(), product({ id: 'p-2', title: 'اینورتر ۵ کیلووات', slug: 'inverter-5k' })] },
       isLoading: false,
     };
     const { container } = render(<FeaturedProductsSection />);
     const section = container.querySelector('[data-section="featured"]');
-    expect(section?.className).toContain('bg-white');
+    expect(section?.className).toContain('bg-surface-subtle');
     expect(section?.className).not.toContain('bg-black');
-    expect(section?.className).toContain('py-12');
-    const rail = screen.getByTestId('featured-rail');
-    const cards = rail.querySelectorAll(':scope > div');
+    expect(section?.className).toContain('section-padding');
+    const grid = screen.getByTestId('featured-grid');
+    const cards = grid.querySelectorAll('article');
     expect(cards.length).toBe(2);
-    expect((cards[0] as HTMLElement).className).toContain('w-[240px]');
   });
 
-  it('6. categories section is light + premium (directly below showcase)', () => {
+  it('6. categories section uses clean background token (directly below showcase)', () => {
     mocks.categories = { data: [category()], isLoading: false };
     const { container } = render(<ProductRailSection />);
     const section = container.querySelector('[data-section="categories"]');
-    expect(section?.className).toContain('bg-white');
+    expect(section?.className).toContain('bg-background');
     expect(section?.className).not.toContain('bg-black');
-    expect(section?.className).toContain('py-14');
+    expect(section?.className).toContain('section-padding');
   });
 
   it('7. ProductCard light tone renders light surfaces; dark default unchanged', () => {

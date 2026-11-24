@@ -177,20 +177,21 @@ describe('Featured products showcase', () => {
     render(<FeaturedProductsSection />);
     expect(screen.getByTestId('featured-products')).toBeTruthy();
     expect(screen.getByText('پنل خورشیدی ۵۵۰ وات')).toBeTruthy();
-    expect(screen.getByText('مشاهده همه محصولات').closest('a')?.getAttribute('href')).toBe('/products');
+    expect(screen.getByText('مشاهده همه').closest('a')?.getAttribute('href')).toBe('/products');
     expect(screen.queryByLabelText('قبلی')).toBeNull();
     expect(screen.queryByLabelText('بعدی')).toBeNull();
   });
 
-  it('renders multiple products with accessible prev/next controls', () => {
+  it('renders multiple products in a responsive grid without horizontal carousel clipping', () => {
     mocks.featured = {
       data: { results: [product(), product({ id: 'p-2', title: 'اینورتر ۵ کیلووات', slug: 'inverter-5k' })] },
       isLoading: false,
     };
     render(<FeaturedProductsSection />);
     expect(screen.getByText('اینورتر ۵ کیلووات')).toBeTruthy();
-    expect(screen.getByLabelText('قبلی')).toBeTruthy();
-    expect(screen.getByLabelText('بعدی')).toBeTruthy();
+    const grid = screen.getByTestId('featured-grid');
+    expect(grid.className).toContain('grid');
+    expect(grid.querySelectorAll('article')).toHaveLength(2);
   });
 
   it('renders backend pricing states through ProductCard without recomputing', () => {
@@ -211,36 +212,6 @@ describe('Featured products showcase', () => {
     expect(screen.getByText('پکیج تخفیف‌دار')).toBeTruthy();
     expect(screen.getAllByText('تخفیف‌دار').length).toBeGreaterThanOrEqual(1);
     expect(container.querySelector('.line-through')).toBeTruthy();
-  });
-
-  it('supports RTL keyboard navigation on the carousel region', () => {
-    mocks.featured = {
-      data: { results: [product(), product({ id: 'p-2', title: 'اینورتر ۵ کیلووات', slug: 'inverter-5k' })] },
-      isLoading: false,
-    };
-    const spy = vi.fn();
-    Element.prototype.scrollBy = spy;
-    render(<FeaturedProductsSection />);
-    const region = screen.getByTestId('featured-rail');
-    Object.defineProperty(region, 'clientWidth', { value: 500, configurable: true });
-    fireEvent.keyDown(region, { key: 'ArrowLeft' });
-    // RTL: visual "forward" is left → next page scrolls toward inline-end (negative).
-    expect(spy).toHaveBeenCalledWith({ left: -400, behavior: 'smooth' });
-  });
-
-  it('uses instant scrolling when reduced motion is preferred', () => {
-    motionCtl.reduce = true;
-    mocks.featured = {
-      data: { results: [product(), product({ id: 'p-2', title: 'اینورتر ۵ کیلووات', slug: 'inverter-5k' })] },
-      isLoading: false,
-    };
-    const spy = vi.fn();
-    Element.prototype.scrollBy = spy;
-    render(<FeaturedProductsSection />);
-    const region = screen.getByTestId('featured-rail');
-    Object.defineProperty(region, 'clientWidth', { value: 500, configurable: true });
-    fireEvent.click(screen.getByLabelText('بعدی'));
-    expect(spy).toHaveBeenCalledWith({ left: -400, behavior: 'auto' });
   });
 });
 
@@ -350,8 +321,8 @@ describe('Articles preview', () => {
 });
 
 describe('Homepage locale architecture', () => {
-  it('keeps Persian the only active locale without removing ar/en', () => {
-    expect([...activeLocales]).toEqual(['fa']);
+  it('exposes fa, en, and ar in activeLocales while preserving full i18n architecture', () => {
+    expect([...activeLocales]).toEqual(['fa', 'en', 'ar']);
     expect([...locales].sort()).toEqual(['ar', 'en', 'fa']);
   });
 });

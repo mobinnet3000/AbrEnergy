@@ -3,8 +3,7 @@ import { useMemo } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { motion } from 'framer-motion';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, Layers, Package } from 'lucide-react';
 import type { AxiosError } from 'axios';
 import { useLocale } from '@/i18n';
 import {
@@ -13,6 +12,7 @@ import {
   usePublicProducts,
 } from '@/hooks/use-api';
 import { CardLoading, InternalPageShell, PageLoading } from '@/components/shared';
+import { TechnicalBlueprintPlaceholder } from '@/components/shared/technical-blueprint-placeholder';
 import { ErrorState, NotFoundState } from '@/components/shared/states';
 import { ScrollReveal } from '@/components/home/ScrollReveal';
 import { sanitizeHtml } from '@/lib/sanitize';
@@ -30,8 +30,9 @@ import type { ProductCategory, ProductListItem } from '@/types';
 
 const PAGE_SIZE = 20;
 
-function faDigits(n: number | string): string {
-  return Number(n).toLocaleString('fa-IR');
+function formatLocaleDigits(n: number | string, locale: string): string {
+  const numLocale = locale === 'en' ? 'en-US' : locale === 'ar' ? 'ar-EG' : 'fa-IR';
+  return Number(n).toLocaleString(numLocale);
 }
 
 function statusOf(error: unknown): number | undefined {
@@ -45,7 +46,7 @@ export function CategoryClient({
   slug: string;
   previewCategory?: import('@/types').ProductCategoryDetail | null;
 }) {
-  const { t } = useLocale();
+  const { t, locale, isRTL } = useLocale();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -173,92 +174,133 @@ export function CategoryClient({
 
   return (
     <InternalPageShell>
-      {/* Header */}
-      <section className="relative overflow-hidden pb-8 pt-6 sm:pb-10 sm:pt-8">
+      {/* Engineering Category Hero */}
+      <section className="relative border-b border-border bg-surface-subtle/75 pb-10 pt-6 tech-grid-bg sm:pb-12 sm:pt-8">
         <div className="container-page relative z-10 flex flex-col gap-6">
-          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
-            <ProductBreadcrumbs
-              trail={[
-                { label: t('products.home_crumb'), href: '/' },
-                { label: t('products.title'), href: '/products' },
-                { label: t('products.categories_crumb'), href: '/products/category' },
-                ...parentCrumbs,
-                { label: category.title },
-              ]}
-            />
-          </motion.div>
+          <ProductBreadcrumbs
+            trail={[
+              { label: t('products.home_crumb'), href: '/' },
+              { label: t('products.title'), href: '/products' },
+              { label: t('products.categories_crumb'), href: '/products/category' },
+              ...parentCrumbs,
+              { label: category.title },
+            ]}
+          />
 
-          <div className="grid items-center gap-8 lg:grid-cols-[1fr_320px]">
-            <div>
-              <motion.h1
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.1 }}
-                className="font-heading text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-foreground"
+          <div className="grid items-center gap-8 lg:grid-cols-[1fr_340px]">
+            <div className="flex flex-col gap-4">
+              <div className="inline-flex w-fit items-center gap-2 rounded-full border border-primary/25 bg-brand-soft px-3 py-1 text-xs font-semibold text-primary">
+                <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden />
+                <span>AbarEnergy • {t('products.categories_crumb')}</span>
+              </div>
+
+              <h1
+                dir="auto"
+                className="font-heading text-3xl font-bold tracking-tight text-foreground sm:text-4xl md:text-5xl"
               >
                 {category.title}
-              </motion.h1>
+              </h1>
+
               {category.description && (
-                <motion.p
-                  initial={{ opacity: 0, y: 16 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.6, delay: 0.15 }}
-                  className="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground"
-                >
+                <p dir="auto" className="max-w-2xl text-base leading-relaxed text-muted-foreground">
                   {category.description}
-                </motion.p>
+                </p>
               )}
+
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <span className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3.5 py-2 text-xs font-semibold text-foreground shadow-xs">
+                  <Package className="h-4 w-4 text-primary" aria-hidden />
+                  <span className="font-mono tabular-nums-tech">
+                    {productsLoading ? '—' : formatLocaleDigits(count, locale)}
+                  </span>
+                  <span className="text-muted-foreground">{t('products.results_count')}</span>
+                </span>
+
+                {children.length > 0 && (
+                  <span className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3.5 py-2 text-xs font-semibold text-foreground shadow-xs">
+                    <Layers className="h-4 w-4 text-primary" aria-hidden />
+                    <span className="font-mono tabular-nums-tech">{formatLocaleDigits(children.length, locale)}</span>
+                    <span className="text-muted-foreground">{t('products.subcategories_title')}</span>
+                  </span>
+                )}
+
+                <Link
+                  href="/products"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-primary/30 bg-card px-3.5 py-2 text-xs font-semibold text-primary transition hover:border-primary hover:bg-brand-soft"
+                >
+                  {t('products.all_products')}
+                  <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-0 rotate-180" aria-hidden />
+                </Link>
+              </div>
             </div>
-            {category.cover_image_url && (
-              <motion.div
-                initial={{ opacity: 0, scale: 0.97 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.6, delay: 0.15 }}
-                className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-border/80 bg-card shadow-xs dark:border-white/10"
-              >
+
+            <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-border bg-card shadow-xs">
+              {category.cover_image_url ? (
                 <Image
                   src={resolveMediaUrl(category.cover_image_url)}
                   alt={category.title}
                   fill
                   priority
-                  sizes="(max-width: 1024px) 100vw, 320px"
+                  sizes="(max-width: 1024px) 100vw, 340px"
                   className="object-cover"
                 />
-              </motion.div>
-            )}
+              ) : (
+                <TechnicalBlueprintPlaceholder variant="solar" title={category.title} />
+              )}
+            </div>
           </div>
 
           {contentHtml && (
-            <div
-              className="max-w-3xl text-sm leading-relaxed text-foreground/80 prose prose-neutral dark:prose-invert"
-              dangerouslySetInnerHTML={{ __html: contentHtml }}
-            />
+            <div className="card-engineering p-5 md:p-6">
+              <div
+                dir="auto"
+                className="prose prose-neutral dark:prose-invert max-w-none text-sm leading-relaxed text-foreground/85"
+                dangerouslySetInnerHTML={{ __html: contentHtml }}
+              />
+            </div>
           )}
         </div>
       </section>
 
       {/* Child categories — emphasized when present */}
       {children.length > 0 && (
-        <section className="pb-8 md:pb-10" aria-label={t('products.children_title')}>
-          <div className="container-page flex flex-col gap-4">
+        <section className="border-b border-border py-8 md:py-10" aria-label={t('products.children_title')}>
+          <div className="container-page flex flex-col gap-5">
             <ScrollReveal variant="slide-up">
-              <h2 className="font-heading text-xl font-bold text-foreground md:text-2xl">
-                {t('products.children_title')}
-              </h2>
+              <div className="flex items-center gap-2.5">
+                <span className="h-5 w-1 rounded-full bg-primary" aria-hidden />
+                <h2 className="font-heading text-xl font-bold text-foreground md:text-2xl">
+                  {t('products.children_title')}
+                </h2>
+              </div>
             </ScrollReveal>
             <ScrollReveal variant="slide-up" delay={0.05}>
-              <ProductCategoryNavigation categories={children} activeSlug={slug} tone="light" />
+              <ProductCategoryNavigation categories={children} activeSlug={slug} tone="light" showPills={false} />
             </ScrollReveal>
           </div>
         </section>
       )}
 
       {/* Products in this category */}
-      <section className="pb-20 sm:pb-28 md:pb-36" aria-label={t('products.products_in_category')}>
+      <section className="section-padding" aria-label={t('products.products_in_category')}>
         <div className="container-page flex flex-col gap-6">
-          <h2 className="font-heading text-xl font-bold text-foreground md:text-2xl">
-            {t('products.products_in_category')}
-          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 pb-3">
+            <div className="flex items-center gap-2.5">
+              <span className="h-5 w-1 rounded-full bg-primary" aria-hidden />
+              <h2 className="font-heading text-xl font-bold text-foreground md:text-2xl">
+                {t('products.products_in_category')}
+              </h2>
+            </div>
+            {!productsLoading && !productsError && products.length > 0 && (
+              <p className="inline-flex items-center gap-2 text-sm text-muted-foreground" role="status" aria-live="polite">
+                <span className="font-mono font-bold text-foreground tabular-nums-tech">
+                  {formatLocaleDigits(count, locale)}
+                </span>
+                <span>{t('products.results_count')}</span>
+              </p>
+            )}
+          </div>
+
           {productsLoading ? (
             <CardLoading count={6} />
           ) : productsError ? (
@@ -268,12 +310,11 @@ export function CategoryClient({
               action={{ label: t('products.retry'), onClick: () => refetchProducts() }}
             />
           ) : products.length === 0 ? (
-            <ProductEmptyState />
+            <ProductEmptyState
+              action={{ label: t('products.all_products'), onClick: () => router.push('/products') }}
+            />
           ) : (
             <>
-              <p className="text-sm text-muted-foreground" role="status" aria-live="polite">
-                {faDigits(count)} {t('products.results_count')}
-              </p>
               <ProductGrid products={products} categoryTitles={categoryTitles} tone="light" />
               {totalPages > 1 && (
                 <nav className="mt-6 flex items-center justify-center gap-2" aria-label={t('products.page_of')}>
@@ -282,21 +323,24 @@ export function CategoryClient({
                     disabled={page <= 1}
                     onClick={() => goToPage(Math.max(1, page - 1))}
                     aria-label={t('common.previous')}
-                    className="rounded-xl border border-border bg-card p-2.5 text-foreground transition enabled:hover:bg-muted disabled:opacity-30"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-card text-foreground transition enabled:hover:border-primary/50 enabled:hover:bg-brand-soft enabled:hover:text-primary disabled:opacity-35"
                   >
-                    <ChevronRight className="h-4 w-4" aria-hidden />
+                    {isRTL ? <ChevronRight className="h-4 w-4" aria-hidden /> : <ChevronLeft className="h-4 w-4" aria-hidden />}
                   </button>
-                  <span className="px-3 text-sm text-muted-foreground" aria-current="page">
-                    {t('products.page_of')} {faDigits(page)} / {faDigits(totalPages)}
+                  <span
+                    className="rounded-xl border border-border bg-surface-subtle px-4 py-2 font-mono text-sm font-semibold text-foreground tabular-nums-tech"
+                    aria-current="page"
+                  >
+                    {t('products.page_of')} {formatLocaleDigits(page, locale)} / {formatLocaleDigits(totalPages, locale)}
                   </span>
                   <button
                     type="button"
                     disabled={page >= totalPages}
                     onClick={() => goToPage(Math.min(totalPages, page + 1))}
                     aria-label={t('common.next')}
-                    className="rounded-xl border border-border bg-card p-2.5 text-foreground transition enabled:hover:bg-muted disabled:opacity-30"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-card text-foreground transition enabled:hover:border-primary/50 enabled:hover:bg-brand-soft enabled:hover:text-primary disabled:opacity-35"
                   >
-                    <ChevronLeft className="h-4 w-4" aria-hidden />
+                    {isRTL ? <ChevronLeft className="h-4 w-4" aria-hidden /> : <ChevronRight className="h-4 w-4" aria-hidden />}
                   </button>
                 </nav>
               )}

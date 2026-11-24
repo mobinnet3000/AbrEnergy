@@ -362,3 +362,13 @@ export const useUpdateAdminMedia = () => {
     },
   });
 };
+
+export const useDeleteAdminMedia = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => mediaApi.delete(id),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['admin-media'] });
+    },
+  });
+};

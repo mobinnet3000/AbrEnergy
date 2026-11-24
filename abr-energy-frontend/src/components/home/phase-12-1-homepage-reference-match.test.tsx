@@ -169,44 +169,36 @@ function twoProducts() {
 }
 
 describe('Phase 12.1 — first-viewport reference composition', () => {
-  it('1. slogan H1, stage, instant panel share ONE upper hero section (nav lives in global header)', () => {
+  it('1. slogan H1 and showcase share ONE upper hero section (nav lives in global header)', () => {
     mocks.featured = { data: { results: twoProducts() }, isLoading: false };
     mocks.categories = { data: twoCategories(), isLoading: false };
     const { container } = render(<HeroSection />);
     const hero = container.querySelector('[data-section="hero"]');
     expect(hero).toBeTruthy();
-    // Regression guard: the exact H1 stays in the upper section, never below the fold.
     const h1 = hero?.querySelector('h1');
     expect(h1?.textContent?.replace(/\s+/g, '')).toBe('طلوعآفتاب،ازخانهشماست');
     expect(container.querySelectorAll('h1')).toHaveLength(1);
-    // Phase 12.5 — duplicate homepage nav strip removed; single global header owns navigation.
     expect(within(hero as HTMLElement).queryByTestId('showcase-nav')).toBeNull();
     expect(within(hero as HTMLElement).getByTestId('hero-showcase')).toBeTruthy();
-    expect(within(hero as HTMLElement).getByTestId('instant-offer-panel')).toBeTruthy();
-    // Phase 12.7 — category strip lives in its own section BELOW the hero, not inside the showcase.
     expect(within(hero as HTMLElement).queryByTestId('showcase-category-rail')).toBeNull();
-    // Compact hero: no full-screen giant stage consuming the viewport.
     expect(hero?.className).not.toContain('min-h-screen');
   });
 
-  it('2. global header carries the single navigation on real routes only', () => {
-    // Phase 12.5 — homepage strip removed; contract moved to navigationConfig (see header test).
-    expect(navigationConfig.map((n) => n.href)).toEqual(['/', '/products', '/services', '/projects', '/articles', '/gallery', '/downloads', '/calculator', '/contact']);
+  it('2. global header carries the streamlined 6-item navigation on real routes only', () => {
+    expect(navigationConfig.map((n) => n.href)).toEqual(['/', '/products', '/services', '/projects', '/articles', '/contact']);
   });
 
-  it('3. instant-suggestion panel cycles CMS products with prev/next and counter', () => {
+  it('3. hero showcase cycles CMS products with prev/next controls', () => {
     mocks.featured = { data: { results: twoProducts() }, isLoading: false };
     mocks.categories = { data: [], isLoading: false };
     render(<HeroSection />);
-    const panel = screen.getByTestId('instant-offer-panel');
-    expect(within(panel).getByText('پیشنهاد لحظه‌ای')).toBeTruthy();
-    expect(within(panel).getByTestId('instant-offer-title').textContent).toBe('پنل خورشیدی ۵۵۰ وات');
-    fireEvent.click(within(panel).getByLabelText('بعدی — پیشنهاد لحظه‌ای'));
-    expect(within(panel).getByTestId('instant-offer-title').textContent).toBe('سازه نگه‌دارنده پنل');
-    expect(panel.textContent).toContain('2 / 2');
+    const showcase = screen.getByTestId('hero-showcase');
+    expect(within(showcase).getByTestId('hero-product-title').textContent).toBe('پنل خورشیدی ۵۵۰ وات');
+    fireEvent.click(within(showcase).getByLabelText(fa.common.next));
+    expect(within(showcase).getByTestId('hero-product-title').textContent).toBe('سازه نگه‌دارنده پنل');
     // Wrap-around.
-    fireEvent.click(within(panel).getByLabelText('بعدی — پیشنهاد لحظه‌ای'));
-    expect(within(panel).getByTestId('instant-offer-title').textContent).toBe('پنل خورشیدی ۵۵۰ وات');
+    fireEvent.click(within(showcase).getByLabelText(fa.common.next));
+    expect(within(showcase).getByTestId('hero-product-title').textContent).toBe('پنل خورشیدی ۵۵۰ وات');
   });
 
   it('4. showcase stage cycles CMS products; featured + category sections live below hero', () => {
@@ -242,11 +234,11 @@ describe('Phase 12.1 — first-viewport reference composition', () => {
     expect(rail.textContent).toContain('پکیج‌های خورشیدی');
   });
 
-  it('6. empty CMS renders designed empty states with zero fake content', () => {
+  it('6. empty CMS renders blueprint fallback with zero fake content', () => {
     mocks.featured = { data: { results: [] }, isLoading: false };
     mocks.categories = { data: [], isLoading: false };
     const { container } = render(<HeroSection />);
-    expect(screen.getByTestId('hero-showcase-empty')).toBeTruthy();
+    expect(screen.getByTestId('hero-showcase')).toBeTruthy();
     expect(screen.queryByTestId('hero-product-title')).toBeNull();
     expect(container.textContent).not.toContain('Powering the');
     expect(container.textContent).not.toMatch(/25\s*MW|150\+|98%/);
@@ -263,8 +255,8 @@ describe('Phase 12.1 — first-viewport reference composition', () => {
   });
 });
 
-describe('Phase 12.7 — premium product rail', () => {
-  it('8. rail cards are readable premium width (RTL region preserved)', () => {
+describe('Phase 12.7 / 12.39 — responsive product grid', () => {
+  it('8. grid cards render cleanly without horizontal overflow', () => {
     const items = [
       product(),
       product({ id: 'p-2', title: 'اینورتر ۵ کیلووات', slug: 'inverter-5k' }),
@@ -274,15 +266,10 @@ describe('Phase 12.7 — premium product rail', () => {
       product({ id: 'p-6', title: 'استراکچر گالوانیزه', slug: 'galva-structure' }),
     ];
     mocks.featured = { data: { results: items }, isLoading: false };
-    const { container } = render(<FeaturedProductsSection />);
-    const rail = screen.getByTestId('featured-rail');
-    expect(rail.getAttribute('role')).toBe('region');
-    const cards = rail.querySelectorAll(':scope > div');
-    expect(cards.length).toBe(6);
-    // Phase 12.7 premium width: readable cards (~4 visible desktop, 1-2 mobile).
-    expect((cards[0] as HTMLElement).className).toContain('w-[240px]');
-    expect((cards[0] as HTMLElement).className).toContain('xl:w-[300px]');
-    expect(container.querySelector('[data-testid="featured-rail"]')).toBeTruthy();
+    render(<FeaturedProductsSection />);
+    const grid = screen.getByTestId('featured-grid');
+    expect(grid.className).toContain('grid');
+    expect(grid.querySelectorAll('article')).toHaveLength(6);
   });
 
   it('9. discounted card shows struck-through original + final price; regular shows final only', () => {
@@ -299,8 +286,8 @@ describe('Phase 12.7 — premium product rail', () => {
       isLoading: false,
     };
     const { container } = render(<FeaturedProductsSection />);
-    const rail = screen.getByTestId('featured-rail');
-    expect(within(rail).getByText('پکیج تخفیف‌دار')).toBeTruthy();
+    const grid = screen.getByTestId('featured-grid');
+    expect(within(grid).getByText('پکیج تخفیف‌دار')).toBeTruthy();
     expect(container.querySelector('.line-through')).toBeTruthy();
     expect(container.textContent).toContain('تومان');
   });
@@ -322,16 +309,15 @@ describe('Phase 12.7 — premium product rail', () => {
       isLoading: false,
     };
     render(<FeaturedProductsSection />);
-    const rail = screen.getByTestId('featured-rail');
-    // Contact state appears in rail card (and spotlight); assert rail copy invents no figure.
-    const contactLabels = within(rail).getAllByText('برای اطلاع از قیمت تماس بگیرید');
+    const grid = screen.getByTestId('featured-grid');
+    const contactLabels = within(grid).getAllByText('برای اطلاع از قیمت تماس بگیرید');
     expect(contactLabels.length).toBeGreaterThanOrEqual(1);
-    const hiddenCard = within(rail).getByText('پکیج بدون قیمت').closest('article');
+    const hiddenCard = within(grid).getByText('پکیج بدون قیمت').closest('article');
     expect(hiddenCard?.textContent).not.toContain('تومان');
     expect(hiddenCard?.textContent).not.toMatch(/[۰-۹0-9][٬,]?[۰-۹0-9]*\s*تومان/);
   });
 
-  it('11. reduced motion keeps showcase + rail painted and navigable', () => {
+  it('11. reduced motion keeps showcase painted and navigable', () => {
     motionCtl.reduce = true;
     mocks.featured = { data: { results: twoProducts() }, isLoading: false };
     mocks.categories = { data: twoCategories(), isLoading: false };
@@ -343,7 +329,7 @@ describe('Phase 12.7 — premium product rail', () => {
       />,
     );
     expect(screen.getByTestId('hero-showcase')).toBeTruthy();
-    fireEvent.click(screen.getByLabelText('بعدی — پیشنهاد لحظه‌ای'));
-    expect(screen.getByTestId('instant-offer-title').textContent).toBe('سازه نگه‌دارنده پنل');
+    fireEvent.click(screen.getByLabelText(fa.common.next));
+    expect(screen.getByTestId('hero-product-title').textContent).toBe('سازه نگه‌دارنده پنل');
   });
 });

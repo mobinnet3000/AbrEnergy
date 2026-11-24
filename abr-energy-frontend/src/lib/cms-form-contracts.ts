@@ -30,6 +30,25 @@ export const PROJECT_TRANSLATION_FIELDS = [
   'meta_description',
 ] as const;
 
+export const PRODUCT_TRANSLATION_FIELDS = [
+  'title',
+  'slug',
+  'short_description',
+  'description',
+  'features',
+  'meta_title',
+  'meta_description',
+] as const;
+
+export const CATEGORY_TRANSLATION_FIELDS = [
+  'title',
+  'slug',
+  'description',
+  'content',
+  'meta_title',
+  'meta_description',
+] as const;
+
 function asRecord(value: unknown): Record<string, unknown> {
   return value !== null && typeof value === 'object'
     ? (value as Record<string, unknown>)

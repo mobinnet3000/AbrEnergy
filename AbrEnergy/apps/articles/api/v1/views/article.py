@@ -9,6 +9,7 @@ from apps.articles.api.v1.serializers.article import (
     ArticleWriteSerializer,
     CategorySerializer,
     CategoryTreeSerializer,
+    CategoryWriteSerializer,
     TagSerializer,
 )
 from apps.users.api.v1.permissions import IsContentManager, IsAdminUser
@@ -34,10 +35,14 @@ class ArticleListView(generics.ListCreateAPIView):
 
     def get_queryset(self):
         qs = Article.objects.select_related("author", "category", "cover_image").prefetch_related("tags", "translations")
-        if self.request.method == "GET" and not self.request.user.is_authenticated:
+        is_manager = IsContentManager().has_permission(self.request, self)
+        if self.request.method == "GET" and not is_manager:
             qs = qs.filter(status="published")
-        elif self.request.user.is_authenticated and self.request.query_params.get("status"):
+        elif is_manager and self.request.query_params.get("status"):
             qs = qs.filter(status=self.request.query_params.get("status"))
+        tag_param = self.request.query_params.get("tag")
+        if tag_param:
+            qs = qs.filter(tags__slug=tag_param)
         return qs
 
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
@@ -69,7 +74,7 @@ class ArticleDetailView(TranslatedSlugDetailMixin, generics.RetrieveUpdateDestro
 
     def get_queryset(self):
         qs = Article.objects.select_related("author", "category", "cover_image").prefetch_related("tags", "images", "translations")
-        if self.request.method == "GET" and not self.request.user.is_authenticated:
+        if self.request.method == "GET" and not IsContentManager().has_permission(self.request, self):
             qs = qs.filter(status="published")
         return qs
 
@@ -101,46 +106,76 @@ def archive_article(request, pk):
 
 class CategoryListCreateView(generics.ListCreateAPIView):
     def get_serializer_class(self):
+        if self.request.method == "POST":
+            return CategoryWriteSerializer
         if self.request.query_params.get("tree"):
             return CategoryTreeSerializer
         return CategorySerializer
 
+    def get_serializer_context(self):
+        context = super().get_serializer_context()
+        context["language"] = self.request.query_params.get("lang", self.request.META.get("HTTP_ACCEPT_LANGUAGE", "fa"))
+        return context
+
     def get_permissions(self):
         if self.request.method == "GET":
             return [permissions.AllowAny()]
-        return [IsAdminUser()]
+        return [permissions.IsAuthenticated(), IsContentManager()]
 
-    queryset = Category.objects.all()
+    queryset = Category.objects.all().prefetch_related("translations")
 
 
 class CategoryDetailView(generics.RetrieveUpdateDestroyAPIView):
+    def get_serializer_class(self):
+        if self.request.method in ["PUT", "PATCH"]:
+            return CategoryWriteSerializer
+        return CategorySerializer
+
+    def get_serializer_context(self):
+        context = super().get_serializer_context()
+        context["language"] = self.request.query_params.get("lang", self.request.META.get("HTTP_ACCEPT_LANGUAGE", "fa"))
+        return context
+
     def get_permissions(self):
         if self.request.method == "GET":
             return [permissions.AllowAny()]
-        return [IsAdminUser()]
+        return [permissions.IsAuthenticated(), IsContentManager()]
 
-    queryset = Category.objects.all()
-    serializer_class = CategorySerializer
+    queryset = Category.objects.all().prefetch_related("translations")
     lookup_field = "slug"
+
+    def get_object(self):
+        queryset = self.filter_queryset(self.get_queryset())
+        val = self.kwargs[self.lookup_field]
+        try:
+            import uuid
+            uuid.UUID(str(val))
+            return queryset.get(pk=val)
+        except (ValueError, AttributeError):
+            return queryset.get(slug=val)
 
 
 class TagListCreateView(generics.ListCreateAPIView):
     def get_permissions(self):
         if self.request.method == "GET":
             return [permissions.AllowAny()]
-        return [IsAdminUser()]
+        return [permissions.IsAuthenticated(), IsContentManager()]
 
-    queryset = Tag.objects.all()
+    queryset = Tag.objects.all().prefetch_related("articles")
     serializer_class = TagSerializer
+    filter_backends = [filters.SearchFilter, filters.OrderingFilter]
+    search_fields = ["title", "slug"]
+    ordering_fields = ["title", "slug"]
+    ordering = ["title"]
 
 
 class TagDetailView(generics.RetrieveUpdateDestroyAPIView):
     def get_permissions(self):
         if self.request.method == "GET":
             return [permissions.AllowAny()]
-        return [IsAdminUser()]
+        return [permissions.IsAuthenticated(), IsContentManager()]
 
-    queryset = Tag.objects.all()
+    queryset = Tag.objects.all().prefetch_related("articles")
     serializer_class = TagSerializer
     lookup_field = "pk"
 

@@ -2,9 +2,9 @@ import { describe, it, expect } from 'vitest';
 import { locales, activeLocales, localeNames, localeDirections } from '@/i18n/config';
 import { adminNavSections } from '@/config/navigation';
 
-describe('Persian-only CMS locale gating', () => {
-  it('exposes only fa in the language switcher', () => {
-    expect([...activeLocales]).toEqual(['fa']);
+describe('Multilingual CMS locale configuration (Phase 12.42)', () => {
+  it('exposes fa, en, and ar in the language switcher', () => {
+    expect([...activeLocales]).toEqual(['fa', 'en', 'ar']);
   });
 
   it('preserves the full i18n architecture (en/ar not deleted)', () => {

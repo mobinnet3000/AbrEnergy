@@ -48,12 +48,11 @@ export function canManageProducts(role?: UserRole | null): boolean {
   return canManageProductCategories(role);
 }
 
-// Homepage Studio / Content
+// Homepage Studio / Content (matches backend IsContentManager)
 export const CONTENT_MANAGER_ROLES: UserRole[] = [
   'super_admin',
   'website_admin',
   'content_manager',
-  'seo_manager',
 ];
 
 export function canManageHomepage(role?: UserRole | null): boolean {
@@ -89,6 +88,24 @@ export const INQUIRY_MANAGER_ROLES: UserRole[] = [
 export function canManageInquiries(role?: UserRole | null): boolean {
   if (!role) return false;
   return INQUIRY_MANAGER_ROLES.includes(role);
+}
+
+// Calculator Data Foundation (Appliance Catalog & PSH Zoning)
+export const CALCULATOR_MANAGER_ROLES: UserRole[] = [
+  'super_admin',
+  'website_admin',
+  'engineer',
+  'product_manager',
+];
+
+export function canManageCalculatorCatalog(role?: UserRole | null): boolean {
+  if (!role) return false;
+  return CALCULATOR_MANAGER_ROLES.includes(role);
+}
+
+export function canManageZoning(role?: UserRole | null): boolean {
+  if (!role) return false;
+  return ['super_admin', 'website_admin', 'engineer'].includes(role);
 }
 
 // Site settings (logo/favicon/company/SEO defaults) - Super Admin only

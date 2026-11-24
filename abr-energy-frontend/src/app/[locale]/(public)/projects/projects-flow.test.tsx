@@ -126,9 +126,9 @@ describe('Phase 12.20 — Projects Flow', () => {
     expect(screen.getByText('نیروگاه خورشیدی ۵ مگاوات اصفهان')).toBeInTheDocument();
     expect(screen.getByText('سیستم هیبرید خورشیدی معدن چادرملو')).toBeInTheDocument();
 
-    // Check localized type badges
-    expect(screen.getByText('متصل به شبکه')).toBeInTheDocument();
-    expect(screen.getByText('هیبرید')).toBeInTheDocument();
+    // Check localized type badges (appears in filter pill and card badge)
+    expect(screen.getAllByText('متصل به شبکه').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('هیبرید').length).toBeGreaterThanOrEqual(1);
 
     // Check localized status badges
     expect(screen.getByText('تکمیل شده')).toBeInTheDocument();

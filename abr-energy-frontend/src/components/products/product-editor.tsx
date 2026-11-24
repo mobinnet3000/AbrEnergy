@@ -10,6 +10,8 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { PageHeader, PageLoading, ErrorState } from '@/components/shared';
 import { RichTextEditor } from '@/components/shared/rich-text-editor';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Badge } from '@/components/ui/badge';
 import { useLocale } from '@/i18n';
 import {
   attachAttributeDefinitions,
@@ -19,6 +21,7 @@ import {
   productToForm,
   type ProductErrorMap,
   type ProductFormState,
+  type ProductTranslationFields,
 } from '@/lib/product-form';
 import { useAdminProductCategories, useAttributeDefinitions } from '@/hooks/use-api';
 import { useDirtyNavigationGuard } from '@/hooks/use-dirty-navigation-guard';
@@ -37,6 +40,13 @@ import {
   ProductStatusBadge,
   ProductVisibilityBadge,
 } from './index';
+
+const LANGUAGES = [
+  { code: 'fa', label: 'فارسی', dir: 'rtl' },
+  { code: 'en', label: 'English', dir: 'ltr' },
+  { code: 'ar', label: 'العربية', dir: 'rtl' },
+] as const;
+type LangCode = (typeof LANGUAGES)[number]['code'];
 
 export type ProductSubmitMode = 'save' | 'continue' | 'publish';
 
@@ -94,9 +104,44 @@ export function ProductEditor({
   const [localErrors, setLocalErrors] = useState<ProductErrorMap>({});
 
   const set = <K extends keyof ProductFormState>(key: K, val: ProductFormState[K]) => {
-    setEdits((p) => ({ ...p, [key]: val }));
+    setEdits((p) => {
+      const patch: Partial<ProductFormState> = { [key]: val };
+      if (key === 'title' || key === 'slug' || key === 'short_description' || key === 'description' || key === 'features') {
+        const currentTr = p.translations ?? merged.translations;
+        patch.translations = {
+          ...currentTr,
+          fa: { ...currentTr.fa, [key]: val as string },
+        };
+      }
+      return { ...p, ...patch };
+    });
     setDirty(true);
   };
+
+  const [activeLang, setActiveLang] = useState<LangCode>('fa');
+
+  const setTransField = (lang: LangCode, field: keyof ProductTranslationFields, value: string) => {
+    setEdits((p) => {
+      const currentTr = p.translations ?? merged.translations;
+      const updatedLang = { ...currentTr[lang], [field]: value };
+      const updatedTr = { ...currentTr, [lang]: updatedLang };
+      const patch: Partial<ProductFormState> = { translations: updatedTr };
+      if (lang === 'fa' && field in merged) {
+        (patch as Record<string, unknown>)[field] = value;
+      }
+      return { ...p, ...patch };
+    });
+    setDirty(true);
+  };
+
+  const completion = useMemo(() => {
+    const tr = merged.translations;
+    return {
+      fa: !!(tr?.fa?.title && tr.fa.title.trim()),
+      en: !!(tr?.en?.title && tr.en.title.trim()),
+      ar: !!(tr?.ar?.title && tr.ar.title.trim()),
+    };
+  }, [merged.translations]);
 
   // Phase 8.3 — Save & Continue success clears the latch (failed saves
   // never touch this signal, so dirty is preserved on error by construction).
@@ -234,48 +279,115 @@ export function ProductEditor({
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-6 items-start">
         <div className="space-y-6 min-w-0">
           <Card>
-            <CardHeader><CardTitle>{t('admin.product_identity')}</CardTitle></CardHeader>
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle>{t('admin.product_identity')}</CardTitle>
+            </CardHeader>
             <CardContent className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="text-sm font-medium mb-1 block">{t('admin.title_fa_product')} *</label>
-                  <Input value={form.title} onChange={(e) => set('title', e.target.value)} dir="auto" />
-                </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pb-3 border-b border-border/40">
                 <div>
                   <label className="text-sm font-medium mb-1 block">SKU *</label>
-                  <Input value={form.sku} onChange={(e) => set('sku', e.target.value)} dir="ltr" />
-                </div>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="text-sm font-medium mb-1 block">{t('admin.slug_field')}</label>
-                  <Input value={form.slug} onChange={(e) => set('slug', e.target.value)} dir="ltr" />
-                  <p className="text-xs text-muted-foreground mt-1">{t('admin.slug_hint')}</p>
+                  <Input value={form.sku} onChange={(e) => set('sku', e.target.value)} dir="ltr" placeholder="PROD-001" />
                 </div>
                 <div>
                   <label className="text-sm font-medium mb-1 block">{t('admin.category_field')}</label>
                   <CategorySelector categories={categories} value={form.category} onChange={(id) => set('category', id)} />
                 </div>
               </div>
-              <div>
-                <label className="text-sm font-medium mb-1 block">{t('admin.short_desc_fa_product')}</label>
-                <Textarea value={form.short_description} onChange={(e) => set('short_description', e.target.value)} dir="auto" rows={2} />
-              </div>
-              <SectionErrors errors={errors.identity} />
-            </CardContent>
-          </Card>
 
-          <Card>
-            <CardHeader><CardTitle>{t('admin.product_content')}</CardTitle></CardHeader>
-            <CardContent className="space-y-4">
-              <div>
-                <label className="text-sm font-medium mb-1 block">{t('admin.description_fa')}</label>
-                <RichTextEditor content={form.description} onChange={(html) => set('description', html)} dir="rtl" />
-              </div>
-              <div>
-                <label className="text-sm font-medium mb-1 block">{t('admin.features_fa')}</label>
-                <RichTextEditor content={form.features} onChange={(html) => set('features', html)} dir="rtl" />
-              </div>
+              <Tabs value={activeLang} onValueChange={(v) => setActiveLang(v as LangCode)} className="w-full">
+                <TabsList className="grid w-full grid-cols-3 mb-4">
+                  {LANGUAGES.map((lang) => (
+                    <TabsTrigger key={lang.code} value={lang.code} className="flex items-center gap-2">
+                      <span>{lang.label}</span>
+                      <Badge
+                        variant={completion[lang.code] ? 'default' : 'secondary'}
+                        className="text-[10px] px-1.5 py-0 h-4"
+                      >
+                        {completion[lang.code] ? t('common.complete') || 'کامل' : t('common.missing') || 'بدون ترجمه'}
+                      </Badge>
+                    </TabsTrigger>
+                  ))}
+                </TabsList>
+
+                {LANGUAGES.map((lang) => {
+                  const loc = form.translations?.[lang.code] ?? {
+                    title: lang.code === 'fa' ? form.title : '',
+                    slug: lang.code === 'fa' ? form.slug : '',
+                    short_description: lang.code === 'fa' ? form.short_description : '',
+                    description: lang.code === 'fa' ? form.description : '',
+                    features: lang.code === 'fa' ? form.features : '',
+                    meta_title: lang.code === 'fa' ? form.meta_title : '',
+                    meta_description: lang.code === 'fa' ? form.meta_description : '',
+                  };
+                  const isFa = lang.code === 'fa';
+                  return (
+                    <TabsContent key={lang.code} value={lang.code} className="space-y-4 mt-0">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label className="text-sm font-medium mb-1 block">
+                            {t('admin.title_label')} ({lang.label}) {isFa ? '*' : ''}
+                          </label>
+                          <Input
+                            value={loc.title}
+                            onChange={(e) => setTransField(lang.code, 'title', e.target.value)}
+                            dir={lang.dir}
+                            placeholder={isFa ? 'نام محصول...' : `Product title in ${lang.label}...`}
+                          />
+                        </div>
+                        <div>
+                          <label className="text-sm font-medium mb-1 block">
+                            {t('admin.slug')} ({lang.label})
+                          </label>
+                          <Input
+                            value={loc.slug}
+                            onChange={(e) => setTransField(lang.code, 'slug', e.target.value)}
+                            dir="ltr"
+                            placeholder="product-slug"
+                          />
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="text-sm font-medium mb-1 block">
+                          {t('admin.short_description')} ({lang.label})
+                        </label>
+                        <Textarea
+                          value={loc.short_description}
+                          onChange={(e) => setTransField(lang.code, 'short_description', e.target.value)}
+                          dir={lang.dir}
+                          rows={2}
+                          placeholder={isFa ? 'توضیح کوتاه...' : `Short description in ${lang.label}...`}
+                        />
+                      </div>
+
+                      <div>
+                        <label className="text-sm font-medium mb-1 block">
+                          {t('admin.description')} ({lang.label})
+                        </label>
+                        <RichTextEditor
+                          content={loc.description}
+                          onChange={(html) => setTransField(lang.code, 'description', html)}
+                          dir={lang.dir}
+                          placeholder={`Description in ${lang.label}...`}
+                        />
+                      </div>
+
+                      <div>
+                        <label className="text-sm font-medium mb-1 block">
+                          {t('admin.features')} ({lang.label})
+                        </label>
+                        <RichTextEditor
+                          content={loc.features}
+                          onChange={(html) => setTransField(lang.code, 'features', html)}
+                          dir={lang.dir}
+                          placeholder={`Features in ${lang.label}...`}
+                        />
+                      </div>
+                    </TabsContent>
+                  );
+                })}
+              </Tabs>
+              <SectionErrors errors={errors.identity} />
             </CardContent>
           </Card>
 

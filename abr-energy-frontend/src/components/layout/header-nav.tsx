@@ -119,7 +119,7 @@ export function DesktopNav({
 }) {
   const items = useResolvedNav();
   return (
-    <nav className={cn('hidden items-center gap-1 md:flex', className)} aria-label="Main navigation">
+    <nav className={cn('hidden items-center gap-1 lg:flex', className)} aria-label="Main navigation">
       {items.map((item) => (
         <DesktopNavItem key={item.key} item={item} isActive={isActive(item.href)} />
       ))}
@@ -175,8 +175,8 @@ function DesktopNavItem({ item, isActive }: { item: ResolvedItem; isActive: bool
           className={cn(
             'rounded-md p-1 transition-colors',
             isActive
-              ? 'text-emerald-600 dark:text-emerald-400'
-              : 'text-muted-foreground hover:text-foreground',
+              ? 'text-[#086634] dark:text-emerald-400'
+              : 'text-muted-foreground hover:text-[#064B2B] dark:hover:text-emerald-300',
           )}
         >
           <ChevronDown className={cn('h-3.5 w-3.5 transition-transform', open && 'rotate-180')} aria-hidden />
@@ -198,20 +198,20 @@ function DesktopNavItem({ item, isActive }: { item: ResolvedItem; isActive: bool
               // mirror. It replaces the old `end-0` which pushed RTL panels
               // off the right edge.
               'absolute start-0 top-full z-50 mt-3 overflow-hidden rounded-2xl p-2',
-              'origin-top border border-neutral-900/10 ring-1 ring-black/5',
-              'shadow-[0_24px_70px_-24px_rgba(0,0,0,0.5)]',
+              'origin-top border border-[#086634]/15 ring-1 ring-black/5',
+              'shadow-[0_24px_70px_-24px_rgba(8,102,52,0.28)]',
               // Glass surface: near-opaque so text behind the panel does not
               // bleed through; still blurred/saturated for the glass feel.
               'bg-white/95 backdrop-blur-2xl backdrop-saturate-150',
-              'dark:border-white/10 dark:ring-white/5 dark:bg-neutral-950/95',
-              'max-w-[min(56rem,calc(100vw-2rem))]',
+              'dark:border-emerald-500/20 dark:ring-white/5 dark:bg-[#080B09]/95',
+              'max-w-[min(52rem,calc(100vw-2rem))]',
               item.groups.length > 1 ? 'w-max' : 'w-[18rem]',
             )}
           >
             {/* top hairline accent (echoes the header edge) */}
             <span
               aria-hidden
-              className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-emerald-500/50 to-transparent"
+              className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-[#086634]/60 to-transparent dark:via-emerald-400/50"
             />
 
             {item.groups.length > 1 ? (
@@ -220,18 +220,18 @@ function DesktopNavItem({ item, isActive }: { item: ResolvedItem; isActive: bool
                   <div key={group.key} className="min-w-[12rem] p-1.5">
                     <Link
                       href={group.href}
-                      className="mb-1.5 flex items-center gap-2 rounded-xl px-2.5 py-2 text-sm font-bold text-neutral-900 transition-colors hover:bg-emerald-500/10 hover:text-emerald-700 dark:text-white dark:hover:bg-emerald-400/10 dark:hover:text-emerald-300"
+                      className="mb-1.5 flex items-center gap-2 rounded-xl px-2.5 py-2 text-sm font-bold text-[#080B09] transition-colors hover:bg-[#EAF4EE] hover:text-[#064B2B] dark:text-white dark:hover:bg-emerald-400/10 dark:hover:text-emerald-300"
                     >
-                      <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500/70" />
+                      <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#086634] dark:bg-emerald-400" />
                       {group.label}
                     </Link>
                     {group.children.length > 0 && (
-                      <ul className="space-y-0.5 border-s border-neutral-900/10 ps-1 dark:border-white/10">
+                      <ul className="space-y-0.5 border-s border-[#086634]/15 ps-1 dark:border-white/10">
                         {group.children.map((child) => (
                           <li key={child.key}>
                             <Link
                               href={child.href}
-                              className="block rounded-lg px-2.5 py-1.5 text-[13px] text-neutral-600 transition-colors hover:bg-emerald-500/10 hover:text-emerald-700 dark:text-neutral-300 dark:hover:bg-emerald-400/10 dark:hover:text-emerald-300"
+                              className="block rounded-lg px-2.5 py-1.5 text-[13px] text-neutral-600 transition-colors hover:bg-[#EAF4EE] hover:text-[#064B2B] dark:text-neutral-300 dark:hover:bg-emerald-400/10 dark:hover:text-emerald-300"
                             >
                               {child.label}
                             </Link>
@@ -253,9 +253,9 @@ function DesktopNavItem({ item, isActive }: { item: ResolvedItem; isActive: bool
                   <li key={child.key}>
                     <Link
                       href={child.href}
-                      className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-neutral-600 transition-colors hover:bg-emerald-500/10 hover:text-emerald-700 dark:text-neutral-300 dark:hover:bg-emerald-400/10 dark:hover:text-emerald-300"
+                      className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-neutral-600 transition-colors hover:bg-[#EAF4EE] hover:text-[#064B2B] dark:text-neutral-300 dark:hover:bg-emerald-400/10 dark:hover:text-emerald-300"
                     >
-                      <span aria-hidden className="h-1 w-1 shrink-0 rounded-full bg-emerald-500/50" />
+                      <span aria-hidden className="h-1 w-1 shrink-0 rounded-full bg-[#086634]/60 dark:bg-emerald-400/60" />
                       {child.label}
                     </Link>
                   </li>
@@ -264,10 +264,10 @@ function DesktopNavItem({ item, isActive }: { item: ResolvedItem; isActive: bool
             )}
 
             {item.href === '/products' && (
-              <div className="mt-2 border-t border-neutral-900/10 pt-2 dark:border-white/10">
+              <div className="mt-2 border-t border-[#086634]/10 pt-2 dark:border-white/10">
                 <Link
                   href="/products/category"
-                  className="flex items-center justify-between rounded-xl px-2.5 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-emerald-500/10 hover:text-brand-strong dark:text-emerald-400 dark:hover:text-emerald-300"
+                  className="flex items-center justify-between rounded-xl px-2.5 py-1.5 text-xs font-semibold text-[#086634] transition-colors hover:bg-[#EAF4EE] hover:text-[#064B2B] dark:text-emerald-400 dark:hover:bg-emerald-400/10 dark:hover:text-emerald-300"
                 >
                   <span>{t('products.view_all_categories')}</span>
                   <span className="rtl:rotate-180" aria-hidden>→</span>
@@ -346,14 +346,14 @@ function MobileNavItem({
             transition={{ duration: 0.2 }}
             className="overflow-hidden"
           >
-            <div className="my-1 ms-3 space-y-0.5 border-s border-neutral-900/10 ps-3 dark:border-white/10">
+            <div className="my-1 ms-3 space-y-0.5 border-s border-[#086634]/15 ps-3 dark:border-white/10">
               {item.groups.map((group) => (
                 <div key={group.key} className="py-1">
                   {item.groups.length > 1 && (
                     <Link
                       href={group.href}
                       onClick={onNavigate}
-                      className="block rounded-lg px-3 py-1.5 text-sm font-semibold text-emerald-700 dark:text-emerald-300"
+                      className="block rounded-lg px-3 py-1.5 text-sm font-semibold text-[#086634] dark:text-emerald-300"
                     >
                       {group.label}
                     </Link>
@@ -363,7 +363,7 @@ function MobileNavItem({
                       key={child.key}
                       href={child.href}
                       onClick={onNavigate}
-                      className="block rounded-lg px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+                      className="block rounded-lg px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-[#EAF4EE] hover:text-[#064B2B] dark:hover:bg-emerald-500/10 dark:hover:text-emerald-300"
                     >
                       {child.label}
                     </Link>
@@ -371,11 +371,11 @@ function MobileNavItem({
                 </div>
               ))}
               {item.href === '/products' && (
-                <div className="border-t border-neutral-900/10 pt-1 dark:border-white/10">
+                <div className="border-t border-[#086634]/10 pt-1 dark:border-white/10">
                   <Link
                     href="/products/category"
                     onClick={onNavigate}
-                    className="block rounded-lg px-3 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-emerald-500/10 dark:text-emerald-400"
+                    className="block rounded-lg px-3 py-1.5 text-xs font-semibold text-[#086634] transition-colors hover:bg-[#EAF4EE] dark:text-emerald-400 dark:hover:bg-emerald-500/10"
                   >
                     {t('products.view_all_categories')}
                   </Link>

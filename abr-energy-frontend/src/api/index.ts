@@ -57,6 +57,55 @@ export const articlesApi = {
   },
 };
 
+export const tagsApi = {
+  list: async (params?: Record<string, unknown>) => {
+    const res = await axiosInstance.get('/tags/', { params });
+    return res.data;
+  },
+  get: async (id: string) => {
+    const res = await axiosInstance.get(`/tags/${id}/`);
+    return res.data;
+  },
+  create: async (data: { title: string; slug?: string }) => {
+    const res = await axiosInstance.post('/tags/', data);
+    return res.data;
+  },
+  update: async (id: string, data: { title?: string; slug?: string }) => {
+    const res = await axiosInstance.patch(`/tags/${id}/`, data);
+    return res.data;
+  },
+  delete: async (id: string) => {
+    const res = await axiosInstance.delete(`/tags/${id}/`);
+    return res.data;
+  },
+  getArticles: async (slug: string) => {
+    const res = await axiosInstance.get(`/tags/${slug}/articles/`);
+    return res.data;
+  },
+};
+
+export const articleCategoriesApi = {
+  list: async () => {
+    const res = await axiosInstance.get('/categories/');
+    return res.data;
+  },
+  get: async (id: string) => {
+    const res = await axiosInstance.get(`/categories/${id}/`);
+    return res.data;
+  },
+  create: async (data: Record<string, unknown>) => {
+    const res = await axiosInstance.post('/categories/', data);
+    return res.data;
+  },
+  update: async (id: string, data: Record<string, unknown>) => {
+    const res = await axiosInstance.patch(`/categories/${id}/`, data);
+    return res.data;
+  },
+  delete: async (id: string) => {
+    await axiosInstance.delete(`/categories/${id}/`);
+  },
+};
+
 export const servicesApi = {
   list: async () => {
     const res = await axiosInstance.get('/services/');
@@ -93,6 +142,17 @@ export const calculatorApi = {
     return res.data;
   },
 };
+
+export { adminCalculatorApi, publicCalculatorCatalogApi } from './calculator';
+export type {
+  ApplianceCategoryItem,
+  ApplianceVariantItem,
+  ApplianceItem,
+  SolarZoneItem,
+  ProvinceItem,
+  CityItem,
+  CityImportStats,
+} from './calculator';
 
 export const contactApi = {
   submit: async (data: Record<string, unknown>) => {
@@ -354,6 +414,9 @@ export const mediaApi = {
       headers: { 'Content-Type': 'multipart/form-data' },
     });
     return res.data;
+  },
+  delete: async (id: string) => {
+    await axiosInstance.delete(`/media/${id}/`);
   },
 };
 

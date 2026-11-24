@@ -1,4 +1,5 @@
 'use client';
+import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import axiosInstance from '@/api/axios';
 import {
@@ -33,9 +34,20 @@ export function EntityCategorySelect({
 
   const categories = Array.isArray(data) ? data : [];
 
+  const selectItems = useMemo(() => {
+    return [
+      { value: '__none__', label: '—' },
+      ...categories.map((category: { id: string; title: string }) => ({
+        value: category.id,
+        label: category.title,
+      })),
+    ];
+  }, [categories]);
+
   return (
     <Select
       value={value || '__none__'}
+      items={selectItems}
       onValueChange={(next) => onChange(!next || next === '__none__' ? '' : next)}
     >
       <SelectTrigger className="w-full">

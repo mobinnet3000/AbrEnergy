@@ -1,0 +1,635 @@
+{
+  "mode": "after",
+  "timestamp": "2026-11-12T14:17:22.549Z",
+  "discoveredSlugs": {
+    "productSlug": "محصول-نمونه-ادمین-نمونه",
+    "categorySlug": "cat-test-676034"
+  },
+  "totalScreenshots": 36,
+  "audits": [
+    {
+      "route": "/fa/products",
+      "locale": "fa",
+      "viewport": "desktop",
+      "dir": "rtl",
+      "expectedDir": "rtl",
+      "horizontalOverflow": false,
+      "hasErrorState": false,
+      "brokenImages": [],
+      "consoleErrors": [],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "after/desktop/fa-products-list.png"
+    },
+    {
+      "route": "/fa/products",
+      "locale": "fa",
+      "viewport": "tablet",
+      "dir": "rtl",
+      "expectedDir": "rtl",
+      "horizontalOverflow": false,
+      "hasErrorState": false,
+      "brokenImages": [],
+      "consoleErrors": [],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "after/tablet/fa-products-list.png"
+    },
+    {
+      "route": "/fa/products",
+      "locale": "fa",
+      "viewport": "mobile",
+      "dir": "rtl",
+      "expectedDir": "rtl",
+      "horizontalOverflow": false,
+      "hasErrorState": false,
+      "brokenImages": [],
+      "consoleErrors": [],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "after/mobile/fa-products-list.png"
+    },
+    {
+      "route": "/fa/products/category",
+      "locale": "fa",
+      "viewport": "desktop",
+      "dir": "rtl",
+      "expectedDir": "rtl",
+      "horizontalOverflow": false,
+      "hasErrorState": false,
+      "brokenImages": [],
+      "consoleErrors": [],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "after/desktop/fa-categories-index.png"
+    },
+    {
+      "route": "/fa/products/category",
+      "locale": "fa",
+      "viewport": "tablet",
+      "dir": "rtl",
+      "expectedDir": "rtl",
+      "horizontalOverflow": false,
+      "hasErrorState": false,
+      "brokenImages": [],
+      "consoleErrors": [],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "after/tablet/fa-categories-index.png"
+    },
+    {
+      "route": "/fa/products/category",
+      "locale": "fa",
+      "viewport": "mobile",
+      "dir": "rtl",
+      "expectedDir": "rtl",
+      "horizontalOverflow": false,
+      "hasErrorState": false,
+      "brokenImages": [],
+      "consoleErrors": [],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "after/mobile/fa-categories-index.png"
+    },
+    {
+      "route": "/fa/products/category/cat-test-676034",
+      "locale": "fa",
+      "viewport": "desktop",
+      "dir": "rtl",
+      "expectedDir": "rtl",
+      "horizontalOverflow": false,
+      "hasErrorState": false,
+      "brokenImages": [],
+      "consoleErrors": [],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "after/desktop/fa-category-detail.png"
+    },
+    {
+      "route": "/fa/products/category/cat-test-676034",
+      "locale": "fa",
+      "viewport": "tablet",
+      "dir": "rtl",
+      "expectedDir": "rtl",
+      "horizontalOverflow": false,
+      "hasErrorState": false,
+      "brokenImages": [],
+      "consoleErrors": [],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "after/tablet/fa-category-detail.png"
+    },
+    {
+      "route": "/fa/products/category/cat-test-676034",
+      "locale": "fa",
+      "viewport": "mobile",
+      "dir": "rtl",
+      "expectedDir": "rtl",
+      "horizontalOverflow": false,
+      "hasErrorState": false,
+      "brokenImages": [],
+      "consoleErrors": [],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "after/mobile/fa-category-detail.png"
+    },
+    {
+      "route": "/fa/products/محصول-نمونه-ادمین-نمونه",
+      "locale": "fa",
+      "viewport": "desktop",
+      "dir": "rtl",
+      "expectedDir": "rtl",
+      "horizontalOverflow": false,
+      "hasErrorState": false,
+      "brokenImages": [],
+      "consoleErrors": [],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "after/desktop/fa-product-detail.png"
+    },
+    {
+      "route": "/fa/products/محصول-نمونه-ادمین-نمونه",
+      "locale": "fa",
+      "viewport": "tablet",
+      "dir": "rtl",
+      "expectedDir": "rtl",
+      "horizontalOverflow": false,
+      "hasErrorState": false,
+      "brokenImages": [],
+      "consoleErrors": [],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "after/tablet/fa-product-detail.png"
+    },
+    {
+      "route": "/fa/products/محصول-نمونه-ادمین-نمونه",
+      "locale": "fa",
+      "viewport": "mobile",
+      "dir": "rtl",
+      "expectedDir": "rtl",
+      "horizontalOverflow": false,
+      "hasErrorState": false,
+      "brokenImages": [],
+      "consoleErrors": [],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "after/mobile/fa-product-detail.png"
+    },
+    {
+      "route": "/en/products",
+      "locale": "en",
+      "viewport": "desktop",
+      "dir": "ltr",
+      "expectedDir": "ltr",
+      "horizontalOverflow": false,
+      "hasErrorState": false,
+      "brokenImages": [],
+      "consoleErrors": [],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "after/desktop/en-products-list.png"
+    },
+    {
+      "route": "/en/products",
+      "locale": "en",
+      "viewport": "tablet",
+      "dir": "ltr",
+      "expectedDir": "ltr",
+      "horizontalOverflow": false,
+      "hasErrorState": false,
+      "brokenImages": [],
+      "consoleErrors": [],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "after/tablet/en-products-list.png"
+    },
+    {
+      "route": "/en/products",
+      "locale": "en",
+      "viewport": "mobile",
+      "dir": "ltr",
+      "expectedDir": "ltr",
+      "horizontalOverflow": false,
+      "hasErrorState": false,
+      "brokenImages": [],
+      "consoleErrors": [],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "after/mobile/en-products-list.png"
+    },
+    {
+      "route": "/en/products/category",
+      "locale": "en",
+      "viewport": "desktop",
+      "dir": "ltr",
+      "expectedDir": "ltr",
+      "horizontalOverflow": false,
+      "hasErrorState": false,
+      "brokenImages": [],
+      "consoleErrors": [],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "after/desktop/en-categories-index.png"
+    },
+    {
+      "route": "/en/products/category",
+      "locale": "en",
+      "viewport": "tablet",
+      "dir": "ltr",
+      "expectedDir": "ltr",
+      "horizontalOverflow": false,
+      "hasErrorState": false,
+      "brokenImages": [],
+      "consoleErrors": [],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "after/tablet/en-categories-index.png"
+    },
+    {
+      "route": "/en/products/category",
+      "locale": "en",
+      "viewport": "mobile",
+      "dir": "ltr",
+      "expectedDir": "ltr",
+      "horizontalOverflow": false,
+      "hasErrorState": false,
+      "brokenImages": [],
+      "consoleErrors": [],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "after/mobile/en-categories-index.png"
+    },
+    {
+      "route": "/en/products/category/cat-test-676034",
+      "locale": "en",
+      "viewport": "desktop",
+      "dir": "ltr",
+      "expectedDir": "ltr",
+      "horizontalOverflow": false,
+      "hasErrorState": false,
+      "brokenImages": [],
+      "consoleErrors": [],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "after/desktop/en-category-detail.png"
+    },
+    {
+      "route": "/en/products/category/cat-test-676034",
+      "locale": "en",
+      "viewport": "tablet",
+      "dir": "ltr",
+      "expectedDir": "ltr",
+      "horizontalOverflow": false,
+      "hasErrorState": false,
+      "brokenImages": [],
+      "consoleErrors": [],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "after/tablet/en-category-detail.png"
+    },
+    {
+      "route": "/en/products/category/cat-test-676034",
+      "locale": "en",
+      "viewport": "mobile",
+      "dir": "ltr",
+      "expectedDir": "ltr",
+      "horizontalOverflow": false,
+      "hasErrorState": false,
+      "brokenImages": [],
+      "consoleErrors": [],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "after/mobile/en-category-detail.png"
+    },
+    {
+      "route": "/en/products/محصول-نمونه-ادمین-نمونه",
+      "locale": "en",
+      "viewport": "desktop",
+      "dir": "ltr",
+      "expectedDir": "ltr",
+      "horizontalOverflow": false,
+      "hasErrorState": false,
+      "brokenImages": [],
+      "consoleErrors": [],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "after/desktop/en-product-detail.png"
+    },
+    {
+      "route": "/en/products/محصول-نمونه-ادمین-نمونه",
+      "locale": "en",
+      "viewport": "tablet",
+      "dir": "ltr",
+      "expectedDir": "ltr",
+      "horizontalOverflow": false,
+      "hasErrorState": false,
+      "brokenImages": [],
+      "consoleErrors": [],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "after/tablet/en-product-detail.png"
+    },
+    {
+      "route": "/en/products/محصول-نمونه-ادمین-نمونه",
+      "locale": "en",
+      "viewport": "mobile",
+      "dir": "ltr",
+      "expectedDir": "ltr",
+      "horizontalOverflow": false,
+      "hasErrorState": false,
+      "brokenImages": [],
+      "consoleErrors": [],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "after/mobile/en-product-detail.png"
+    },
+    {
+      "route": "/ar/products",
+      "locale": "ar",
+      "viewport": "desktop",
+      "dir": "rtl",
+      "expectedDir": "rtl",
+      "horizontalOverflow": false,
+      "hasErrorState": false,
+      "brokenImages": [],
+      "consoleErrors": [],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "after/desktop/ar-products-list.png"
+    },
+    {
+      "route": "/ar/products",
+      "locale": "ar",
+      "viewport": "tablet",
+      "dir": "rtl",
+      "expectedDir": "rtl",
+      "horizontalOverflow": false,
+      "hasErrorState": false,
+      "brokenImages": [],
+      "consoleErrors": [],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "after/tablet/ar-products-list.png"
+    },
+    {
+      "route": "/ar/products",
+      "locale": "ar",
+      "viewport": "mobile",
+      "dir": "rtl",
+      "expectedDir": "rtl",
+      "horizontalOverflow": false,
+      "hasErrorState": false,
+      "brokenImages": [],
+      "consoleErrors": [],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "after/mobile/ar-products-list.png"
+    },
+    {
+      "route": "/ar/products/category",
+      "locale": "ar",
+      "viewport": "desktop",
+      "dir": "rtl",
+      "expectedDir": "rtl",
+      "horizontalOverflow": false,
+      "hasErrorState": false,
+      "brokenImages": [],
+      "consoleErrors": [],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'",
+        "Hydration failed because the server rendered HTML didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used:\n\n- A server/client branch `if (typeof window !== 'undefined')`.\n- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.\n- Date formatting in a user's locale which doesn't match the server.\n- External changing data without sending a snapshot of it along with the HTML.\n- Invalid HTML tag nesting.\n\nIt can also happen if the client has a browser extension installed which messes with the HTML before React loaded.\n\nhttps://react.dev/link/hydration-mismatch\n\n  ...\n    <HTTPAccessFallbackBoundary notFound={undefined} forbidden={undefined} unauthorized={undefined}>\n      <RedirectBoundary>\n        <RedirectErrorBoundary router={{...}}>\n          <InnerLayoutRouter url=\"/ar/produc...\" tree={[...]} cacheNode={{lazyData:null, ...}} segmentPath={[...]}>\n            <SegmentViewNode type=\"page\" pagePath=\"[locale]/(...\">\n              <SegmentTrieNode>\n              <CategoryIndexPage>\n                <Suspense fallback={<InternalPageShell>}>\n                  <CategoryIndexClient>\n                    <InternalPageShell>\n                      <div className=\"internal-p...\">\n                        <div>\n                        <div className=\"flex-1 min...\">\n                          <section>\n                          <section className=\"section-pa...\">\n                            <div className=\"container-...\">\n+                             <nav aria-label=\"فئات المنتجات\" className=\"flex gap-2 overflow-x-auto pb-2 snap-x\">\n-                             <div data-testid=\"category-index-loading\" className=\"flex flex-col gap-6\">\n                              ...\n            ...\n          ...\n"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "after/desktop/ar-categories-index.png"
+    },
+    {
+      "route": "/ar/products/category",
+      "locale": "ar",
+      "viewport": "tablet",
+      "dir": "rtl",
+      "expectedDir": "rtl",
+      "horizontalOverflow": false,
+      "hasErrorState": false,
+      "brokenImages": [],
+      "consoleErrors": [],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'",
+        "Hydration failed because the server rendered HTML didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used:\n\n- A server/client branch `if (typeof window !== 'undefined')`.\n- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.\n- Date formatting in a user's locale which doesn't match the server.\n- External changing data without sending a snapshot of it along with the HTML.\n- Invalid HTML tag nesting.\n\nIt can also happen if the client has a browser extension installed which messes with the HTML before React loaded.\n\nhttps://react.dev/link/hydration-mismatch\n\n  ...\n    <HTTPAccessFallbackBoundary notFound={undefined} forbidden={undefined} unauthorized={undefined}>\n      <RedirectBoundary>\n        <RedirectErrorBoundary router={{...}}>\n          <InnerLayoutRouter url=\"/ar/produc...\" tree={[...]} cacheNode={{lazyData:null, ...}} segmentPath={[...]}>\n            <SegmentViewNode type=\"page\" pagePath=\"[locale]/(...\">\n              <SegmentTrieNode>\n              <CategoryIndexPage>\n                <Suspense fallback={<InternalPageShell>}>\n                  <CategoryIndexClient>\n                    <InternalPageShell>\n                      <div className=\"internal-p...\">\n                        <div>\n                        <div className=\"flex-1 min...\">\n                          <section>\n                          <section className=\"section-pa...\">\n                            <div className=\"container-...\">\n+                             <nav aria-label=\"فئات المنتجات\" className=\"flex gap-2 overflow-x-auto pb-2 snap-x\">\n-                             <div data-testid=\"category-index-loading\" className=\"flex flex-col gap-6\">\n                              ...\n            ...\n          ...\n"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "after/tablet/ar-categories-index.png"
+    },
+    {
+      "route": "/ar/products/category",
+      "locale": "ar",
+      "viewport": "mobile",
+      "dir": "rtl",
+      "expectedDir": "rtl",
+      "horizontalOverflow": false,
+      "hasErrorState": false,
+      "brokenImages": [],
+      "consoleErrors": [],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'",
+        "Hydration failed because the server rendered HTML didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used:\n\n- A server/client branch `if (typeof window !== 'undefined')`.\n- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.\n- Date formatting in a user's locale which doesn't match the server.\n- External changing data without sending a snapshot of it along with the HTML.\n- Invalid HTML tag nesting.\n\nIt can also happen if the client has a browser extension installed which messes with the HTML before React loaded.\n\nhttps://react.dev/link/hydration-mismatch\n\n  ...\n    <HTTPAccessFallbackBoundary notFound={undefined} forbidden={undefined} unauthorized={undefined}>\n      <RedirectBoundary>\n        <RedirectErrorBoundary router={{...}}>\n          <InnerLayoutRouter url=\"/ar/produc...\" tree={[...]} cacheNode={{lazyData:null, ...}} segmentPath={[...]}>\n            <SegmentViewNode type=\"page\" pagePath=\"[locale]/(...\">\n              <SegmentTrieNode>\n              <CategoryIndexPage>\n                <Suspense fallback={<InternalPageShell>}>\n                  <CategoryIndexClient>\n                    <InternalPageShell>\n                      <div className=\"internal-p...\">\n                        <div>\n                        <div className=\"flex-1 min...\">\n                          <section>\n                          <section className=\"section-pa...\">\n                            <div className=\"container-...\">\n+                             <nav aria-label=\"فئات المنتجات\" className=\"flex gap-2 overflow-x-auto pb-2 snap-x\">\n-                             <div data-testid=\"category-index-loading\" className=\"flex flex-col gap-6\">\n                              ...\n            ...\n          ...\n"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "after/mobile/ar-categories-index.png"
+    },
+    {
+      "route": "/ar/products/category/cat-test-676034",
+      "locale": "ar",
+      "viewport": "desktop",
+      "dir": "rtl",
+      "expectedDir": "rtl",
+      "horizontalOverflow": false,
+      "hasErrorState": false,
+      "brokenImages": [],
+      "consoleErrors": [],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "after/desktop/ar-category-detail.png"
+    },
+    {
+      "route": "/ar/products/category/cat-test-676034",
+      "locale": "ar",
+      "viewport": "tablet",
+      "dir": "rtl",
+      "expectedDir": "rtl",
+      "horizontalOverflow": false,
+      "hasErrorState": false,
+      "brokenImages": [],
+      "consoleErrors": [],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "after/tablet/ar-category-detail.png"
+    },
+    {
+      "route": "/ar/products/category/cat-test-676034",
+      "locale": "ar",
+      "viewport": "mobile",
+      "dir": "rtl",
+      "expectedDir": "rtl",
+      "horizontalOverflow": false,
+      "hasErrorState": false,
+      "brokenImages": [],
+      "consoleErrors": [],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "after/mobile/ar-category-detail.png"
+    },
+    {
+      "route": "/ar/products/محصول-نمونه-ادمین-نمونه",
+      "locale": "ar",
+      "viewport": "desktop",
+      "dir": "rtl",
+      "expectedDir": "rtl",
+      "horizontalOverflow": false,
+      "hasErrorState": false,
+      "brokenImages": [],
+      "consoleErrors": [],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "after/desktop/ar-product-detail.png"
+    },
+    {
+      "route": "/ar/products/محصول-نمونه-ادمین-نمونه",
+      "locale": "ar",
+      "viewport": "tablet",
+      "dir": "rtl",
+      "expectedDir": "rtl",
+      "horizontalOverflow": false,
+      "hasErrorState": false,
+      "brokenImages": [],
+      "consoleErrors": [],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "after/tablet/ar-product-detail.png"
+    },
+    {
+      "route": "/ar/products/محصول-نمونه-ادمین-نمونه",
+      "locale": "ar",
+      "viewport": "mobile",
+      "dir": "rtl",
+      "expectedDir": "rtl",
+      "horizontalOverflow": false,
+      "hasErrorState": false,
+      "brokenImages": [],
+      "consoleErrors": [],
+      "pageErrors": [
+        "Invalid regular expression: /|$)/: Unmatched ')'"
+      ],
+      "badBrandMatches": [],
+      "rawTranslationKeys": [],
+      "screenshot": "after/mobile/ar-product-detail.png"
+    }
+  ],
+  "interactiveQa": {
+    "initialCards": 12,
+    "afterSearchUrl": "http://localhost:3000/fa/products",
+    "afterSearchCards": 1,
+    "afterSortUrl": "http://localhost:3000/fa/products?ordering=-created_at",
+    "afterFeaturedUrl": "http://localhost:3000/fa/products?featured=true&ordering=-created_at",
+    "afterFeaturedCards": 6,
+    "navigatedUrl": "http://localhost:3000/fa/products"
+  }
+}

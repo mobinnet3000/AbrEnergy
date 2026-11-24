@@ -38,7 +38,7 @@ export function HeroShowcase({
       {/* Technical measurement ticks */}
       <div aria-hidden className="absolute -top-5 start-0 flex items-center gap-1.5 text-white/25">
         <span className="h-px w-10 bg-gradient-to-l from-amber-300/60 to-transparent" />
-        <span className="text-[10px] font-mono tracking-[0.3em]">ABRENERGY / SOLAR</span>
+        <span className="text-[10px] font-mono tracking-[0.3em]">AbarEnergy / SOLAR</span>
       </div>
       <div aria-hidden className="absolute -bottom-5 end-0 hidden items-center gap-1.5 text-white/25 sm:flex">
         <span className="text-[10px] font-mono tracking-[0.3em]">FIELD 01</span>

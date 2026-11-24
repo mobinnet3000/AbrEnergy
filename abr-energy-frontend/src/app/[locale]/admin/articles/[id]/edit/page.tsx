@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Loader2, ArrowLeft, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import axiosInstance from '@/api/axios';
+import { tagsApi } from '@/api';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -66,6 +67,17 @@ export default function AdminArticleEditPage() {
     },
     enabled: !!id,
   });
+
+  const { data: availableTagsData } = useQuery({
+    queryKey: ['admin-tags-list'],
+    queryFn: () => tagsApi.list(),
+  });
+  const availableTagsList: Array<{ id: string; title: string }> = useMemo(() => {
+    if (!availableTagsData) return [];
+    if (Array.isArray(availableTagsData.results)) return availableTagsData.results;
+    if (Array.isArray(availableTagsData)) return availableTagsData;
+    return [];
+  }, [availableTagsData]);
 
   const [initialForm] = useState<FormData>(() => ({
     status: 'draft', category: '', is_featured: false, publish_date: '', cover_image_url: '', cover_image: '', tags: '',
@@ -229,9 +241,34 @@ export default function AdminArticleEditPage() {
                 <label className="text-sm font-medium mb-1 block">{t('admin.category')}</label>
                 <EntityCategorySelect kind="article" value={form.category} onChange={(v) => update('category', v)} />
               </div>
-              <div>
-                <label className="text-sm font-medium mb-1 block">{t('admin.tags')} (comma separated)</label>
-                <Input value={form.tags} onChange={(e) => update('tags', e.target.value)} />
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <label className="text-sm font-medium">{t('admin.tags')} (با کاما)</label>
+                  <Link href="/admin/tags" target="_blank" className="text-xs text-primary hover:underline">
+                    {t('admin.tags')} ({t('admin.settings')})
+                  </Link>
+                </div>
+                <Input value={form.tags} onChange={(e) => update('tags', e.target.value)} placeholder="solar, energy" />
+                {availableTagsList.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-1 pt-1">
+                    <span className="text-[11px] text-muted-foreground me-1">{t('admin.tags')}:</span>
+                    {availableTagsList.slice(0, 10).map((tg) => (
+                      <button
+                        key={tg.id}
+                        type="button"
+                        onClick={() => {
+                          const current = (form.tags || '').split(',').map((s) => s.trim()).filter(Boolean);
+                          if (!current.includes(tg.title)) {
+                            update('tags', current.length > 0 ? `${current.join(', ')}, ${tg.title}` : tg.title);
+                          }
+                        }}
+                        className="text-[11px] px-2 py-0.5 rounded-full border border-dashed border-primary/40 text-primary hover:bg-primary/10 transition-colors"
+                      >
+                        + {tg.title}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
               <div>
                 <label className="text-sm font-medium mb-1 block">{t('admin.publish_date')}</label>

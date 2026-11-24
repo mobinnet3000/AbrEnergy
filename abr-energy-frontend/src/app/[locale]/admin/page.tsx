@@ -5,7 +5,29 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { PageHeader, TableLoading, EmptyState, ErrorState } from '@/components/shared';
-import { Plus, Home, Image as ImageIcon, Settings } from 'lucide-react';
+import { KpiCard, type KpiTone } from '@/components/dashboard/KpiCard';
+import {
+  ContentInventoryChart,
+  StatusDonutChart,
+  ContentHealthChart,
+  MediaInventoryChart,
+  type DonutSegment,
+} from '@/components/dashboard/charts';
+import {
+  Plus,
+  Home,
+  Image as ImageIcon,
+  Settings,
+  Package,
+  FolderTree,
+  FileText,
+  Wrench,
+  FolderKanban,
+  AlertTriangle,
+  FileWarning,
+  HardDrive,
+  Clock,
+} from 'lucide-react';
 import {
   useAdminProducts,
   useAdminArticles,
@@ -13,31 +35,21 @@ import {
   useAdminDashboardOverview,
 } from '@/hooks/use-api';
 import { useAuthStore } from '@/stores/auth-store';
-import { canManageProducts, canManageProductCategories, canManageHomepage, canManageSiteSettings } from '@/lib/admin-permissions';
+import {
+  canManageProducts,
+  canManageProductCategories,
+  canManageHomepage,
+  canManageContent,
+  canManageSiteSettings,
+} from '@/lib/admin-permissions';
 import { useLocale } from '@/i18n';
 
-// Phase 9.3-B — Admin Dashboard Hub (CMS workflow hub, in place at
-// `/[locale]/admin`). Every number and record comes from the real API; there
-// are no hardcoded statistics and no decorative actions.
-//
-// Request strategy (4 requests on a cold load, Phase 12.15):
-//   recent   3 recent lists (products/articles/services, page_size 5,
-//            `-created_at`) — the only list round-trips
-//   counts   1 staff-gated aggregate (`/admin/dashboard/overview/`) for
-//            overview, attention, content-quality, inventory and status bars
-// Deliberately omitted (documented, not faked): inactive categories (tree
-// fetch semantics — a navigation shortcut would add no value beyond the
-// overview card) and projects in Recent Items (the backend declares NO
-// `ordering_fields` for projects, so no supported recency ordering exists).
-// The pre-existing `/admin/dashboard/stats/` aggregate is intentionally NOT
-// consumed here: it is `IsSuperAdmin`-only (content/website managers get
-// 403), while the new overview endpoint is readable by every manager role.
-//
-// Phase 12.15 adds three real-data sections backed by that aggregate:
-// content-quality (products missing image/document/SEO title, articles
-// missing a cover), media/documents inventory, and publication-status bars.
-// All values are server-side database COUNTs — no demo labels, no hardcoded
-// marketing numbers, no client-side fabrication.
+// Enterprise Admin Dashboard Hub (`/[locale]/admin`).
+// Every KPI and chart is backed exclusively by real server-side data:
+//   - 1 aggregate (`/admin/dashboard/overview/`) for overview, analytics,
+//     attention, content-quality, inventory, and status distributions
+//   - 3 recent lists (products/articles/services, page_size 5, `-created_at`)
+// Zero fabricated trends, growth percentages, or synthetic numbers.
 
 type Row = Record<string, unknown>;
 
@@ -46,8 +58,6 @@ interface Paged {
   results?: Row[];
 }
 
-// Trustworthy totals now come from the server aggregate; this helper remains
-// for the recent lists (`results` only).
 function getRows(data: unknown): Row[] {
   if (!data || typeof data !== 'object') return [];
   const d = data as Paged;
@@ -60,113 +70,6 @@ function statusOf(error: unknown): number | undefined {
   return (error as { response?: { status?: number } } | null)?.response?.status;
 }
 
-interface Metric {
-  label: string;
-  href: string;
-  count: number | null;
-  isLoading: boolean;
-  error: unknown;
-  onRetry: () => void;
-}
-
-// One metric card. Loading / error are per-card so a single failed count
-// never breaks the section (or the page).
-function MetricCard({ metric }: { metric: Metric }) {
-  const { t } = useLocale();
-  const st = statusOf(metric.error);
-  return (
-    <Card>
-      <CardContent className="p-6">
-        <p className="text-sm text-muted-foreground">{metric.label}</p>
-        {metric.isLoading ? (
-          <div className="h-9 w-16 mt-1 animate-pulse rounded bg-muted" aria-label={t('common.loading')} />
-        ) : metric.error || metric.count == null ? (
-          <div className="mt-1 flex items-center gap-2">
-            <span className="text-3xl font-bold text-muted-foreground" title={t(st === 403 ? 'admin.permission_denied' : 'admin.server_connection_failed')}>—</span>
-            <Button type="button" variant="ghost" size="sm" onClick={metric.onRetry}>
-              {t('admin.try_again')}
-            </Button>
-          </div>
-        ) : (
-          <p className="text-3xl font-bold mt-1">{metric.count}</p>
-        )}
-        <Link href={metric.href} className="mt-2 inline-block text-sm text-primary hover:underline">
-          {t('common.view_all')}
-        </Link>
-      </CardContent>
-    </Card>
-  );
-}
-
-interface StatusSegment {
-  label: string;
-  value: number;
-  barClass: string;
-}
-
-// Phase 12.15 — publication-status breakdown. Every segment is a real
-// server-side COUNT from `/admin/dashboard/overview/`; the bar width is a
-// proportion of those exact counts. Zero-content shows an honest empty
-// message rather than an empty bar.
-function StatusBreakdown({
-  label,
-  segments,
-  isLoading,
-  error,
-  onRetry,
-}: {
-  label: string;
-  segments: StatusSegment[];
-  isLoading: boolean;
-  error: unknown;
-  onRetry: () => void;
-}) {
-  const { t } = useLocale();
-  const total = segments.reduce((sum, s) => sum + s.value, 0);
-  const st = statusOf(error);
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">{label}</CardTitle>
-      </CardHeader>
-      <CardContent className="pt-0">
-        {isLoading ? (
-          <TableLoading rows={2} />
-        ) : error ? (
-          <ErrorState
-            title={label}
-            message={t(st === 403 ? 'admin.permission_denied' : 'admin.server_connection_failed')}
-            action={{ label: t('admin.try_again'), onClick: onRetry }}
-          />
-        ) : total === 0 ? (
-          <p className="text-sm text-muted-foreground">{t('admin.show_none')}</p>
-        ) : (
-          <>
-            <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-muted" role="img" aria-label={label}>
-              {segments.map((s) =>
-                s.value > 0 ? (
-                  <div key={s.label} className={s.barClass} style={{ width: `${(s.value / total) * 100}%` }} />
-                ) : null
-              )}
-            </div>
-            <ul className="mt-3 space-y-1 text-sm">
-              {segments.map((s) => (
-                <li key={s.label} className="flex items-center justify-between gap-2">
-                  <span className="flex items-center gap-2 text-muted-foreground">
-                    <span className={`h-2.5 w-2.5 rounded-full ${s.barClass}`} aria-hidden="true" />
-                    {s.label}
-                  </span>
-                  <span className="font-medium">{s.value}</span>
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-      </CardContent>
-    </Card>
-  );
-}
-
 interface RecentItem {
   id: string;
   title: string;
@@ -175,7 +78,7 @@ interface RecentItem {
   editHref: string;
 }
 
-function toRecentItems(rows: Row[], editBase: string, dateKey: string): RecentItem[] {
+function toRecentItems(rows: Row[], editBase: string, dateKey: string, dateLocale: string): RecentItem[] {
   return rows
     .filter((r) => typeof r.id === 'string' || typeof r.id === 'number')
     .map((r) => {
@@ -183,7 +86,7 @@ function toRecentItems(rows: Row[], editBase: string, dateKey: string): RecentIt
       let date: string | null = null;
       if (typeof rawDate === 'string' && rawDate) {
         const d = new Date(rawDate);
-        if (!Number.isNaN(d.getTime())) date = d.toLocaleDateString();
+        if (!Number.isNaN(d.getTime())) date = d.toLocaleDateString(dateLocale);
       }
       return {
         id: String(r.id),
@@ -208,23 +111,21 @@ interface RecentGroupProps {
   activeValue: string;
 }
 
-// One recent-items group. Own loading / error / empty states; a failure
-// here isolates to this group — the dashboard keeps rendering.
 function RecentGroup(props: RecentGroupProps) {
   const { t } = useLocale();
   const router = useRouter();
   const st = statusOf(props.error);
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base flex items-center justify-between">
+    <Card className="border-border/80 bg-card shadow-xs">
+      <CardHeader className="border-b border-border/60 pb-3">
+        <CardTitle className="flex items-center justify-between font-heading text-base font-semibold">
           <span>{props.title}</span>
-          <Link href={props.manageHref} className="text-sm font-normal text-primary hover:underline">
+          <Link href={props.manageHref} className="text-xs font-medium text-primary hover:underline">
             {t('common.view_all')}
           </Link>
         </CardTitle>
       </CardHeader>
-      <CardContent className="pt-0">
+      <CardContent className="pt-2">
         {props.isLoading ? (
           <TableLoading rows={3} />
         ) : props.error ? (
@@ -239,25 +140,37 @@ function RecentGroup(props: RecentGroupProps) {
             message=""
             action={
               props.emptyActionLabelKey && props.createHref
-                ? { label: t(props.emptyActionLabelKey), onClick: () => { router.push(props.createHref as string); } }
+                ? {
+                    label: t(props.emptyActionLabelKey),
+                    onClick: () => {
+                      router.push(props.createHref as string);
+                    },
+                  }
                 : undefined
             }
           />
         ) : (
-          <ul className="divide-y">
+          <ul className="divide-y divide-border/60">
             {props.items.map((it) => (
-              <li key={it.id} className="py-2 flex items-center gap-2 min-w-0">
+              <li key={it.id} className="flex items-center justify-between gap-3 py-3 min-w-0">
                 <div className="min-w-0 flex-1">
-                  <Link href={it.editHref} className="block truncate text-sm font-medium hover:underline" dir="auto">
+                  <Link href={it.editHref} className="block truncate text-sm font-medium text-foreground hover:text-primary hover:underline" dir="auto">
                     {it.title}
                   </Link>
                   <div className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
                     {it.status && (
-                      <Badge variant={it.status === props.activeValue ? 'default' : 'secondary'} className="capitalize">
+                      <Badge
+                        variant={it.status === props.activeValue ? 'default' : 'secondary'}
+                        className="h-5 px-2 text-[11px] capitalize"
+                      >
                         {it.status}
                       </Badge>
                     )}
-                    {it.date && <span dir="ltr">{it.date}</span>}
+                    {it.date && (
+                      <span dir="ltr" className="font-mono text-[11px]">
+                        {it.date}
+                      </span>
+                    )}
                   </div>
                 </div>
               </li>
@@ -270,74 +183,37 @@ function RecentGroup(props: RecentGroupProps) {
 }
 
 export default function AdminDashboardPage() {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const router = useRouter();
-  const role = useAuthStore((s) => s.user?.role);
+  const user = useAuthStore((s) => s.user);
+  const role = user?.role;
   const canWriteProducts = canManageProducts(role);
   const canWriteCategories = canManageProductCategories(role);
   const canStudio = canManageHomepage(role);
-  // Audited: no article/service/project-specific capability helper exists.
-  // All three share the manager-role content gate on the list pages (whose
-  // create buttons render ungated); the backend stays authoritative, so the
-  // existing manager helper shapes this UI. No new permission introduced.
-  const canWriteContent = canManageProductCategories(role);
+  const canWriteContent = canManageContent(role);
   const canWriteSettings = canManageSiteSettings(role);
 
-  // Phase 12.15 — the three recent lists are the ONLY list requests. All
-  // counts (overview, attention, inventory, status bars) come from ONE
-  // server-side aggregate, so the dashboard issues 4 requests total instead
-  // of the previous 10 list-count round-trips.
+  const dateLocale = locale === 'fa' ? 'fa-IR' : locale === 'ar' ? 'ar-SA' : 'en-US';
+  const nf = new Intl.NumberFormat(dateLocale);
+
   const productsRecent = useAdminProducts({ page: '1', page_size: '5', ordering: '-created_at' });
   const articlesRecent = useAdminArticles({ page: '1', page_size: '5', ordering: '-created_at' });
   const servicesRecent = useAdminServices({ page: '1', page_size: '5', ordering: '-created_at' });
-  // Supported orderings (audited): products sort_order/created_at,
-  // articles publish_date/created_at/view_count, services order/created_at.
-  // Projects declares NO `ordering_fields`, so it never appears in Recent
-  // Items — only in the aggregate count/status below.
 
-  // One aggregate for every count. These are plain database COUNTs, readable
-  // by every manager role (`IsContentManager`). Missing rows render as "—"
-  // + retry per card rather than a fabricated zero.
   const overviewQuery = useAdminDashboardOverview();
   const ov = overviewQuery.data;
   const ovLoading = overviewQuery.isLoading;
   const ovError = overviewQuery.error;
-  const ovRetry = () => { void overviewQuery.refetch(); };
-  const ovMetric = (label: string, href: string, value: number | undefined): Metric => ({
-    label,
-    href,
-    count: value ?? null,
-    isLoading: ovLoading,
-    error: ovError,
-    onRetry: ovRetry,
-  });
+  const ovRetry = () => {
+    void overviewQuery.refetch();
+  };
 
-  const contentQuality: Metric[] = [
-    ovMetric(t('admin.without_image'), '/admin/products', ov?.products.without_image),
-    ovMetric(t('admin.without_document'), '/admin/products', ov?.products.without_document),
-    ovMetric(t('admin.without_seo_title'), '/admin/products', ov?.products.without_seo_title),
-    ovMetric(t('admin.articles_without_cover'), '/admin/articles', ov?.articles.without_cover),
-  ];
-
-  const mediaDocuments: Metric[] = [
-    ovMetric(t('admin.media_total'), '/admin/media', ov?.media.total),
-    ovMetric(t('admin.media_images_count'), '/admin/media', ov?.media.images),
-    ovMetric(t('admin.media_documents_count'), '/admin/media', ov?.media.documents),
-    ovMetric(t('admin.gallery_images_count'), '/admin/gallery', ov?.gallery.images),
-    ovMetric(t('admin.product_documents_count'), '/admin/products', ov?.documents.total),
-  ];
-
-  const productStatus: StatusSegment[] = [
-    { label: t('admin.status_published'), value: ov?.products.published ?? 0, barClass: 'bg-green-500' },
-    { label: t('admin.status_draft'), value: ov?.products.draft ?? 0, barClass: 'bg-amber-500' },
-    { label: t('admin.status_archived'), value: ov?.products.archived ?? 0, barClass: 'bg-slate-400' },
-  ];
-
-  const articleStatus: StatusSegment[] = [
-    { label: t('admin.status_published'), value: ov?.articles.published ?? 0, barClass: 'bg-green-500' },
-    { label: t('admin.status_draft'), value: ov?.articles.draft ?? 0, barClass: 'bg-amber-500' },
-    { label: t('admin.scheduled'), value: ov?.articles.scheduled ?? 0, barClass: 'bg-sky-500' },
-  ];
+  const generatedAtLabel = (() => {
+    if (!ov?.generated_at) return null;
+    const d = new Date(ov.generated_at);
+    if (Number.isNaN(d.getTime())) return null;
+    return d.toLocaleString(dateLocale, { dateStyle: 'medium', timeStyle: 'short' });
+  })();
 
   const quickActions = [
     canWriteProducts && { label: t('admin.create_product'), href: '/admin/products/new', icon: Plus },
@@ -350,110 +226,289 @@ export default function AdminDashboardPage() {
     canWriteSettings && { label: t('admin.site_settings'), href: '/admin/settings', icon: Settings },
   ].filter((a): a is { label: string; href: string; icon: typeof Plus } => a !== false);
 
-  const overview: Metric[] = [
-    ovMetric(t('admin.products'), '/admin/products', ov?.products.total),
-    ovMetric(t('admin.product_categories'), '/admin/products/categories', ov?.product_categories.total),
-    ovMetric(t('admin.articles'), '/admin/articles', ov?.articles.total),
-    ovMetric(t('admin.services'), '/admin/services', ov?.services.total),
-    ovMetric(t('admin.projects'), '/admin/projects', ov?.projects.total),
+  const overviewCards: {
+    label: string;
+    href: string;
+    value: number | null;
+    subtitle?: string;
+    icon: typeof Package;
+    tone: KpiTone;
+  }[] = [
+    {
+      label: t('admin.products'),
+      href: '/admin/products',
+      value: ov?.products.total ?? null,
+      subtitle: ov ? `${nf.format(ov.products.published)} ${t('admin.published_label')}` : undefined,
+      icon: Package,
+      tone: 'brand',
+    },
+    {
+      label: t('admin.product_categories'),
+      href: '/admin/products/categories',
+      value: ov?.product_categories.total ?? null,
+      subtitle: ov ? `${nf.format(ov.product_categories.active)} ${t('admin.active_label')}` : undefined,
+      icon: FolderTree,
+      tone: 'navy',
+    },
+    {
+      label: t('admin.articles'),
+      href: '/admin/articles',
+      value: ov?.articles.total ?? null,
+      subtitle: ov ? `${nf.format(ov.articles.published)} ${t('admin.published_label')}` : undefined,
+      icon: FileText,
+      tone: 'brand',
+    },
+    {
+      label: t('admin.services'),
+      href: '/admin/services',
+      value: ov?.services.total ?? null,
+      subtitle: ov ? `${nf.format(ov.services.active)} ${t('admin.active_label')}` : undefined,
+      icon: Wrench,
+      tone: 'navy',
+    },
+    {
+      label: t('admin.projects'),
+      href: '/admin/projects',
+      value: ov?.projects.total ?? null,
+      subtitle: ov ? `${nf.format(ov.projects.featured)} ${t('admin.featured_label')}` : undefined,
+      icon: FolderKanban,
+      tone: 'default',
+    },
   ];
 
-  // Deep links keep the exact 9.3-A filtered URLs; only the counts moved to
-  // the aggregate, so each card still lands on the right filtered list.
-  const attention: Metric[] = [
-    ovMetric(`${t('admin.products')} · ${t('admin.status_draft')}`, '/admin/products?status=draft', ov?.products.draft),
-    ovMetric(`${t('admin.products')} · ${t('admin.visibility_hidden')}`, '/admin/products?visibility=hidden', ov?.products.hidden),
-    ovMetric(`${t('admin.articles')} · ${t('admin.draft')}`, '/admin/articles?status=draft', ov?.articles.draft),
-    ovMetric(`${t('admin.articles')} · ${t('admin.scheduled')}`, '/admin/articles?status=scheduled', ov?.articles.scheduled),
-    ovMetric(`${t('admin.services')} · ${t('admin.inactive')}`, '/admin/services?status=inactive', ov?.services.inactive),
+  const attentionCards = [
+    { label: `${t('admin.products')} · ${t('admin.status_draft')}`, href: '/admin/products?status=draft', value: ov?.products.draft ?? null },
+    { label: `${t('admin.products')} · ${t('admin.visibility_hidden')}`, href: '/admin/products?visibility=hidden', value: ov?.products.hidden ?? null },
+    { label: `${t('admin.articles')} · ${t('admin.draft')}`, href: '/admin/articles?status=draft', value: ov?.articles.draft ?? null },
+    { label: `${t('admin.articles')} · ${t('admin.scheduled')}`, href: '/admin/articles?status=scheduled', value: ov?.articles.scheduled ?? null },
+    { label: `${t('admin.services')} · ${t('admin.inactive')}`, href: '/admin/services?status=inactive', value: ov?.services.inactive ?? null },
+  ];
+
+  const contentQualityCards = [
+    { label: t('admin.without_image'), href: '/admin/products', value: ov?.products.without_image ?? null },
+    { label: t('admin.without_document'), href: '/admin/products', value: ov?.products.without_document ?? null },
+    { label: t('admin.without_seo_title'), href: '/admin/products', value: ov?.products.without_seo_title ?? null },
+    { label: t('admin.articles_without_cover'), href: '/admin/articles', value: ov?.articles.without_cover ?? null },
+  ];
+
+  const mediaDocumentCards = [
+    { label: t('admin.media_total'), href: '/admin/media', value: ov?.media.total ?? null },
+    { label: t('admin.media_images_count'), href: '/admin/media', value: ov?.media.images ?? null },
+    { label: t('admin.media_documents_count'), href: '/admin/media', value: ov?.media.documents ?? null },
+    { label: t('admin.gallery_images_count'), href: '/admin/gallery', value: ov?.gallery.images ?? null },
+    { label: t('admin.product_documents_count'), href: '/admin/products', value: ov?.documents.total ?? null },
+  ];
+
+  const productStatusSegments: DonutSegment[] = [
+    { name: t('admin.status_published'), value: ov?.products.published ?? 0, color: '#065F46' },
+    { name: t('admin.status_draft'), value: ov?.products.draft ?? 0, color: '#D97706' },
+    { name: t('admin.status_archived'), value: ov?.products.archived ?? 0, color: '#64748B' },
+  ];
+
+  const articleStatusSegments: DonutSegment[] = [
+    { name: t('admin.status_published'), value: ov?.articles.published ?? 0, color: '#065F46' },
+    { name: t('admin.status_draft'), value: ov?.articles.draft ?? 0, color: '#D97706' },
+    { name: t('admin.scheduled'), value: ov?.articles.scheduled ?? 0, color: '#0F172A' },
   ];
 
   return (
-    <div>
-      <PageHeader title={t('admin.dashboard')} />
+    <div className="space-y-8">
+      <PageHeader
+        title={t('admin.dashboard')}
+        description={
+          user?.full_name
+            ? `${t('admin.welcome_back')}، ${user.full_name}`
+            : undefined
+        }
+      >
+        {generatedAtLabel && (
+          <div className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground">
+            <Clock className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+            <span>{t('admin.last_updated')}:</span>
+            <span className="font-mono text-foreground" dir="ltr">
+              {generatedAtLabel}
+            </span>
+          </div>
+        )}
+      </PageHeader>
 
       {quickActions.length > 0 && (
-        <section aria-label={t('admin.quick_actions')} className="mb-8">
-          <h2 className="text-xl font-bold mb-4">{t('admin.quick_actions')}</h2>
-          <div className="flex flex-wrap gap-3">
-            {quickActions.map((a) => (
-              <Button key={a.href} type="button" variant="outline" onClick={() => { router.push(a.href); }}>
-                <a.icon className="h-4 w-4 mr-1" aria-hidden="true" /> {a.label}
-              </Button>
-            ))}
+        <section aria-label={t('admin.quick_actions')}>
+          <div className="rounded-xl border border-border/80 bg-card p-4 shadow-xs">
+            <h2 className="mb-3 font-heading text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              {t('admin.quick_actions')}
+            </h2>
+            <div className="flex flex-wrap gap-2.5">
+              {quickActions.map((a) => (
+                <Button
+                  key={a.href}
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="h-9 rounded-lg border-border/80 bg-background text-xs font-medium hover:border-primary/40 hover:bg-brand-soft/60 hover:text-primary"
+                  onClick={() => {
+                    router.push(a.href);
+                  }}
+                >
+                  <a.icon className="me-1.5 h-3.5 w-3.5" aria-hidden="true" />
+                  {a.label}
+                </Button>
+              ))}
+            </div>
           </div>
         </section>
       )}
 
-      <section aria-label={t('admin.content_overview')} className="mb-8">
-        <h2 className="text-xl font-bold mb-4">{t('admin.content_overview')}</h2>
-        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4">
-          {overview.map((m) => (
-            <MetricCard key={m.href + m.label} metric={m} />
+      {/* Platform Overview KPI Strip */}
+      <section aria-label={t('admin.content_overview')}>
+        <h2 className="mb-4 font-heading text-lg font-bold text-foreground">{t('admin.content_overview')}</h2>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
+          {overviewCards.map((card) => (
+            <KpiCard
+              key={card.href + card.label}
+              label={card.label}
+              value={card.value}
+              subtitle={card.subtitle}
+              href={card.href}
+              icon={card.icon}
+              tone={card.tone}
+              isLoading={ovLoading}
+              error={ovError}
+              onRetry={ovRetry}
+            />
           ))}
         </div>
       </section>
 
-      <section aria-label={t('admin.needs_attention')} className="mb-8">
-        <h2 className="text-xl font-bold mb-4">{t('admin.needs_attention')}</h2>
-        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4">
-          {attention.map((m) => (
-            <MetricCard key={m.href + m.label} metric={m} />
+      {/* Primary Data Visualization Row */}
+      <section aria-label={t('admin.analytics_overview')}>
+        <h2 className="mb-4 font-heading text-lg font-bold text-foreground">{t('admin.analytics_overview')}</h2>
+        <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
+          <div className="xl:col-span-7">
+            <ContentInventoryChart
+              overview={ov}
+              isLoading={ovLoading}
+              error={ovError}
+              onRetry={ovRetry}
+            />
+          </div>
+          <div className="grid grid-cols-1 gap-5 xl:col-span-5" aria-label={t('admin.publication_status')}>
+            <StatusDonutChart
+              title={`${t('admin.publication_status')} · ${t('admin.products')}`}
+              ariaLabel={t('admin.products')}
+              segments={productStatusSegments}
+              isLoading={ovLoading}
+              error={ovError}
+              onRetry={ovRetry}
+            />
+            <StatusDonutChart
+              title={`${t('admin.publication_status')} · ${t('admin.articles')}`}
+              ariaLabel={t('admin.articles')}
+              segments={articleStatusSegments}
+              isLoading={ovLoading}
+              error={ovError}
+              onRetry={ovRetry}
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* Content Quality & Health */}
+      <section aria-label={t('admin.content_quality')}>
+        <h2 className="mb-4 font-heading text-lg font-bold text-foreground">{t('admin.content_quality')}</h2>
+        <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
+          <div className="xl:col-span-6">
+            <ContentHealthChart
+              overview={ov}
+              isLoading={ovLoading}
+              error={ovError}
+              onRetry={ovRetry}
+            />
+          </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:col-span-6">
+            {contentQualityCards.map((card) => (
+              <KpiCard
+                key={card.label + card.href}
+                label={card.label}
+                value={card.value}
+                href={card.href}
+                icon={FileWarning}
+                tone={card.value && card.value > 0 ? 'warning' : 'default'}
+                isLoading={ovLoading}
+                error={ovError}
+                onRetry={ovRetry}
+              />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Media & Document Inventory */}
+      <section aria-label={t('admin.media_documents')}>
+        <h2 className="mb-4 font-heading text-lg font-bold text-foreground">{t('admin.media_documents')}</h2>
+        <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
+          <div className="xl:col-span-6">
+            <MediaInventoryChart
+              overview={ov}
+              isLoading={ovLoading}
+              error={ovError}
+              onRetry={ovRetry}
+            />
+          </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:col-span-6 xl:grid-cols-2">
+            {mediaDocumentCards.map((card) => (
+              <KpiCard
+                key={card.label + card.href}
+                label={card.label}
+                value={card.value}
+                href={card.href}
+                icon={HardDrive}
+                tone="navy"
+                isLoading={ovLoading}
+                error={ovError}
+                onRetry={ovRetry}
+              />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Needs Attention */}
+      <section aria-label={t('admin.needs_attention')}>
+        <h2 className="mb-4 font-heading text-lg font-bold text-foreground">{t('admin.needs_attention')}</h2>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
+          {attentionCards.map((card) => (
+            <KpiCard
+              key={card.href + card.label}
+              label={card.label}
+              value={card.value}
+              href={card.href}
+              icon={AlertTriangle}
+              tone={card.value && card.value > 0 ? 'warning' : 'default'}
+              isLoading={ovLoading}
+              error={ovError}
+              onRetry={ovRetry}
+            />
           ))}
         </div>
       </section>
 
-      <section aria-label={t('admin.content_quality')} className="mb-8">
-        <h2 className="text-xl font-bold mb-4">{t('admin.content_quality')}</h2>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {contentQuality.map((m) => (
-            <MetricCard key={m.label + m.href} metric={m} />
-          ))}
-        </div>
-      </section>
-
-      <section aria-label={t('admin.media_documents')} className="mb-8">
-        <h2 className="text-xl font-bold mb-4">{t('admin.media_documents')}</h2>
-        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4">
-          {mediaDocuments.map((m) => (
-            <MetricCard key={m.label + m.href} metric={m} />
-          ))}
-        </div>
-      </section>
-
-      <section aria-label={t('admin.publication_status')} className="mb-8">
-        <h2 className="text-xl font-bold mb-4">{t('admin.publication_status')}</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <StatusBreakdown
-            label={t('admin.products')}
-            segments={productStatus}
-            isLoading={ovLoading}
-            error={ovError}
-            onRetry={ovRetry}
-          />
-          <StatusBreakdown
-            label={t('admin.articles')}
-            segments={articleStatus}
-            isLoading={ovLoading}
-            error={ovError}
-            onRetry={ovRetry}
-          />
-        </div>
-      </section>
-
+      {/* Recent Records */}
       <section aria-label={t('admin.recent_items')}>
-        <h2 className="text-xl font-bold mb-4">{t('admin.recent_items')}</h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <h2 className="mb-4 font-heading text-lg font-bold text-foreground">{t('admin.recent_items')}</h2>
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
           <RecentGroup
             title={t('admin.products')}
             manageHref="/admin/products"
             emptyTitleKey="admin.no_products"
             emptyActionLabelKey={canWriteProducts ? 'admin.create_first_product' : null}
             createHref={canWriteProducts ? '/admin/products/new' : null}
-            items={toRecentItems(getRows(productsRecent.data), '/admin/products', 'updated_at')}
+            items={toRecentItems(getRows(productsRecent.data), '/admin/products', 'updated_at', dateLocale)}
             isLoading={productsRecent.isLoading}
             error={productsRecent.error}
-            onRetry={() => { void productsRecent.refetch(); }}
+            onRetry={() => {
+              void productsRecent.refetch();
+            }}
             activeValue="published"
           />
           <RecentGroup
@@ -462,10 +517,12 @@ export default function AdminDashboardPage() {
             emptyTitleKey="admin.no_articles"
             emptyActionLabelKey={canWriteContent ? 'admin.create_first_article' : null}
             createHref={canWriteContent ? '/admin/articles/new' : null}
-            items={toRecentItems(getRows(articlesRecent.data), '/admin/articles', 'created_at')}
+            items={toRecentItems(getRows(articlesRecent.data), '/admin/articles', 'created_at', dateLocale)}
             isLoading={articlesRecent.isLoading}
             error={articlesRecent.error}
-            onRetry={() => { void articlesRecent.refetch(); }}
+            onRetry={() => {
+              void articlesRecent.refetch();
+            }}
             activeValue="published"
           />
           <RecentGroup
@@ -474,10 +531,12 @@ export default function AdminDashboardPage() {
             emptyTitleKey="admin.all_services"
             emptyActionLabelKey={canWriteContent ? 'admin.create_service' : null}
             createHref={canWriteContent ? '/admin/services/new' : null}
-            items={toRecentItems(getRows(servicesRecent.data), '/admin/services', 'created_at')}
+            items={toRecentItems(getRows(servicesRecent.data), '/admin/services', 'created_at', dateLocale)}
             isLoading={servicesRecent.isLoading}
             error={servicesRecent.error}
-            onRetry={() => { void servicesRecent.refetch(); }}
+            onRetry={() => {
+              void servicesRecent.refetch();
+            }}
             activeValue="active"
           />
         </div>

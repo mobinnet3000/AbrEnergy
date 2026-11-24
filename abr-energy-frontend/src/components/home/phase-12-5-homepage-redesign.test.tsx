@@ -101,14 +101,14 @@ beforeEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('Phase 12.5 — one global navigation, no homepage duplicate', () => {
-  it('1. navigationConfig provides clean IA: separate gallery and downloads', () => {
+describe('Phase 12.5 / 12.39 — one global navigation, no homepage duplicate', () => {
+  it('1. navigationConfig provides clean IA: streamlined 6 items with gallery and downloads in Resources', () => {
     expect(navigationConfig.map((n) => n.href)).toEqual([
-      '/', '/products', '/services', '/projects', '/articles', '/gallery', '/downloads', '/calculator', '/contact',
+      '/', '/products', '/services', '/projects', '/articles', '/contact',
     ]);
-    expect(navigationConfig.find((n) => n.href === '/gallery')?.labelKey).toBe('nav.gallery');
-    expect(navigationConfig.find((n) => n.href === '/downloads')?.labelKey).toBe('nav.downloads');
-    expect(navigationConfig.find((n) => n.href === '/calculator')?.labelKey).toBe('nav.calculator_offgrid');
+    const resources = navigationConfig.find((n) => n.labelKey === 'nav.resources');
+    expect(resources?.children?.find((c) => c.href === '/gallery')?.labelKey).toBe('nav.gallery');
+    expect(resources?.children?.find((c) => c.href === '/downloads')?.labelKey).toBe('nav.downloads');
   });
 
   it('2. hero renders no duplicate nav strip; slogan H1 stays prominent', () => {
@@ -118,14 +118,13 @@ describe('Phase 12.5 — one global navigation, no homepage duplicate', () => {
     const h1 = hero?.querySelector('h1');
     expect(container.querySelectorAll('h1')).toHaveLength(1);
     expect(h1?.textContent?.replace(/\s+/g, '')).toBe('طلوعآفتاب،ازخانهشماست');
-    expect(h1?.className).toContain('hero-slogan-display');
-    expect(screen.getByTestId('brand-slogan-bar')).toBeTruthy();
-    expect(screen.getByTestId('homepage-showcase')).toBeTruthy();
+    expect(h1?.className).toContain('font-heading');
+    expect(screen.getByTestId('hero-showcase')).toBeTruthy();
   });
 });
 
-describe('Phase 12.5 — every section adapts to light + dark themes', () => {
-  it('3. about/services/projects/articles/calculator/contact sections carry dark: surfaces', () => {
+describe('Phase 12.5 / 12.39 — every section uses theme-aware surface tokens', () => {
+  it('3. about/services/projects/articles/calculator/contact sections render with semantic surface tokens (no forced bg-black)', () => {
     mocks.services = { data: [service()], isLoading: false, error: null, refetch: () => {} };
     mocks.projects = { data: [project()], isLoading: false, error: null };
     mocks.articles = { data: [article()], isLoading: false };
@@ -145,10 +144,8 @@ describe('Phase 12.5 — every section adapts to light + dark themes', () => {
     ]) {
       const el = container.querySelector(`[data-testid="${testid}"]`);
       expect(el).toBeTruthy();
-      expect(el?.className).toContain('dark:');
+      expect(el?.className).toContain('section-padding');
     }
-    // No forced-black sections remain in light mode (dark: tokens are
-    // the adaptive dark theme, not a forced surface).
     for (const testid of ['about-section', 'services-section', 'articles-editorial', 'contact-panel']) {
       const cls = container.querySelector(`[data-testid="${testid}"]`)?.className ?? '';
       expect(cls.split(' ').some((c) => c === 'bg-black')).toBe(false);

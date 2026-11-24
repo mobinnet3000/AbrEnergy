@@ -79,47 +79,45 @@ beforeEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('Phase 12.6 — desktop-first art direction', () => {
-  it('1. brand masthead centered above showcase with dominant H1', () => {
+describe('Phase 12.6 / 12.39 — desktop-first engineering art direction', () => {
+  it('1. brand masthead and showcase share two-column engineering hero with dominant H1', () => {
     const { container } = render(<HeroSection />);
     const hero = container.querySelector('[data-section="hero"]');
-    const bar = hero?.querySelector('[data-testid="brand-slogan-bar"]');
-    expect(bar?.className).toContain('text-center');
-    expect(bar?.className).toContain('max-w-5xl');
+    const bar = hero?.querySelector('[data-testid="hero-slogan"]');
+    expect(bar).toBeTruthy();
     const h1 = hero?.querySelector('h1');
     expect(container.querySelectorAll('h1')).toHaveLength(1);
-    expect(h1?.className).toContain('hero-slogan-display');
-    expect(h1?.className).toContain('xl:text-6xl');
-    const stage = hero?.querySelector('[data-testid="homepage-showcase"]');
+    expect(h1?.className).toContain('font-heading');
+    const stage = hero?.querySelector('[data-testid="hero-showcase"]');
     expect(stage).toBeTruthy();
     expect(bar!.compareDocumentPosition(stage!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it('2. showcase stage dominates instant panel', () => {
+  it('2. showcase stage renders product card with engineering surface', () => {
     const { container } = render(
       <HomepageShowcase products={[product() as never]} categories={[]} visuals={[]} />,
     );
-    const grid = container.querySelector('[data-testid="homepage-showcase"] > div');
-    expect(grid?.className).toContain('lg:grid-cols-[2.1fr_0.9fr]');
-    expect(container.querySelector('[data-testid="hero-product-title"]')?.className).toContain('lg:text-2xl');
+    const showcase = container.querySelector('[data-testid="hero-showcase"]');
+    expect(showcase?.className).toContain('card-engineering');
+    expect(container.querySelector('[data-testid="hero-product-title"]')?.textContent).toBe('پنل خورشیدی ۵۵۰ وات');
   });
 
-  it('3. lower sections share one dark surface', () => {
+  it('3. lower sections share semantic surface tokens (no forced dark:bg-black)', () => {
     mocks.projects = { data: [{ id: 'p-1', title: 'پروژه', slug: 's', location: 'تهران', capacity: 1, project_type: 'x' }], isLoading: false, error: null };
     mocks.articles = { data: [{ id: 'a-1', title: 'راهنما', slug: 's', short_description: 'م' }], isLoading: false };
     const { container } = render(<><ProjectsSection /><ArticlesSection /><ContactSection /></>);
     for (const id of ['projects-showcase', 'articles-editorial', 'contact-panel']) {
       const cls = container.querySelector(`[data-testid="${id}"]`)?.className ?? '';
-      expect(cls).toContain('dark:bg-neutral-950');
+      expect(cls).toContain('section-padding');
       expect(cls.split(' ').some((c) => c === 'dark:bg-black')).toBe(false);
     }
   });
 
-  it('4. discounted price hierarchy intact in showcase', () => {
+  it('4. discounted price hierarchy intact in showcase with blueprint fallback', () => {
     const { container } = render(
       <HomepageShowcase products={[product() as never]} categories={[]} visuals={[]} />,
     );
-    expect(container.querySelector('[data-testid="hero-showcase-fallback"]')).toBeTruthy();
+    expect(container.querySelector('[data-testid="hero-showcase"] svg')).toBeTruthy();
     expect(container.textContent).toContain('۳۶٬۵۰۰٬۰۰۰');
   });
 });

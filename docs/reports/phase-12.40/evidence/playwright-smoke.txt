@@ -1,0 +1,73 @@
+﻿node.exe : npm notice run abr-energy-frontend@0.1.0 npx
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Users\User.RD-01\AppData\Roa ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (npm notice run ...ntend@0.1.0 npx:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+npm notice run playwright test e2e/smoke.spec.ts
+[WebServer] npm warn install-scripts .npmrc allow-scripts setting is being ignored because --allow-scripts was passed 
+on the command line
+[WebServer] npm notice run abr-energy-frontend@0.1.0 npx
+[WebServer] npm notice run next start -p 3000
+
+Running 5 tests using 1 worker
+
+[WebServer] [TypeError: fetch failed] {
+[WebServer]   [cause]: [AggregateError: ] { code: 'ECONNREFUSED' }
+[WebServer] }
+[WebServer] [TypeError: fetch failed] {
+[WebServer]   [cause]: [AggregateError: ] { code: 'ECONNREFUSED' }
+[WebServer] }
+[WebServer] [TypeError: fetch failed] {
+[WebServer]   [cause]: [AggregateError: ] { code: 'ECONNREFUSED' }
+[WebServer] }
+[WebServer] [TypeError: fetch failed] {
+[WebServer]   [cause]: [AggregateError: ] { code: 'ECONNREFUSED' }
+[WebServer] }
+[WebServer] [TypeError: fetch failed] {
+[WebServer]   [cause]: [AggregateError: ] { code: 'ECONNREFUSED' }
+[WebServer] }
+  ok 1 [desktop] › e2e\smoke.spec.ts:4:3 › Real Browser Smoke Test › loads public homepage and verifies title and content (1.3s)
+[WebServer] [TypeError: fetch failed] {
+[WebServer]   [cause]: [AggregateError: ] { code: 'ECONNREFUSED' }
+[WebServer] }
+[WebServer] [TypeError: fetch failed] {
+[WebServer]   [cause]: [AggregateError: ] { code: 'ECONNREFUSED' }
+[WebServer] }
+[WebServer] [TypeError: fetch failed] {
+[WebServer]   [cause]: [AggregateError: ] { code: 'ECONNREFUSED' }
+[WebServer] }
+  ok 2 [laptop] › e2e\smoke.spec.ts:4:3 › Real Browser Smoke Test › loads public homepage and verifies title and content (937ms)
+[WebServer] [TypeError: fetch failed] {
+[WebServer]   [cause]: [AggregateError: ] { code: 'ECONNREFUSED' }
+[WebServer] }
+[WebServer] [TypeError: fetch failed] {
+[WebServer]   [cause]: [AggregateError: ] { code: 'ECONNREFUSED' }
+[WebServer] }
+[WebServer] [TypeError: fetch failed] {
+[WebServer]   [cause]: [AggregateError: ] { code: 'ECONNREFUSED' }
+[WebServer] }
+  ok 3 [tablet] › e2e\smoke.spec.ts:4:3 › Real Browser Smoke Test › loads public homepage and verifies title and content (864ms)
+[WebServer] [TypeError: fetch failed] {
+[WebServer]   [cause]: [AggregateError: ] { code: 'ECONNREFUSED' }
+[WebServer] }
+[WebServer] [TypeError: fetch failed] {
+[WebServer]   [cause]: [AggregateError: ] { code: 'ECONNREFUSED' }
+[WebServer] }
+[WebServer] [TypeError: fetch failed] {
+[WebServer]   [cause]: [AggregateError: ] { code: 'ECONNREFUSED' }
+[WebServer] }
+  ok 4 [mobile] › e2e\smoke.spec.ts:4:3 › Real Browser Smoke Test › loads public homepage and verifies title and content (1.2s)
+[WebServer] [TypeError: fetch failed] {
+[WebServer]   [cause]: [AggregateError: ] { code: 'ECONNREFUSED' }
+[WebServer] }
+[WebServer] [TypeError: fetch failed] {
+[WebServer]   [cause]: [AggregateError: ] { code: 'ECONNREFUSED' }
+[WebServer] }
+[WebServer] [TypeError: fetch failed] {
+[WebServer]   [cause]: [AggregateError: ] { code: 'ECONNREFUSED' }
+[WebServer] }
+  ok 5 [small-mobile] › e2e\smoke.spec.ts:4:3 › Real Browser Smoke Test › loads public homepage and verifies title and content (946ms)
+
+  5 passed (10.4s)

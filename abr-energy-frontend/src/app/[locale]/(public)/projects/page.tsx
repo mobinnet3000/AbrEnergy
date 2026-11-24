@@ -1,81 +1,119 @@
 'use client';
 
+import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Building2, AlertCircle, RefreshCw, MapPin, Zap } from 'lucide-react';
+import {
+  AlertCircle,
+  RefreshCw,
+  MapPin,
+  Zap,
+  ArrowLeft,
+  ArrowRight,
+  Layers,
+} from 'lucide-react';
 import { useProjects } from '@/hooks/use-api';
-import { CardLoading, InternalPageHeader, InternalPageShell } from '@/components/shared';
-import { ScrollReveal } from '@/components/home/ScrollReveal';
+import { CardLoading, BreadcrumbTrail, InternalPageShell } from '@/components/shared';
+import { TechnicalBlueprintPlaceholder } from '@/components/shared/technical-blueprint-placeholder';
 import { useLocale } from '@/i18n';
 import { hasValidSlug } from '@/lib/slug';
-import { formatProjectType, formatProjectStatus } from '@/lib/project-helpers';
+import {
+  formatProjectType,
+  formatProjectStatus,
+  formatProjectLocation,
+} from '@/lib/project-helpers';
 import type { Project } from '@/types';
+import type { Locale } from '@/i18n/config';
 
-function ProjectCard({ project }: { project: Project }) {
-  const formattedType = formatProjectType(project.project_type);
-  const formattedStatus = formatProjectStatus(project.status);
+function ProjectCard({
+  project,
+  locale,
+  isRTL,
+}: {
+  project: Project;
+  locale: Locale;
+  isRTL: boolean;
+}) {
+  const { t } = useLocale();
+  const formattedType = formatProjectType(project.project_type, locale);
+  const formattedStatus = formatProjectStatus(project.status, locale);
+  const formattedLocation = formatProjectLocation(project.location, locale);
   const hasCapacity = typeof project.capacity === 'number' && project.capacity > 0;
+  const isCompleted = project.status === 'completed';
+  const ArrowIcon = isRTL ? ArrowLeft : ArrowRight;
 
   return (
-    <ScrollReveal variant="slide-up">
-      <Link href={`/projects/${project.slug}`} className="group block h-full">
-        <div className="relative flex h-full flex-col overflow-hidden rounded-2xl border border-border/80 bg-card shadow-xs transition-all duration-300 hover:border-primary/40 hover:shadow-md dark:border-white/10 dark:bg-card/70">
-          <div className="relative aspect-[4/3] overflow-hidden bg-muted/40">
-            {project.cover_image ? (
-              <img
-                src={project.cover_image}
-                alt={project.title}
-                loading="lazy"
-                className="h-full w-full object-cover transition-all duration-700 group-hover:scale-105"
-              />
-            ) : (
-              <div className="flex h-full items-center justify-center">
-                <Building2 className="h-14 w-14 text-muted-foreground/30" />
-              </div>
-            )}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+    <Link href={`/projects/${project.slug}`} className="group block h-full">
+      <article className="card-engineering flex h-full flex-col overflow-hidden">
+        <div className="relative aspect-[16/10] overflow-hidden border-b border-border bg-surface-subtle">
+          {project.cover_image ? (
+            <img
+              src={project.cover_image}
+              alt={project.title}
+              loading="lazy"
+              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+          ) : (
+            <TechnicalBlueprintPlaceholder
+              variant="project"
+              tag={formattedType || 'PV PLANT'}
+            />
+          )}
 
-            {hasCapacity && (
-              <div className="absolute start-3 top-3 inline-flex items-center gap-1 rounded-full border border-border bg-background/85 px-2.5 py-1 text-[11px] font-medium text-foreground backdrop-blur-md">
-                <Zap className="h-3 w-3 text-primary" />
-                {project.capacity} kW
-              </div>
-            )}
+          {project.cover_image && formattedType && (
+            <div className="absolute start-3 top-3 rounded-md border border-primary/25 bg-card/95 px-2.5 py-1 text-[11px] font-semibold text-primary shadow-xs">
+              {formattedType}
+            </div>
+          )}
 
-            {formattedType && (
-              <div className="absolute end-3 top-3 rounded-full border border-primary/30 bg-primary/20 px-2.5 py-1 text-[11px] font-medium text-primary backdrop-blur-md">
-                {formattedType}
-              </div>
+          {hasCapacity && (
+            <div className="absolute end-3 bottom-3 inline-flex items-center gap-1 rounded-md border border-emerald-500/30 bg-[#080B09]/90 px-2.5 py-1 font-mono text-[11px] font-semibold text-emerald-300 shadow-xs tabular-nums-tech">
+              <Zap className="h-3 w-3 text-emerald-400" aria-hidden />
+              <span>{project.capacity} kW</span>
+            </div>
+          )}
+        </div>
+
+        <div className="flex flex-1 flex-col justify-between p-5">
+          <div>
+            <h3
+              dir="auto"
+              className="font-heading text-base font-bold text-foreground transition-colors group-hover:text-primary line-clamp-2"
+            >
+              {project.title}
+            </h3>
+            {formattedLocation && (
+              <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
+                <MapPin className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden />
+                <span dir="auto">{formattedLocation}</span>
+              </p>
             )}
           </div>
 
-          <div className="flex flex-1 flex-col justify-between p-5">
-            <div>
-              <h3 className="font-heading text-base font-semibold text-foreground transition-colors duration-300 group-hover:text-primary">
-                {project.title}
-              </h3>
-              {project.location && (
-                <p className="mt-1.5 flex items-center gap-1 text-xs text-muted-foreground">
-                  <MapPin className="h-3 w-3 text-primary shrink-0" />
-                  {project.location}
-                </p>
-              )}
-            </div>
-
-            {formattedStatus && (
-              <div className="mt-4 pt-3 border-t border-border/60 dark:border-white/[0.06] flex items-center justify-between text-[11px] text-muted-foreground">
-                <span>{formattedStatus}</span>
-              </div>
-            )}
+          <div className="mt-5 flex items-center justify-between border-t border-border pt-3.5 text-xs">
+            <span className="inline-flex items-center gap-1.5 font-medium text-muted-foreground">
+              <span
+                className={`h-2 w-2 rounded-full ${
+                  isCompleted ? 'bg-[#086634] dark:bg-emerald-400' : 'bg-amber-500'
+                }`}
+                aria-hidden
+              />
+              <span>{formattedStatus || '—'}</span>
+            </span>
+            <span className="inline-flex items-center gap-1 font-semibold text-primary transition-all group-hover:gap-1.5">
+              <span>{t('common.read_more')}</span>
+              <ArrowIcon className="h-3.5 w-3.5" aria-hidden />
+            </span>
           </div>
         </div>
-      </Link>
-    </ScrollReveal>
+      </article>
+    </Link>
   );
 }
 
 export default function ProjectsPage() {
-  const { t } = useLocale();
+  const { locale, isRTL, t } = useLocale();
   const { data: projects, isLoading, isError, refetch } = useProjects();
+  const [selectedType, setSelectedType] = useState<string>('all');
 
   const raw = Array.isArray(projects?.results)
     ? projects.results
@@ -83,50 +121,197 @@ export default function ProjectsPage() {
       ? projects
       : [];
 
-  // Exclude projects without a valid slug
-  const items: Project[] = (raw as Project[]).filter((p) => hasValidSlug(p.slug));
+  // Exclude projects without a valid slug (backend already enforces visibility rules)
+  const items: Project[] = useMemo(
+    () => (raw as Project[]).filter((p) => hasValidSlug(p.slug)),
+    [raw],
+  );
+
+  const projectTypes = useMemo(() => {
+    const types = Array.from(
+      new Set(
+        items
+          .map((p) => p.project_type)
+          .filter((v): v is NonNullable<Project['project_type']> => Boolean(v)),
+      ),
+    );
+    return types;
+  }, [items]);
+
+  const filteredItems = useMemo(() => {
+    if (selectedType === 'all') return items;
+    return items.filter((p) => p.project_type === selectedType);
+  }, [items, selectedType]);
+
+  const telemetry = useMemo(() => {
+    const totalCapacity = items.reduce(
+      (sum, p) => sum + (typeof p.capacity === 'number' && p.capacity > 0 ? p.capacity : 0),
+      0,
+    );
+    const completedCount = items.filter((p) => p.status === 'completed').length;
+    return {
+      totalCount: items.length,
+      totalCapacity,
+      completedCount,
+    };
+  }, [items]);
+
+  const labels =
+    locale === 'fa'
+      ? {
+          telemetryTitle: 'شاخص‌های واقعی پورتفولیو',
+          totalProjects: 'پروژه ثبت‌شده',
+          totalCapacity: 'ظرفیت کل نیروگاه‌ها',
+          completed: 'پروژه تکمیل‌شده',
+          showing: 'نمایش',
+        }
+      : locale === 'ar'
+        ? {
+            telemetryTitle: 'مؤشرات محفظة المشاريع',
+            totalProjects: 'مشاريع مسجلة',
+            totalCapacity: 'السعة الإجمالية',
+            completed: 'مشاريع مكتملة',
+            showing: 'عرض',
+          }
+        : {
+            telemetryTitle: 'PORTFOLIO TELEMETRY',
+            totalProjects: 'Recorded Projects',
+            totalCapacity: 'Installed Capacity',
+            completed: 'Completed Plants',
+            showing: 'Showing',
+          };
 
   return (
     <InternalPageShell>
-      {/* Header */}
-      <section className="relative overflow-hidden pb-6 pt-4 sm:pb-8 sm:pt-6">
-        <div className="container-page relative z-10">
-          <InternalPageHeader
-            breadcrumbs={[
+      {/* ===== PORTFOLIO HEADER WITH REAL TELEMETRY ===== */}
+      <section className="border-b border-border bg-surface-subtle/70 py-8 sm:py-12">
+        <div className="container-page">
+          <BreadcrumbTrail
+            trail={[
               { label: t('common.back_home'), href: '/' },
               { label: t('projects.title') },
             ]}
-            eyebrow={t('projects.portfolio_label')}
-            title={t('projects.title')}
-            subtitle={t('projects.subtitle')}
-            centered
+            className="mb-6"
           />
+
+          <div className="grid items-end gap-8 lg:grid-cols-12">
+            <div className="lg:col-span-7">
+              <span className="mb-3 inline-flex items-center gap-1.5 rounded-md border border-primary/20 bg-brand-soft px-2.5 py-1 text-xs font-semibold text-primary">
+                <Layers className="h-3.5 w-3.5" aria-hidden />
+                {t('projects.portfolio_label')}
+              </span>
+              <h1
+                dir="auto"
+                className="font-heading text-3xl font-bold tracking-tight text-foreground sm:text-4xl md:text-5xl"
+              >
+                {t('projects.title')}
+              </h1>
+              <p
+                dir="auto"
+                className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base"
+              >
+                {t('projects.subtitle')}
+              </p>
+            </div>
+
+            <div className="lg:col-span-5">
+              <div className="relative overflow-hidden rounded-2xl border border-[#086634]/25 bg-[#080B09] p-5 text-slate-100 shadow-md">
+                <div
+                  aria-hidden
+                  className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#086634] via-[#10B981] to-[#064B2B]"
+                />
+                <div className="mb-3 flex items-center justify-between border-b border-white/10 pb-2.5">
+                  <span dir="ltr" className="font-mono text-[11px] font-semibold text-emerald-400">
+                    AbarEnergy • PV PORTFOLIO
+                  </span>
+                  <span className="text-[11px] text-slate-400">{labels.telemetryTitle}</span>
+                </div>
+                <div className="grid grid-cols-3 gap-3">
+                  <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3">
+                    <p className="text-[10px] text-slate-400">{labels.totalProjects}</p>
+                    <p className="mt-1 font-mono text-xl font-bold text-white tabular-nums-tech">
+                      {isLoading ? '—' : telemetry.totalCount}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3">
+                    <p className="text-[10px] text-slate-400">{labels.completed}</p>
+                    <p className="mt-1 font-mono text-xl font-bold text-emerald-400 tabular-nums-tech">
+                      {isLoading ? '—' : telemetry.completedCount}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3">
+                    <p className="text-[10px] text-slate-400">{labels.totalCapacity}</p>
+                    <p dir="ltr" className="mt-1 font-mono text-lg font-bold text-white tabular-nums-tech">
+                      {isLoading ? '—' : telemetry.totalCapacity > 0 ? `${telemetry.totalCapacity} kW` : 'PV'}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* Grid */}
-      <section className="pb-20 sm:pb-28 md:pb-36">
+      {/* ===== FILTERS & GRID ===== */}
+      <section className="section-padding">
         <div className="container-page">
+          {!isLoading && !isError && projectTypes.length > 1 && (
+            <div className="mb-8 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-card p-3 shadow-2xs">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setSelectedType('all')}
+                  className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
+                    selectedType === 'all'
+                      ? 'bg-primary text-primary-foreground shadow-2xs'
+                      : 'border border-border bg-surface-subtle text-muted-foreground hover:border-primary/40 hover:text-foreground'
+                  }`}
+                >
+                  {t('common.view_all')}
+                </button>
+                {projectTypes.map((pt) => (
+                  <button
+                    key={pt}
+                    type="button"
+                    onClick={() => setSelectedType(pt)}
+                    className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
+                      selectedType === pt
+                        ? 'bg-primary text-primary-foreground shadow-2xs'
+                        : 'border border-border bg-surface-subtle text-muted-foreground hover:border-primary/40 hover:text-foreground'
+                    }`}
+                  >
+                    {formatProjectType(pt, locale)}
+                  </button>
+                ))}
+              </div>
+              <span className="px-2 font-mono text-xs text-muted-foreground tabular-nums-tech">
+                {labels.showing}: {filteredItems.length}
+              </span>
+            </div>
+          )}
+
           {isLoading ? (
             <CardLoading count={6} />
           ) : isError ? (
-            <div className="rounded-2xl border border-dashed border-destructive/40 bg-card/50 p-12 text-center">
+            <div className="rounded-xl border border-dashed border-destructive/40 bg-card p-12 text-center">
               <AlertCircle className="mx-auto mb-3 h-10 w-10 text-destructive/80" />
               <p className="mb-4 text-sm font-semibold text-foreground">{t('common.error')}</p>
               <button
                 type="button"
                 onClick={() => refetch()}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground hover:bg-brand-strong"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground hover:bg-brand-strong"
               >
                 <RefreshCw className="h-3.5 w-3.5" /> {t('products.retry')}
               </button>
             </div>
-          ) : items.length === 0 ? (
-            <div className="py-20 text-center text-muted-foreground">{t('projects.not_found')}</div>
+          ) : filteredItems.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-border bg-card py-20 text-center text-muted-foreground">
+              {t('projects.not_found')}
+            </div>
           ) : (
-            <div className="grid gap-5 md:grid-cols-2 md:gap-6 lg:grid-cols-3">
-              {items.map((p) => (
-                <ProjectCard key={p.id} project={p} />
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {filteredItems.map((p) => (
+                <ProjectCard key={p.id} project={p} locale={locale} isRTL={isRTL} />
               ))}
             </div>
           )}

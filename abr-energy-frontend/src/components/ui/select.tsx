@@ -3,9 +3,14 @@
 import * as React from "react"
 import { Select as SelectPrimitive } from "@base-ui/react/select"
 import { useLocale } from "@/i18n"
-import { getEnumLabel } from "@/lib/enum-labels"
+import { getEnumLabel, getUnknownOptionFallback } from "@/lib/enum-labels"
 import { cn } from "@/lib/utils"
 import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from "lucide-react"
+
+export interface SelectOptionItem {
+  value: unknown;
+  label: React.ReactNode;
+}
 
 interface SelectItemRegistryValue {
   registerItem: (value: unknown, label: React.ReactNode) => void;
@@ -18,18 +23,60 @@ const SelectItemRegistryContext = React.createContext<SelectItemRegistryValue>({
   getLabel: () => undefined,
 })
 
+function extractLabelsFromChildren(node: React.ReactNode, map: Map<string, React.ReactNode>) {
+  React.Children.forEach(node, (child) => {
+    if (!React.isValidElement(child)) return;
+    const props = child.props as Record<string, unknown>;
+    if (props && props.value !== undefined && props.value !== null) {
+      const valStr = String(props.value);
+      if (props.children !== undefined) {
+        map.set(valStr, props.children as React.ReactNode);
+      }
+    }
+    if (props && props.children) {
+      extractLabelsFromChildren(props.children as React.ReactNode, map);
+    }
+  });
+}
+
+export type SelectProps<Value = string, Multiple extends boolean | undefined = false> =
+  SelectPrimitive.Root.Props<Value, Multiple> & {
+    items?: Array<SelectOptionItem> | Record<string, React.ReactNode>;
+  };
+
 function Select<Value = string, Multiple extends boolean | undefined = false>({
   children,
   value,
   defaultValue,
+  items,
   ...props
-}: SelectPrimitive.Root.Props<Value, Multiple>) {
-  const [registry, setRegistry] = React.useState<Map<string, React.ReactNode>>(new Map())
+}: SelectProps<Value, Multiple>) {
+  const [dynamicRegistry, setDynamicRegistry] = React.useState<Map<string, React.ReactNode>>(new Map())
+
+  // Synchronously pre-populate static items map from props.items and static JSX traversal
+  const staticMap = React.useMemo(() => {
+    const map = new Map<string, React.ReactNode>()
+    if (items) {
+      if (Array.isArray(items)) {
+        for (const item of items) {
+          if (item && item.value !== undefined && item.value !== null) {
+            map.set(String(item.value), item.label)
+          }
+        }
+      } else {
+        for (const [k, v] of Object.entries(items)) {
+          map.set(k, v)
+        }
+      }
+    }
+    extractLabelsFromChildren(children, map)
+    return map
+  }, [children, items])
 
   const registerItem = React.useCallback((val: unknown, label: React.ReactNode) => {
     if (val === undefined || val === null) return
     const key = String(val)
-    setRegistry((prev) => {
+    setDynamicRegistry((prev) => {
       if (prev.get(key) === label) return prev
       const next = new Map(prev)
       next.set(key, label)
@@ -40,9 +87,10 @@ function Select<Value = string, Multiple extends boolean | undefined = false>({
   const getLabel = React.useCallback(
     (val: unknown) => {
       if (val === undefined || val === null) return undefined
-      return registry.get(String(val))
+      const key = String(val)
+      return staticMap.get(key) ?? dynamicRegistry.get(key)
     },
-    [registry]
+    [staticMap, dynamicRegistry]
   )
 
   const contextValue = React.useMemo(
@@ -98,7 +146,7 @@ function SelectValue({
           return childrenProp
         }
         if (effectiveVal !== undefined && effectiveVal !== null && effectiveVal !== "") {
-          // 1. Try registry populated by child SelectItem components
+          // 1. Try static scan or dynamic registry
           const registered = getLabel(effectiveVal)
           if (registered) return registered
 
@@ -106,7 +154,8 @@ function SelectValue({
           const localized = getEnumLabel(effectiveVal, locale)
           if (localized) return localized
 
-          return String(effectiveVal)
+          // 3. Graceful fallback for unknown technical options
+          return getUnknownOptionFallback(effectiveVal, locale)
         }
         return placeholder ?? null
       }}
@@ -147,9 +196,9 @@ function SelectContent({
   children,
   side = "bottom",
   sideOffset = 4,
-  align = "center",
+  align = "start",
   alignOffset = 0,
-  alignItemWithTrigger = true,
+  alignItemWithTrigger = false,
   ...props
 }: SelectPrimitive.Popup.Props &
   Pick<
@@ -159,24 +208,25 @@ function SelectContent({
   return (
     <SelectPrimitive.Portal>
       <SelectPrimitive.Positioner
+        className="isolate z-60 outline-none"
         side={side}
         sideOffset={sideOffset}
         align={align}
         alignOffset={alignOffset}
         alignItemWithTrigger={alignItemWithTrigger}
-        className="isolate z-50"
       >
         <SelectPrimitive.Popup
           data-slot="select-content"
-          data-align-trigger={alignItemWithTrigger}
           className={cn(
-            "relative isolate z-50 max-h-(--available-height) w-(--anchor-width) min-w-36 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-lg bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10 duration-100 data-[align-trigger=true]:animate-none data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+            "z-60 max-h-(--available-height) min-w-(--anchor-width) overflow-hidden rounded-md border bg-popover text-popover-foreground shadow-md outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
             className
           )}
           {...props}
         >
           <SelectScrollUpButton />
-          <SelectPrimitive.List>{children}</SelectPrimitive.List>
+          <SelectPrimitive.List className="p-1">
+            {children}
+          </SelectPrimitive.List>
           <SelectScrollDownButton />
         </SelectPrimitive.Popup>
       </SelectPrimitive.Positioner>
@@ -216,7 +266,7 @@ function SelectItem({
       data-slot="select-item"
       value={value}
       className={cn(
-        "relative flex w-full cursor-default items-center gap-1.5 rounded-md py-1 pr-8 pl-1.5 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
+        "relative flex w-full cursor-default items-center gap-1.5 rounded-md py-1 pe-8 ps-2 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
         className
       )}
       {...props}
@@ -226,7 +276,7 @@ function SelectItem({
       </SelectPrimitive.ItemText>
       <SelectPrimitive.ItemIndicator
         render={
-          <span className="pointer-events-none absolute right-2 flex size-4 items-center justify-center" />
+          <span className="pointer-events-none absolute end-2 flex size-4 items-center justify-center" />
         }
       >
         <CheckIcon className="pointer-events-none" />
@@ -284,12 +334,17 @@ function SelectScrollDownButton({
   )
 }
 
+const SelectPortal = SelectPrimitive.Portal
+const SelectPositioner = SelectPrimitive.Positioner
+
 export {
   Select,
   SelectContent,
   SelectGroup,
   SelectItem,
   SelectLabel,
+  SelectPortal,
+  SelectPositioner,
   SelectScrollDownButton,
   SelectScrollUpButton,
   SelectSeparator,

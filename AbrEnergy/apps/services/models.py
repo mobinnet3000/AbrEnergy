@@ -22,7 +22,17 @@ class ServiceCategory(models.Model):
         ordering = ["order", "title"]
 
     def __str__(self):
-        return self.title
+        t = self.get_translation("fa") or self.translations.first()
+        return t.title if t else self.title
+
+    def get_translation(self, language):
+        prefetched = self._prefetched_objects_cache.get("translations") if hasattr(self, "_prefetched_objects_cache") else None
+        if prefetched is not None:
+            for t in prefetched:
+                if t.language == language:
+                    return t
+            return None
+        return self.translations.filter(language=language).first()
 
     def save(self, *args, **kwargs):
         if not self.slug:
@@ -74,4 +84,4 @@ class Service(models.Model):
         return self.translations.filter(language=language).first()
 
 
-from apps.services.translation_models import ServiceTranslation
+from apps.services.translation_models import ServiceTranslation, ServiceCategoryTranslation

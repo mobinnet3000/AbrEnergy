@@ -1,0 +1,117 @@
+{
+  "viewports": {
+    "fa-desktop": {
+      "dir": "rtl",
+      "lang": "fa",
+      "hasRoot": true,
+      "hasAmbient": true,
+      "motionMode": "interactive",
+      "horizontalOverflow": false,
+      "heroHeading": "طلوع آفتاب، از خانه شماست"
+    },
+    "fa-tablet": {
+      "dir": "rtl",
+      "lang": "fa",
+      "hasRoot": true,
+      "hasAmbient": true,
+      "motionMode": "interactive",
+      "horizontalOverflow": false,
+      "heroHeading": "طلوع آفتاب، از خانه شماست"
+    },
+    "fa-mobile": {
+      "dir": "rtl",
+      "lang": "fa",
+      "hasRoot": true,
+      "hasAmbient": true,
+      "motionMode": "touch",
+      "horizontalOverflow": false,
+      "heroHeading": "طلوع آفتاب، از خانه شماست"
+    },
+    "en-desktop": {
+      "dir": "ltr",
+      "lang": "en",
+      "hasRoot": true,
+      "hasAmbient": true,
+      "motionMode": "interactive",
+      "horizontalOverflow": false,
+      "heroHeading": "Sunrise starts at your home"
+    },
+    "en-tablet": {
+      "dir": "ltr",
+      "lang": "en",
+      "hasRoot": true,
+      "hasAmbient": true,
+      "motionMode": "interactive",
+      "horizontalOverflow": false,
+      "heroHeading": "Sunrise starts at your home"
+    },
+    "en-mobile": {
+      "dir": "ltr",
+      "lang": "en",
+      "hasRoot": true,
+      "hasAmbient": true,
+      "motionMode": "touch",
+      "horizontalOverflow": false,
+      "heroHeading": "Sunrise starts at your home"
+    },
+    "ar-desktop": {
+      "dir": "rtl",
+      "lang": "ar",
+      "hasRoot": true,
+      "hasAmbient": true,
+      "motionMode": "interactive",
+      "horizontalOverflow": false,
+      "heroHeading": "شروق الشمس، من منزلك"
+    },
+    "ar-tablet": {
+      "dir": "rtl",
+      "lang": "ar",
+      "hasRoot": true,
+      "hasAmbient": true,
+      "motionMode": "interactive",
+      "horizontalOverflow": false,
+      "heroHeading": "شروق الشمس، من منزلك"
+    },
+    "ar-mobile": {
+      "dir": "rtl",
+      "lang": "ar",
+      "hasRoot": true,
+      "hasAmbient": true,
+      "motionMode": "touch",
+      "horizontalOverflow": false,
+      "heroHeading": "شروق الشمس، من منزلك"
+    }
+  },
+  "interactions": {
+    "canvasNonZeroPixels": 42567,
+    "scrollBefore": "0px",
+    "scrollMid": "1200px",
+    "navigatedToProducts": true,
+    "reducedMotion": {
+      "motionMode": "reduced",
+      "hasCanvas": false
+    }
+  },
+  "isolation": {
+    "/fa/login": {
+      "hasHomepageRoot": false,
+      "hasAmbientLayer": false
+    },
+    "/fa/calculator": {
+      "hasHomepageRoot": false,
+      "hasAmbientLayer": false
+    }
+  },
+  "languageSwitching": {
+    "enDir": {
+      "url": "/en",
+      "dir": "ltr",
+      "lang": "en"
+    },
+    "arDir": {
+      "url": "/ar",
+      "dir": "rtl",
+      "lang": "ar"
+    }
+  }
+}

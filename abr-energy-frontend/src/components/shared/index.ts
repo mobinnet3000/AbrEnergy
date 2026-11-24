@@ -8,3 +8,4 @@ export { ConfirmDialog } from './confirm-dialog';
 export { BreadcrumbTrail, type Crumb } from './breadcrumb-trail';
 export { InternalPageHeader, type InternalPageHeaderProps } from './internal-page-header';
 export { InternalPageShell, type InternalPageShellProps } from './internal-page-shell';
+export { FallbackLanguageBanner } from './fallback-language-banner';

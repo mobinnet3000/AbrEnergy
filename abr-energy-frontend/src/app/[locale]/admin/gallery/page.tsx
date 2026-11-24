@@ -1,11 +1,13 @@
 'use client';
 
 import { useState, useMemo } from 'react';
+import Link from 'next/link';
 import {
   Loader2,
   Plus,
   Search,
   Image as ImageIcon,
+  HardDrive,
   Edit2,
   Trash2,
   Check,
@@ -309,6 +311,26 @@ export default function AdminGalleryPage() {
           <Plus className="w-4 h-4" />
           {t('admin.add_to_gallery') || 'افزودن تصویر به گالری'}
         </Button>
+      </div>
+
+      {/* Media & Gallery Unified Tab Navigation */}
+      <div className="flex border-b border-border">
+        <Link
+          href="/admin/media"
+          className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-muted-foreground hover:text-foreground hover:border-border transition-colors"
+        >
+          <HardDrive className="h-4 w-4" />
+          <span>{t('admin.media_tab_files')}</span>
+          <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-muted text-muted-foreground font-normal">مخزن مرکزی فایل‌ها</span>
+        </Link>
+        <Link
+          href="/admin/gallery"
+          className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 border-primary text-primary transition-colors"
+        >
+          <ImageIcon className="h-4 w-4" />
+          <span>{t('admin.gallery_tab_showcase')}</span>
+          <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-primary/10 text-primary font-normal">نمایش عمومی در سایت</span>
+        </Link>
       </div>
 
       {/* Filter and Search Bar */}

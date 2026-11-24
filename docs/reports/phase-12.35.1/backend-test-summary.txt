@@ -1,0 +1,34 @@
+=== BACKEND TEST VERIFICATION SUMMARY ===
+Date: 2026-11-11T14:40:00+03:30
+Command: Set-Location "AbrEnergy"; python -m pytest
+Environment: Windows, Python 3.14.6, Django 5.2.16, pytest 8.4.2
+Settings Module: config.settings.test
+Database: PostgreSQL on localhost:5432 (test_abrenv_test)
+
+Results:
+- Total items collected: 339
+- Total items passed: 339
+- Failed: 0
+- Skipped / xfailed: 0
+- Execution duration: 8.13s
+
+Breakdown:
+- Pre-existing tests: 326
+- New Phase 12.35 tests: 13 (in apps/users/tests/test_phase12_35_functional_security_audit.py)
+  * TestPhase1235AuthenticationAudit (3 tests):
+    - test_login_success_and_token_generation (PASSED)
+    - test_login_invalid_credentials_fails_securely (PASSED)
+    - test_refresh_token_lifecycle_and_blacklist_on_logout (PASSED)
+  * TestPhase1235RBACAndSecurityAudit (5 tests):
+    - test_prevent_role_self_escalation_via_profile (PASSED)
+    - test_idor_protection_on_notifications (PASSED)
+    - test_idor_protection_on_calculator_history (PASSED)
+    - test_non_super_admin_cannot_access_user_crud (PASSED)
+    - test_last_active_super_admin_cannot_be_deleted_or_demoted (PASSED)
+  * TestPhase1235EndToEndBusinessWorkflows (3 tests):
+    - test_product_management_e2e_workflow (PASSED)
+    - test_article_management_e2e_workflow (PASSED)
+    - test_inquiry_and_contact_e2e_workflow (PASSED)
+  * TestPhase1235SecurityAndInputValidation (2 tests):
+    - test_html_xss_payload_is_stripped_on_article_save (PASSED)
+    - test_sqli_payload_in_search_treated_as_literal (PASSED)

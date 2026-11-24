@@ -171,6 +171,9 @@ export interface Article {
   meta_description: string;
   created_at: string;
   updated_at: string;
+  translation_language?: string;
+  is_fallback?: boolean;
+  translations?: Record<string, Record<string, string>>;
 }
 
 export interface ArticleListData {
@@ -221,6 +224,9 @@ export interface Service {
   is_featured: boolean;
   status: string;
   created_at: string;
+  translation_language?: string;
+  is_fallback?: boolean;
+  translations?: Record<string, Record<string, string>>;
 }
 
 export interface ServiceCategory {
@@ -245,6 +251,8 @@ export interface Project {
   completion_percentage: number;
   cover_image: string;
   created_at: string;
+  translation_language?: string;
+  is_fallback?: boolean;
 }
 
 export interface ProjectDetail extends Project {
@@ -253,9 +261,10 @@ export interface ProjectDetail extends Project {
   start_date: string;
   end_date: string;
   images: ProjectImage[];
-  meta_title: string;
-  meta_description: string;
-  updated_at: string;
+  meta_title?: string;
+  meta_description?: string;
+  updated_at?: string;
+  translations?: Record<string, Record<string, string>>;
 }
 
 export interface ProjectImage {
@@ -502,6 +511,8 @@ export interface ProductListItem {
   created_at: string;
   updated_at: string;
   published_at: string | null;
+  translation_language?: string;
+  is_fallback?: boolean;
 }
 
 export interface ProductImageItem {
@@ -592,6 +603,7 @@ export interface ProductDetail extends ProductListItem {
   price_ends_at?: string | null;
   og_image_url?: string;
   relations_admin?: { id: string; to_product: string; title: string; relation_type: string; sort_order: number; is_active: boolean }[];
+  translations?: Record<string, Record<string, string>>;
 }
 
 export interface ProductFaTranslation {

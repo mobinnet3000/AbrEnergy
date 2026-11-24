@@ -148,8 +148,8 @@ export default function DownloadsClient() {
   return (
     <InternalPageShell>
       {/* Header */}
-      <section className="relative overflow-hidden pb-6 pt-4 sm:pb-8 sm:pt-6">
-        <div className="container-page relative z-10">
+      <section className="bg-surface-subtle/60">
+        <div className="container-page">
           <InternalPageHeader
             breadcrumbs={[
               { label: t('common.back_home'), href: '/' },
@@ -158,13 +158,12 @@ export default function DownloadsClient() {
             eyebrow={t('downloads.eyebrow')}
             title={t('downloads.title')}
             subtitle={t('downloads.subtitle')}
-            centered
           />
         </div>
       </section>
 
       {/* Main Content Area */}
-      <section className="pb-20 sm:pb-28 md:pb-36">
+      <section className="section-padding">
         <div className="container-page">
           {/* Controls: Category Filter Tabs & Search Bar */}
           <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -174,10 +173,10 @@ export default function DownloadsClient() {
                   key={cat.slug}
                   type="button"
                   onClick={() => handleCategoryChange(cat.slug)}
-                  className={`rounded-xl px-4 py-2 text-xs font-semibold transition-all duration-300 ${
+                  className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
                     activeCategory === cat.slug
-                      ? 'bg-emerald-600 text-white shadow-xs dark:bg-emerald-500/20 dark:text-emerald-400 dark:border dark:border-emerald-500/30'
-                      : 'border border-border/80 bg-card/70 text-muted-foreground hover:bg-card hover:text-foreground'
+                      ? 'bg-primary text-primary-foreground'
+                      : 'border border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground'
                   }`}
                 >
                   {cat.label}
@@ -193,7 +192,7 @@ export default function DownloadsClient() {
                 value={search}
                 onChange={(e) => handleSearchChange(e.target.value)}
                 placeholder={t('downloads.search_placeholder')}
-                className="w-full rounded-xl border border-input bg-background/80 py-2 pe-3 ps-9 text-xs text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
+                className="h-10 w-full rounded-lg border border-input bg-card py-2 pe-3 ps-9 text-xs text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-primary"
               />
             </div>
           </div>
@@ -202,113 +201,114 @@ export default function DownloadsClient() {
           {isLoading ? (
             <CardLoading count={4} />
           ) : isError ? (
-            <div className="rounded-2xl border border-dashed border-destructive/40 bg-card/50 p-12 text-center">
+            <div className="rounded-xl border border-dashed border-destructive/40 bg-card p-12 text-center">
               <AlertCircle className="mx-auto mb-3 h-10 w-10 text-destructive/80" />
               <p className="mb-4 text-sm font-semibold text-foreground">{t('common.error')}</p>
               <button
                 type="button"
                 onClick={() => refetch()}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground hover:bg-brand-strong"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground hover:bg-brand-strong"
               >
                 <RefreshCw className="h-3.5 w-3.5" /> {t('products.retry')}
               </button>
             </div>
           ) : filtered.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-border/80 bg-card/40 p-16 text-center">
-              <FileText className="mx-auto mb-3 h-12 w-12 text-muted-foreground/30" />
+            <div className="rounded-xl border border-dashed border-border bg-card p-16 text-center">
+              <FileText className="mx-auto mb-3 h-12 w-12 text-muted-foreground/40" />
               <h3 className="font-heading mb-1 text-base font-semibold text-foreground">
                 {t('downloads.empty_title')}
               </h3>
-              <p className="mx-auto max-w-md text-xs text-muted-foreground leading-relaxed">
+              <p className="mx-auto max-w-md text-xs leading-relaxed text-muted-foreground">
                 {t('downloads.empty_desc')}
               </p>
             </div>
           ) : (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {filtered.map((doc, idx) => (
-                <ScrollReveal key={doc.id} variant="slide-up" delay={idx * 0.05}>
-                  <div className="flex h-full flex-col justify-between rounded-2xl border border-border/80 bg-card p-6 shadow-xs transition-all duration-300 hover:border-primary/40 hover:shadow-md dark:border-white/10 dark:bg-card/70">
-                    <div>
-                      {/* Top Bar: PDF Icon & Type Badge */}
-                      <div className="mb-4 flex items-start justify-between gap-3">
-                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
-                          <FileText className="h-5 w-5" />
-                        </div>
-                        <span className="rounded-full border border-primary/20 bg-primary/10 px-2.5 py-0.5 text-[11px] font-medium text-primary">
-                          {docTypeLabel(doc.doc_type)}
-                        </span>
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {filtered.map((doc) => (
+                <div
+                  key={doc.id}
+                  className="card-engineering flex h-full flex-col justify-between p-6"
+                >
+                  <div>
+                    {/* Top Bar: PDF Icon & Type Badge */}
+                    <div className="mb-4 flex items-start justify-between gap-3">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-primary/20 bg-brand-soft text-primary">
+                        <FileText className="h-5 w-5" />
                       </div>
-
-                      {/* Title & Description */}
-                      <h3 className="font-heading mb-2 text-base font-semibold text-foreground line-clamp-2">
-                        {doc.title}
-                      </h3>
-                      {doc.description && (
-                        <p className="mb-4 text-xs text-muted-foreground line-clamp-2 leading-relaxed">
-                          {doc.description}
-                        </p>
-                      )}
-
-                      {/* Associated Details */}
-                      {(doc.category_title || doc.product_title) && (
-                        <div className="mb-4 flex flex-wrap gap-2 text-[11px] text-muted-foreground">
-                          {doc.category_title && (
-                            <span className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-0.5">
-                              <Tag className="h-3 w-3" /> {doc.category_title}
-                            </span>
-                          )}
-                          {doc.product_title && (
-                            <span className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-0.5">
-                              {doc.product_title}
-                            </span>
-                          )}
-                        </div>
-                      )}
+                      <span className="rounded-md border border-primary/20 bg-brand-soft px-2.5 py-0.5 text-[11px] font-semibold text-primary">
+                        {docTypeLabel(doc.doc_type)}
+                      </span>
                     </div>
 
-                    {/* Footer: Metadata & Download Link */}
-                    <div className="mt-4 border-t border-border/60 pt-4 dark:border-white/[0.06]">
-                      <div className="mb-3 flex items-center justify-between text-xs text-muted-foreground">
-                        <span className="inline-flex items-center gap-1">
-                          <HardDrive className="h-3.5 w-3.5" />
-                          {formatFileSize(doc.file_size)}
-                        </span>
-                        {doc.created_at && (
-                          <span className="inline-flex items-center gap-1">
-                            <Calendar className="h-3.5 w-3.5" />
-                            {new Date(doc.created_at).toLocaleDateString('fa-IR', {
-                              year: 'numeric',
-                              month: 'short',
-                            })}
+                    {/* Title & Description */}
+                    <h3 dir="auto" className="font-heading mb-2 text-base font-bold text-foreground line-clamp-2">
+                      {doc.title}
+                    </h3>
+                    {doc.description && (
+                      <p dir="auto" className="mb-4 text-xs leading-relaxed text-muted-foreground line-clamp-2">
+                        {doc.description}
+                      </p>
+                    )}
+
+                    {/* Associated Details */}
+                    {(doc.category_title || doc.product_title) && (
+                      <div className="mb-4 flex flex-wrap gap-2 text-[11px] text-muted-foreground">
+                        {doc.category_title && (
+                          <span className="inline-flex items-center gap-1 rounded-md border border-border bg-surface-subtle px-2 py-0.5">
+                            <Tag className="h-3 w-3" /> {doc.category_title}
+                          </span>
+                        )}
+                        {doc.product_title && (
+                          <span className="inline-flex items-center gap-1 rounded-md border border-border bg-surface-subtle px-2 py-0.5">
+                            {doc.product_title}
                           </span>
                         )}
                       </div>
+                    )}
+                  </div>
 
-                      {doc.url ? (
-                        <a
-                          href={doc.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          download
-                          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-semibold text-primary-foreground shadow-xs transition-all duration-300 hover:bg-brand-strong active:scale-[0.98]"
-                        >
-                          <Download className="h-4 w-4" />
-                          {t('downloads.download_file')}
-                          <ExternalLink className="h-3 w-3 ms-1 opacity-70" />
-                        </a>
-                      ) : (
-                        <button
-                          type="button"
-                          disabled
-                          className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-muted px-4 py-2.5 text-xs font-medium text-muted-foreground opacity-60 cursor-not-allowed"
-                        >
-                          <Download className="h-4 w-4" />
-                          {t('downloads.download_file')}
-                        </button>
+                  {/* Footer: Metadata & Download Link */}
+                  <div className="mt-4 border-t border-border pt-4">
+                    <div className="mb-3 flex items-center justify-between text-xs text-muted-foreground">
+                      <span className="inline-flex items-center gap-1 font-mono tabular-nums-tech">
+                        <HardDrive className="h-3.5 w-3.5" />
+                        {formatFileSize(doc.file_size)}
+                      </span>
+                      {doc.created_at && (
+                        <span className="inline-flex items-center gap-1">
+                          <Calendar className="h-3.5 w-3.5" />
+                          {new Date(doc.created_at).toLocaleDateString('fa-IR', {
+                            year: 'numeric',
+                            month: 'short',
+                          })}
+                        </span>
                       )}
                     </div>
+
+                    {doc.url ? (
+                      <a
+                        href={doc.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        download
+                        className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 text-xs font-semibold text-primary-foreground transition-colors hover:bg-brand-strong"
+                      >
+                        <Download className="h-4 w-4" />
+                        {t('downloads.download_file')}
+                        <ExternalLink className="ms-1 h-3 w-3 opacity-70" />
+                      </a>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled
+                        className="inline-flex h-10 w-full cursor-not-allowed items-center justify-center gap-2 rounded-lg border border-border bg-muted px-4 text-xs font-medium text-muted-foreground opacity-60"
+                      >
+                        <Download className="h-4 w-4" />
+                        {t('downloads.download_file')}
+                      </button>
+                    )}
                   </div>
-                </ScrollReveal>
+                </div>
               ))}
             </div>
           )}

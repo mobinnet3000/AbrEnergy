@@ -24,10 +24,16 @@ class CategoryTreeSerializer(serializers.ModelSerializer):
     title = serializers.SerializerMethodField()
     slug_t = serializers.SerializerMethodField(read_only=True)
     children = serializers.SerializerMethodField()
+    translation_language = serializers.SerializerMethodField()
+    is_fallback = serializers.SerializerMethodField()
 
     class Meta:
         model = ProductCategory
-        fields = ["id", "title", "slug", "slug_t", "parent", "children", "sort_order", "is_active", "is_featured"]
+        fields = [
+            "id", "title", "slug", "slug_t", "parent", "children",
+            "sort_order", "is_active", "is_featured",
+            "translation_language", "is_fallback",
+        ]
 
     def get_title(self, obj):
         t = obj.get_translation(_lang(self.context)) or obj.get_translation("fa")
@@ -36,6 +42,15 @@ class CategoryTreeSerializer(serializers.ModelSerializer):
     def get_slug_t(self, obj):
         t = obj.get_translation(_lang(self.context)) or obj.get_translation("fa")
         return t.slug if t and t.slug else obj.slug
+
+    def get_translation_language(self, obj):
+        lang = _lang(self.context)
+        t = obj.get_translation(lang)
+        return t.language if t else "fa"
+
+    def get_is_fallback(self, obj):
+        lang = _lang(self.context)
+        return obj.get_translation(lang) is None
 
     def get_children(self, obj):
         children = [c for c in obj.children.all() if c.is_active] if hasattr(obj, "_prefetched_objects_cache") else obj.children.filter(is_active=True)
@@ -51,6 +66,9 @@ class CategorySerializer(serializers.ModelSerializer):
     meta_description = serializers.SerializerMethodField()
     cover_image_url = serializers.SerializerMethodField()
     og_image_url = serializers.SerializerMethodField()
+    translation_language = serializers.SerializerMethodField()
+    is_fallback = serializers.SerializerMethodField()
+    translations = serializers.SerializerMethodField()
 
     class Meta:
         model = ProductCategory
@@ -61,6 +79,7 @@ class CategorySerializer(serializers.ModelSerializer):
             "sort_order", "is_active", "is_featured",
             "seo_title", "seo_description", "canonical_url", "robots",
             "og_title", "og_description",
+            "translation_language", "is_fallback", "translations",
             "created_at", "updated_at",
         ]
 
@@ -90,6 +109,32 @@ class CategorySerializer(serializers.ModelSerializer):
     def get_meta_description(self, obj):
         t = self._t(obj)
         return (t.meta_description if t and t.meta_description else obj.seo_description) or ""
+
+    def get_translation_language(self, obj):
+        lang = _lang(self.context)
+        t = obj.get_translation(lang)
+        return t.language if t else "fa"
+
+    def get_is_fallback(self, obj):
+        lang = _lang(self.context)
+        return obj.get_translation(lang) is None
+
+    def get_translations(self, obj):
+        request = self.context.get("request")
+        user = getattr(request, "user", None)
+        if request is None or not getattr(user, "is_authenticated", False):
+            return {}
+        return {
+            t.language: {
+                "title": t.title,
+                "slug": t.slug,
+                "description": t.description,
+                "content": t.content,
+                "meta_title": t.meta_title,
+                "meta_description": t.meta_description,
+            }
+            for t in obj.translations.all()
+        }
 
     def get_cover_image_url(self, obj):
         try:
@@ -189,7 +234,7 @@ class PublicDocumentSerializer(serializers.ModelSerializer):
 class SpecSerializer(serializers.ModelSerializer):
     class Meta:
         model = ProductSpecification
-        fields = ["id", "section", "label", "value", "unit", "sort_order"]
+        fields = ["id", "language", "section", "label", "value", "unit", "sort_order"]
 
 
 class AttributeValueSerializer(serializers.ModelSerializer):
@@ -216,10 +261,17 @@ class ProductListSerializer(serializers.ModelSerializer):
     short_description = serializers.SerializerMethodField()
     cover_image_url = serializers.SerializerMethodField()
     price = serializers.SerializerMethodField()
+    translation_language = serializers.SerializerMethodField()
+    is_fallback = serializers.SerializerMethodField()
 
     class Meta:
         model = Product
-        fields = ["id", "title", "slug", "short_description", "sku", "category", "cover_image_url", "status", "visibility", "is_active", "is_featured", "sort_order", "price", "created_at", "updated_at", "published_at"]
+        fields = [
+            "id", "title", "slug", "short_description", "sku", "category",
+            "cover_image_url", "status", "visibility", "is_active", "is_featured",
+            "sort_order", "price", "translation_language", "is_fallback",
+            "created_at", "updated_at", "published_at",
+        ]
 
     def _t(self, obj):
         lang = _lang(self.context)
@@ -236,6 +288,15 @@ class ProductListSerializer(serializers.ModelSerializer):
     def get_short_description(self, obj):
         t = self._t(obj)
         return t.short_description if t else ""
+
+    def get_translation_language(self, obj):
+        lang = _lang(self.context)
+        t = obj.get_translation(lang)
+        return t.language if t else "fa"
+
+    def get_is_fallback(self, obj):
+        lang = _lang(self.context)
+        return obj.get_translation(lang) is None
 
     def get_cover_image_url(self, obj):
         images = list(obj.images.all()) if hasattr(obj, "_prefetched_objects_cache") else list(obj.images.select_related("media_file"))
@@ -263,12 +324,13 @@ class ProductDetailSerializer(ProductListSerializer):
     features = serializers.SerializerMethodField()
     images = ImageSerializer(many=True, read_only=True)
     documents = serializers.SerializerMethodField()
-    specifications = SpecSerializer(many=True, read_only=True)
+    specifications = serializers.SerializerMethodField()
     attribute_values = AttributeValueSerializer(many=True, read_only=True)
     related = serializers.SerializerMethodField()
     meta_title = serializers.SerializerMethodField()
     meta_description = serializers.SerializerMethodField()
     og_image_url = serializers.SerializerMethodField()
+    translations = serializers.SerializerMethodField()
 
     class Meta(ProductListSerializer.Meta):
         fields = ProductListSerializer.Meta.fields + [
@@ -276,7 +338,7 @@ class ProductDetailSerializer(ProductListSerializer):
             "attribute_values", "related", "price",
             "seo_title", "seo_description", "canonical_url", "robots",
             "og_title", "og_description", "og_image", "og_image_url",
-            "meta_title", "meta_description",
+            "meta_title", "meta_description", "translations",
             "updated_at",
         ]
 
@@ -291,6 +353,36 @@ class ProductDetailSerializer(ProductListSerializer):
     def get_documents(self, obj):
         docs = [d for d in obj.documents.all() if d.is_active] if hasattr(obj, "_prefetched_objects_cache") else obj.documents.filter(is_active=True)
         return DocumentSerializer(docs, many=True).data
+
+    def get_specifications(self, obj):
+        lang = _lang(self.context)
+        specs = list(obj.specifications.all()) if hasattr(obj, "_prefetched_objects_cache") else list(obj.specifications.all())
+        request = self.context.get("request")
+        user = getattr(request, "user", None)
+        if request and getattr(user, "is_authenticated", False) and self.context.get("admin_all_specs", False):
+            return SpecSerializer(specs, many=True).data
+        lang_specs = [s for s in specs if getattr(s, "language", "fa") == lang]
+        if not lang_specs and lang != "fa":
+            lang_specs = [s for s in specs if getattr(s, "language", "fa") == "fa"]
+        return SpecSerializer(lang_specs, many=True).data
+
+    def get_translations(self, obj):
+        request = self.context.get("request")
+        user = getattr(request, "user", None)
+        if request is None or not getattr(user, "is_authenticated", False):
+            return {}
+        return {
+            t.language: {
+                "title": t.title,
+                "slug": t.slug,
+                "short_description": t.short_description,
+                "description": t.description,
+                "features": t.features,
+                "meta_title": t.meta_title,
+                "meta_description": t.meta_description,
+            }
+            for t in obj.translations.all()
+        }
 
     def get_related(self, obj):
         rels = [r for r in obj.related_from.all() if r.is_active] if hasattr(obj, "_prefetched_objects_cache") else obj.related_from.filter(is_active=True)
@@ -417,13 +509,14 @@ class ProductWriteSerializer(serializers.ModelSerializer):
     class Meta:
         model = Product
         fields = [
-            "translations", "category", "sku", "status", "visibility",
+            "id", "translations", "category", "sku", "status", "visibility",
             "is_featured", "is_active", "sort_order",
             "seo_title", "seo_description", "canonical_url", "robots",
             "og_title", "og_description", "og_image",
             "price_data", "images_data", "documents_data", "specs_data",
             "attributes_data", "relations_data",
         ]
+        read_only_fields = ["id"]
         # Phase 12.11 — SKU uniqueness is validated explicitly in `validate_sku`
         # (friendly, field-scoped message) instead of the auto-generated
         # UniqueValidator, so the 400 response is predictable. The DB unique
@@ -574,10 +667,11 @@ class CategoryWriteSerializer(serializers.ModelSerializer):
     class Meta:
         model = ProductCategory
         fields = [
-            "translations", "slug", "parent", "sort_order", "is_active", "is_featured",
+            "id", "translations", "slug", "parent", "sort_order", "is_active", "is_featured",
             "cover", "seo_title", "seo_description", "canonical_url", "robots",
             "og_title", "og_description", "og_image",
         ]
+        read_only_fields = ["id"]
 
     def create(self, validated_data):
         translations = validated_data.pop("translations", {})

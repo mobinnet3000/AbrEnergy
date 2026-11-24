@@ -17,9 +17,9 @@ export function ProductGrid({ products, categoryTitles, tone = 'light' }: Produc
   // Phase 12.13 — a product without a slug cannot open a detail page.
   const visible = products.filter((product) => hasValidSlug(product.slug));
   return (
-    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 md:gap-6" role="list" aria-label="products">
+    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:gap-6" role="list" aria-label="products">
       {visible.map((product, i) => (
-        <ScrollReveal key={product.id} variant="slide-up" delay={(i % 3) * 0.06}>
+        <ScrollReveal key={product.id} variant="slide-up" delay={(i % 3) * 0.05}>
           <div role="listitem" className="h-full">
             <ProductCard
               product={product}

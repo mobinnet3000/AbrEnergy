@@ -1,11 +1,12 @@
 'use client';
 import { useCallback, useMemo, useState } from 'react';
 import Image from 'next/image';
-import { ChevronLeft, ChevronRight, Sun } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useLocale } from '@/i18n';
 import type { ProductImageItem } from '@/types';
 import { resolveMediaUrl } from '@/lib/media-url';
 import { cn } from '@/lib/utils';
+import { TechnicalBlueprintPlaceholder } from '@/components/shared/technical-blueprint-placeholder';
 
 interface ProductGalleryProps {
   images: ProductImageItem[];
@@ -66,8 +67,8 @@ export function ProductGallery({ images, productTitle }: ProductGalleryProps) {
 
   if (count === 0) {
     return (
-      <div className="flex aspect-[4/3] items-center justify-center rounded-2xl border border-border/80 bg-card shadow-xs dark:border-white/10 dark:bg-card/70">
-        <Sun className="h-16 w-16 text-muted-foreground/30" aria-hidden />
+      <div className="aspect-[4/3] overflow-hidden rounded-xl border border-border bg-surface-subtle">
+        <TechnicalBlueprintPlaceholder variant="solar" title={productTitle} />
         <span className="sr-only">{productTitle}</span>
       </div>
     );

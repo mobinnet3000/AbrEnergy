@@ -1,0 +1,21 @@
+=== NEXT.JS AND DEPENDENCY AUDIT EVIDENCE ===
+Date: 2026-11-11T14:47:00+03:30
+
+1. package.json specification:
+   "next": "^15.5.21",
+   "react": "19.2.4",
+   "react-dom": "19.2.4"
+
+2. Installed runtime version in node_modules/next/package.json:
+   15.5.21
+
+3. Production build output:
+   ▲ Next.js 15.5.21
+   - Environments: .env.local
+   Creating an optimized production build ...
+   ✓ Compiled successfully in 8.0s
+
+4. Resolution of Phase 12.34 vs Phase 12.35 discrepancy:
+   - Phase 12.34 report: Next.js 15.5.21 (ACCURATE)
+   - Phase 12.35 report: "Next.js 14 App Router" (DOCUMENTATION ERROR / COPY-PASTE ERROR)
+   - Codebase reality: Next.js was NEVER downgraded to 14. The actual installed and running dependency has continuously been Next.js 15.5.21 with React 19.2.4.

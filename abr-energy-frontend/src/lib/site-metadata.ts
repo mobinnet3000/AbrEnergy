@@ -2,12 +2,23 @@ import type { Metadata } from 'next';
 import type { SiteSettings } from '@/types';
 import { apiBaseUrl, resolveMediaUrl } from './media-url';
 
-// ── Phase 12.11 — dynamic brand favicon ─────────────────────────────────
+export const DEFAULT_BRAND_ICONS: NonNullable<Metadata['icons']> = {
+  icon: [
+    { url: '/favicon.ico', sizes: 'any' },
+    { url: '/icon.png', type: 'image/png', sizes: '32x32' },
+  ],
+  shortcut: ['/favicon.ico'],
+  apple: [
+    { url: '/apple-icon.png', sizes: '180x180', type: 'image/png' },
+  ],
+};
+
+// ── Phase 12.11 / Phase 12.30 — dynamic brand favicon ───────────────────
 // The admin panel uploads a favicon into SiteSettings (exposed by
 // `/site-config/`). Server-side `generateMetadata` reads it and injects the
 // matching `<link rel="icon">` so public pages advertise the CMS value.
 // When unset (or an unusable type) no icons are emitted, leaving the
-// version-controlled `src/app/favicon.ico` file convention as the fallback.
+// version-controlled brand icon conventions as the fallback.
 
 /** Server-side fetch of site settings for metadata. Never throws. */
 export async function fetchSiteConfig(locale = 'fa'): Promise<SiteSettings | null> {

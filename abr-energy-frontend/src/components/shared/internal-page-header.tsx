@@ -1,5 +1,4 @@
 'use client';
-import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { BreadcrumbTrail, type Crumb } from './breadcrumb-trail';
 
@@ -17,6 +16,7 @@ export interface InternalPageHeaderProps {
 /**
  * Standardized header for internal public pages.
  * Supports breadcrumbs, eyebrow/badge, title (H1), description, and action controls.
+ * Uses instant-visible engineering typography without opacity:0 initial states.
  */
 export function InternalPageHeader({
   title,
@@ -31,71 +31,53 @@ export function InternalPageHeader({
   const headerContent = (
     <div
       className={cn(
-        'relative pb-6 pt-4 sm:pb-8 sm:pt-6 md:pb-10 md:pt-8',
+        'relative pb-6 pt-4 sm:pb-8 sm:pt-6 md:pb-10 md:pt-8 border-b border-border/70',
         centered && 'text-center',
         !contain && className
       )}
     >
       <div className={cn('flex flex-col gap-3 sm:gap-4', centered && 'items-center')}>
         {breadcrumbs && breadcrumbs.length > 0 && (
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4 }}
-            className={cn('w-full', centered && 'flex justify-center')}
-          >
+          <div className={cn('w-full', centered && 'flex justify-center')}>
             <BreadcrumbTrail trail={breadcrumbs} />
-          </motion.div>
+          </div>
         )}
 
         {eyebrow && (
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.05 }}
-          >
+          <div>
             {typeof eyebrow === 'string' ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-primary">
+              <span className="inline-flex items-center gap-1.5 rounded-md border border-primary/20 bg-brand-soft px-2.5 py-1 text-xs font-semibold text-primary">
                 {eyebrow}
               </span>
             ) : (
               eyebrow
             )}
-          </motion.div>
+          </div>
         )}
 
-        <motion.h1
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.1 }}
-          className="font-heading text-3xl font-bold tracking-tight text-foreground sm:text-4xl md:text-5xl lg:text-6xl"
+        <h1
+          dir="auto"
+          className="font-heading text-3xl font-bold tracking-tight text-foreground sm:text-4xl md:text-5xl"
         >
           {title}
-        </motion.h1>
+        </h1>
 
         {subtitle && (
-          <motion.p
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.15 }}
+          <p
+            dir="auto"
             className={cn(
               'text-sm text-muted-foreground sm:text-base leading-relaxed max-w-2xl',
               centered && 'mx-auto'
             )}
           >
             {subtitle}
-          </motion.p>
+          </p>
         )}
 
         {actions && (
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="mt-2 flex flex-wrap items-center gap-3"
-          >
+          <div className="mt-2 flex flex-wrap items-center gap-3">
             {actions}
-          </motion.div>
+          </div>
         )}
       </div>
     </div>

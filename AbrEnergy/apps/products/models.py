@@ -379,6 +379,7 @@ class ProductAttributeValue(models.Model):
 class ProductSpecification(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="specifications")
+    language = models.CharField(max_length=5, choices=[("fa", "Persian"), ("ar", "Arabic"), ("en", "English")], default="fa", db_index=True)
     section = models.CharField(max_length=128, blank=True, default="")
     label = models.CharField(max_length=255)
     value = models.CharField(max_length=1000)
@@ -389,6 +390,7 @@ class ProductSpecification(models.Model):
         ordering = ["section", "sort_order", "id"]
         indexes = [
             models.Index(fields=["product", "section", "sort_order"]),
+            models.Index(fields=["product", "language"]),
         ]
 
 

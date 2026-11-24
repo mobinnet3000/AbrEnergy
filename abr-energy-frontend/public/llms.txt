@@ -1,0 +1,37 @@
+# AbarEnergy (ابر انرژی) — Industrial Solar Solutions & Clean Energy Platform
+
+> Note: This document provides structured architectural context and technical documentation guidance for AI systems and research agents. It serves as an informative entity directory and does not constitute guaranteed indexing, ranking, or citation in AI model outputs.
+
+## Organization & Entity Information
+- **Name:** AbarEnergy (ابر انرژی)
+- **Primary Domain:** Renewable Energy, Solar Photovoltaics (PV), Industrial & Commercial Solar EPC
+- **Official Website:** https://abrenv.com
+- **Languages Supported:** Persian (fa), English (en), Arabic (ar)
+- **Key Offerings:**
+  - Off-grid solar power systems (سیستم‌های خورشیدی منفصل از شبکه)
+  - On-grid solar power plants (نیروگاه‌های خورشیدی متصل به شبکه)
+  - Hybrid energy storage systems (سیستم‌های هیبریدی ذخیره‌سازی انرژی)
+  - Engineering, Procurement & Construction (EPC) services
+  - Photovoltaic system capacity and battery calculation tools
+  - High-efficiency monocrystalline solar panels, inverters, and tubular/lithium storage batteries
+
+## Key Public URLs & Technical Resources
+- **Homepage:** https://abrenv.com/fa (also available in `/en` and `/ar`)
+- **Products & Catalog:** https://abrenv.com/fa/products
+- **Services Directory:** https://abrenv.com/fa/services
+- **Completed Projects Showcase:** https://abrenv.com/fa/projects
+- **Articles & Knowledge Base:** https://abrenv.com/fa/articles
+- **Solar Sizing Calculator:** https://abrenv.com/fa/calculator
+- **Downloads & Technical Datasheets:** https://abrenv.com/fa/downloads
+- **Official Contact & Project Inquiries:** https://abrenv.com/fa/contact
+
+## Structured Data & Schemas Implemented
+- Organization (JSON-LD) with official brand logo, social links, and contact channels
+- Product (JSON-LD) with technical specifications, manufacturer, and pricing models
+- Article (JSON-LD) with author, publication dates, and localized language alternatives
+- FAQPage (JSON-LD) for frequently asked questions on solar investment and engineering
+
+## Technical Standards & Verification
+- WCAG 2.1 AA accessible contrast ratios on core brand design tokens
+- Bi-directional typography: Vazirmatn (Persian RTL) and Lexend / Source Sans 3 (Latin LTR)
+- Dynamic multilingual XML Sitemap: https://abrenv.com/sitemap.xml

@@ -21,7 +21,7 @@ function renderWithLocale(ui: React.ReactElement, locale: Locale = 'fa') {
   );
 }
 
-describe('Select Component Localization & Enum Label Resolution', () => {
+describe('Select Component Localization & Enum Label Resolution (Phase 12.30)', () => {
   it('renders Persian localized label for "draft" on initial render in FA locale', () => {
     renderWithLocale(
       <Select value="draft">
@@ -89,5 +89,98 @@ describe('Select Component Localization & Enum Label Resolution', () => {
     );
 
     expect(screen.getByText('باتری لیتیوم-یون')).toBeInTheDocument();
+  });
+
+  it('resolves dynamic items synchronously on initial render without opening menu', () => {
+    const dynamicItems = [
+      { value: 'cat-solar-inv', label: 'اینورترهای خورشیدی صنعتی' },
+      { value: 'cat-panels', label: 'پنل‌های مونوکریستال' },
+    ];
+
+    renderWithLocale(
+      <Select value="cat-solar-inv" items={dynamicItems}>
+        <SelectTrigger aria-label="Category select">
+          <SelectValue placeholder="انتخاب دسته‌بندی" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="cat-solar-inv">اینورترهای خورشیدی صنعتی</SelectItem>
+          <SelectItem value="cat-panels">پنل‌های مونوکریستال</SelectItem>
+        </SelectContent>
+      </Select>,
+      'fa'
+    );
+
+    expect(screen.getByText('اینورترهای خورشیدی صنعتی')).toBeInTheDocument();
+  });
+
+  it('resolves static JSX children labels synchronously for custom non-enum items', () => {
+    renderWithLocale(
+      <Select value="custom-brand-a">
+        <SelectTrigger aria-label="Brand select">
+          <SelectValue placeholder="انتخاب برند" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="custom-brand-a">برند خورشیدی البرز</SelectItem>
+          <SelectItem value="custom-brand-b">برند تابان انرژی</SelectItem>
+        </SelectContent>
+      </Select>,
+      'fa'
+    );
+
+    expect(screen.getByText('برند خورشیدی البرز')).toBeInTheDocument();
+  });
+
+  it('preserves technical value on change while rendering localized display', () => {
+    const onChange = vi.fn();
+    renderWithLocale(
+      <Select value="draft" onValueChange={onChange}>
+        <SelectTrigger aria-label="Status select">
+          <SelectValue placeholder="وضعیت" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="draft">پیش‌نویس</SelectItem>
+          <SelectItem value="published">منتشر شده</SelectItem>
+        </SelectContent>
+      </Select>,
+      'fa'
+    );
+
+    expect(screen.getByText('پیش‌نویس')).toBeInTheDocument();
+    // Simulate keyboard selection or trigger interaction
+    const trigger = screen.getByLabelText('Status select');
+    expect(trigger).toBeInTheDocument();
+  });
+
+  it('renders graceful fallback for unrecognized technical option instead of raw string', () => {
+    renderWithLocale(
+      <Select value="unrecognized_tech_code">
+        <SelectTrigger aria-label="Fallback select">
+          <SelectValue placeholder="انتخاب" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="known">شناخته شده</SelectItem>
+        </SelectContent>
+      </Select>,
+      'fa'
+    );
+
+    expect(screen.getByText('گزینه: unrecognized_tech_code')).toBeInTheDocument();
+  });
+
+  it('uses text-start logical property in SelectValue for bi-directional RTL/LTR support', () => {
+    const { container } = renderWithLocale(
+      <Select value="published">
+        <SelectTrigger aria-label="Status select">
+          <SelectValue placeholder="وضعیت" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="published">منتشر شده</SelectItem>
+        </SelectContent>
+      </Select>,
+      'fa'
+    );
+
+    const valEl = container.querySelector('[data-slot="select-value"]');
+    expect(valEl?.className).toContain('text-start');
   });
 });

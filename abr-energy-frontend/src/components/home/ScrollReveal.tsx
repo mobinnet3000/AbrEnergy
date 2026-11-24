@@ -1,8 +1,5 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 'use client';
-import { useRef } from 'react';
-import { motion, useInView, type TargetAndTransition } from 'framer-motion';
-import { useLocale } from '@/i18n';
+import { motion, useReducedMotion } from 'framer-motion';
 
 type RevealVariant = 'fade' | 'slide-up' | 'slide-left' | 'slide-right' | 'scale' | 'blur' | 'clip' | 'cinematic';
 
@@ -15,61 +12,36 @@ interface ScrollRevealProps {
   staggerDelay?: number;
 }
 
-const variants: Record<RevealVariant, { initial: TargetAndTransition; animate: TargetAndTransition }> = {
-  'fade': {
-    initial: { opacity: 0 },
-    animate: { opacity: 1 },
-  },
-  'slide-up': {
-    initial: { opacity: 0, y: 40, scale: 0.98 },
-    animate: { opacity: 1, y: 0, scale: 1 },
-  },
-  'slide-left': {
-    initial: { opacity: 0, x: 40, scale: 0.98 },
-    animate: { opacity: 1, x: 0, scale: 1 },
-  },
-  'slide-right': {
-    initial: { opacity: 0, x: -40, scale: 0.98 },
-    animate: { opacity: 1, x: 0, scale: 1 },
-  },
-  'scale': {
-    initial: { opacity: 0, scale: 0.9, y: 30 },
-    animate: { opacity: 1, scale: 1, y: 0 },
-  },
-  'blur': {
-    initial: { opacity: 0, filter: 'blur(6px)', y: 20 },
-    animate: { opacity: 1, filter: 'blur(0px)', y: 0 },
-  },
-  'clip': {
-    initial: { opacity: 0, clipPath: 'inset(0 0 100% 0)', y: 20 },
-    animate: { opacity: 1, clipPath: 'inset(0 0 0% 0)', y: 0 },
-  },
-  'cinematic': {
-    initial: { opacity: 0, y: 50, scale: 0.95, filter: 'blur(4px)' },
-    animate: { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' },
-  },
-};
+/**
+ * Progressive-enhancement reveal wrapper.
+ * Content is NEVER hidden at `opacity: 0` on initial render or when JS/observer
+ * fails to fire — SSR and first paint always render at full visibility (`opacity: 1`).
+ * Subtle entrance motion is strictly opt-in via `whileInView` transform only when
+ * `prefers-reduced-motion` is not enabled.
+ */
+export function ScrollReveal({
+  children,
+  className = '',
+  delay = 0,
+  stagger = false,
+  staggerDelay = 0.06,
+}: ScrollRevealProps) {
+  const prefersReduced = useReducedMotion();
 
-export function ScrollReveal({ children, className = '', delay = 0, variant = 'slide-up', stagger = false, staggerDelay = 0.08 }: ScrollRevealProps) {
-  const { isRTL } = useLocale();
-  const ref = useRef<HTMLDivElement>(null);
-  const isInView = useInView(ref, { once: true, margin: '-80px' });
-
-  // RTL-aware slide direction
-  const v = variants[variant];
-  const initial = { ...v.initial };
-  if (variant === 'slide-left' && isRTL) { initial.x = -60; }
-  if (variant === 'slide-right' && isRTL) { initial.x = 60; }
+  if (prefersReduced) {
+    return <div className={className}>{children}</div>;
+  }
 
   if (stagger && Array.isArray(children)) {
     return (
-      <div ref={ref} className={className}>
+      <div className={className}>
         {children.map((child, i) => (
           <motion.div
             key={i}
-            initial={initial as any}
-            animate={isInView ? (v.animate as any) : initial}
-            transition={{ duration: 0.7, delay: delay + i * staggerDelay, ease: [0.25, 0.4, 0.25, 1] }}
+            initial={false}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.1 }}
+            transition={{ duration: 0.35, delay: delay + i * staggerDelay, ease: [0.25, 0.4, 0.25, 1] }}
           >
             {child}
           </motion.div>
@@ -80,10 +52,10 @@ export function ScrollReveal({ children, className = '', delay = 0, variant = 's
 
   return (
     <motion.div
-      ref={ref}
-      initial={initial as any}
-      animate={isInView ? (v.animate as any) : initial}
-      transition={{ duration: 0.8, delay, ease: [0.25, 0.4, 0.25, 1] }}
+      initial={false}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.1 }}
+      transition={{ duration: 0.35, delay, ease: [0.25, 0.4, 0.25, 1] }}
       className={className}
     >
       {children}
@@ -91,25 +63,40 @@ export function ScrollReveal({ children, className = '', delay = 0, variant = 's
   );
 }
 
-/** Word-by-word text reveal */
-export function TextReveal({ text, className = '', delay = 0 }: { text: string; className?: string; delay?: number }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const isInView = useInView(ref, { once: true, margin: '-60px' });
-  const words = text.split(' ');
+/**
+ * Heading text reveal without word-splitting flex layout.
+ * Preserves natural Unicode bidi ordering (`dir="auto"`) so mixed Persian/English
+ * headings never reverse word order in LTR or RTL contexts, and stays readable
+ * if JS or animations fail.
+ */
+export function TextReveal({
+  text,
+  className = '',
+  delay = 0,
+}: {
+  text: string;
+  className?: string;
+  delay?: number;
+}) {
+  const prefersReduced = useReducedMotion();
+
+  if (prefersReduced) {
+    return (
+      <span dir="auto" className={className}>
+        {text}
+      </span>
+    );
+  }
 
   return (
-    <div ref={ref} className={`flex flex-nowrap justify-center whitespace-nowrap ${className}`}>
-      {words.map((word, i) => (
-        <motion.span
-          key={i}
-          initial={{ opacity: 0, y: 30, rotateX: -15 }}
-          animate={isInView ? { opacity: 1, y: 0, rotateX: 0 } : {}}
-          transition={{ duration: 0.5, delay: delay + i * 0.06, ease: [0.25, 0.4, 0.25, 1] }}
-          className="mr-2"
-        >
-          {word}
-        </motion.span>
-      ))}
-    </div>
+    <motion.span
+      dir="auto"
+      initial={false}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.35, delay, ease: [0.25, 0.4, 0.25, 1] }}
+      className={`inline-block ${className}`}
+    >
+      {text}
+    </motion.span>
   );
 }

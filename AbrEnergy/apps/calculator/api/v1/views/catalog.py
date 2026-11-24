@@ -1,0 +1,312 @@
+from rest_framework import generics, permissions, status, filters
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.response import Response
+from django_filters.rest_framework import DjangoFilterBackend
+from django.db.models import Count, Q
+
+from apps.calculator.models import (
+    ApplianceCategory,
+    Appliance,
+    ApplianceVariant,
+    SolarZone,
+    Province,
+    City,
+)
+from apps.calculator.api.v1.serializers.catalog import (
+    ApplianceCategorySerializer,
+    ApplianceSerializer,
+    ApplianceVariantSerializer,
+    SolarZoneSerializer,
+    ProvinceSerializer,
+    CitySerializer,
+    CityImportSerializer,
+)
+from apps.calculator.city_import_service import import_iran_cities, DEFAULT_EXCEL_PATH
+from apps.users.api.v1.permissions import IsAdminUser, IsEngineer, IsStaffOrAnalyst
+
+
+class IsCalculatorAdmin(permissions.BasePermission):
+    """
+    Admins (Super Admin, Website Admin) and Engineers can manage calculator catalog and zones.
+    Analysts have read-only access.
+    """
+    def has_permission(self, request, view):
+        if not (request.user and request.user.is_authenticated):
+            return False
+        if request.user.role in ["super_admin", "website_admin", "engineer"]:
+            return True
+        if request.user.role == "analyst":
+            return request.method in permissions.SAFE_METHODS
+        return False
+
+
+# ==============================================================================
+# Admin Appliance Management Views
+# ==============================================================================
+
+class AdminApplianceListCreateView(generics.ListCreateAPIView):
+    serializer_class = ApplianceSerializer
+    permission_classes = [permissions.IsAuthenticated, IsCalculatorAdmin]
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
+    filterset_fields = ["category", "is_active"]
+    search_fields = ["name", "name_en", "category_name", "subcategory", "model_or_variant"]
+    ordering_fields = ["display_order", "created_at", "name", "default_power_w"]
+    ordering = ["display_order", "-created_at"]
+
+    def get_queryset(self):
+        qs = Appliance.objects.select_related("category").prefetch_related("variants")
+        is_complete_param = self.request.query_params.get("is_complete")
+        if is_complete_param is not None:
+            if is_complete_param.lower() in ["true", "1"]:
+                qs = qs.filter(default_power_w__isnull=False, default_daily_hours__isnull=False)
+            elif is_complete_param.lower() in ["false", "0"]:
+                qs = qs.filter(Q(default_power_w__isnull=True) | Q(default_daily_hours__isnull=True))
+        return qs
+
+
+class AdminApplianceDetailView(generics.RetrieveUpdateDestroyAPIView):
+    queryset = Appliance.objects.select_related("category").prefetch_related("variants")
+    serializer_class = ApplianceSerializer
+    permission_classes = [permissions.IsAuthenticated, IsCalculatorAdmin]
+
+
+@api_view(["POST"])
+@permission_classes([permissions.IsAuthenticated, IsCalculatorAdmin])
+def toggle_appliance_active(request, pk):
+    try:
+        appliance = Appliance.objects.get(pk=pk)
+    except Appliance.DoesNotExist:
+        return Response({"detail": "دستگاه مورد نظر یافت نشد."}, status=status.HTTP_404_NOT_FOUND)
+
+    appliance.is_active = not appliance.is_active
+    appliance.save(update_fields=["is_active", "updated_at"])
+    return Response({
+        "id": str(appliance.id),
+        "is_active": appliance.is_active,
+        "message": "وضعیت دستگاه با موفقیت به‌روزرسانی شد.",
+    })
+
+
+@api_view(["POST"])
+@permission_classes([permissions.IsAuthenticated, IsCalculatorAdmin])
+def add_appliance_variant(request, pk):
+    try:
+        appliance = Appliance.objects.get(pk=pk)
+    except Appliance.DoesNotExist:
+        return Response({"detail": "دستگاه مادر یافت نشد."}, status=status.HTTP_404_NOT_FOUND)
+
+    data = request.data.copy()
+    data["appliance"] = appliance.id
+    serializer = ApplianceVariantSerializer(data=data)
+    serializer.is_valid(raise_exception=True)
+    variant = serializer.save()
+    return Response(ApplianceVariantSerializer(variant).data, status=status.HTTP_201_CREATED)
+
+
+class AdminApplianceVariantDetailView(generics.RetrieveUpdateDestroyAPIView):
+    queryset = ApplianceVariant.objects.select_related("appliance")
+    serializer_class = ApplianceVariantSerializer
+    permission_classes = [permissions.IsAuthenticated, IsCalculatorAdmin]
+
+
+@api_view(["POST"])
+@permission_classes([permissions.IsAuthenticated, IsCalculatorAdmin])
+def toggle_variant_active(request, pk):
+    try:
+        variant = ApplianceVariant.objects.get(pk=pk)
+    except ApplianceVariant.DoesNotExist:
+        return Response({"detail": "مدل/گونه دستگاه یافت نشد."}, status=status.HTTP_404_NOT_FOUND)
+
+    variant.is_active = not variant.is_active
+    variant.save(update_fields=["is_active", "updated_at"])
+    return Response({
+        "id": str(variant.id),
+        "is_active": variant.is_active,
+        "message": "وضعیت مدل دستگاه تغییر یافت.",
+    })
+
+
+# ==============================================================================
+# Admin Appliance Category Views
+# ==============================================================================
+
+class AdminApplianceCategoryListCreateView(generics.ListCreateAPIView):
+    queryset = ApplianceCategory.objects.annotate(annotated_appliances_count=Count("appliances"))
+    serializer_class = ApplianceCategorySerializer
+    permission_classes = [permissions.IsAuthenticated, IsCalculatorAdmin]
+    filter_backends = [filters.SearchFilter, filters.OrderingFilter]
+    search_fields = ["name", "name_en", "slug"]
+    ordering = ["display_order", "name"]
+
+
+class AdminApplianceCategoryDetailView(generics.RetrieveUpdateDestroyAPIView):
+    queryset = ApplianceCategory.objects.all()
+    serializer_class = ApplianceCategorySerializer
+    permission_classes = [permissions.IsAuthenticated, IsCalculatorAdmin]
+
+
+# ==============================================================================
+# Admin Solar Radiation Zone Views
+# ==============================================================================
+
+class AdminSolarZoneListCreateView(generics.ListCreateAPIView):
+    queryset = SolarZone.objects.annotate(annotated_cities_count=Count("cities"))
+    serializer_class = SolarZoneSerializer
+    permission_classes = [permissions.IsAuthenticated, IsCalculatorAdmin]
+    filter_backends = [filters.SearchFilter, filters.OrderingFilter]
+    search_fields = ["name", "display_name", "code", "description"]
+    ordering = ["display_order", "code"]
+
+
+class AdminSolarZoneDetailView(generics.RetrieveUpdateDestroyAPIView):
+    queryset = SolarZone.objects.all()
+    serializer_class = SolarZoneSerializer
+    permission_classes = [permissions.IsAuthenticated, IsCalculatorAdmin]
+
+
+# ==============================================================================
+# Admin Province and City Views
+# ==============================================================================
+
+class AdminProvinceListView(generics.ListAPIView):
+    queryset = Province.objects.annotate(annotated_cities_count=Count("cities"))
+    serializer_class = ProvinceSerializer
+    permission_classes = [permissions.IsAuthenticated, IsCalculatorAdmin]
+    filter_backends = [filters.SearchFilter, filters.OrderingFilter]
+    search_fields = ["name", "name_en", "slug"]
+    ordering = ["name"]
+    pagination_class = None  # Always return full list of 31 provinces
+
+
+class AdminCityListCreateView(generics.ListCreateAPIView):
+    serializer_class = CitySerializer
+    permission_classes = [permissions.IsAuthenticated, IsCalculatorAdmin]
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
+    filterset_fields = ["province", "zone", "is_active"]
+    search_fields = ["name", "name_en", "province__name"]
+    ordering_fields = ["name", "province__name", "psh", "created_at"]
+    ordering = ["province__name", "name"]
+
+    def get_queryset(self):
+        qs = City.objects.select_related("province", "zone")
+        unassigned_only = self.request.query_params.get("unassigned_zone")
+        if unassigned_only in ["true", "1"]:
+            qs = qs.filter(zone__isnull=True)
+        return qs
+
+
+class AdminCityDetailView(generics.RetrieveUpdateDestroyAPIView):
+    queryset = City.objects.select_related("province", "zone")
+    serializer_class = CitySerializer
+    permission_classes = [permissions.IsAuthenticated, IsCalculatorAdmin]
+
+
+@api_view(["POST"])
+@permission_classes([permissions.IsAuthenticated, IsCalculatorAdmin])
+def bulk_assign_zone(request):
+    """
+    Bulk assign selected cities to a specific SolarZone.
+    """
+    city_ids = request.data.get("city_ids", [])
+    zone_id = request.data.get("zone_id")
+
+    if not isinstance(city_ids, list) or not city_ids:
+        return Response({"detail": "لیست شناسه‌های شهر الزامی است."}, status=status.HTTP_400_BAD_REQUEST)
+
+    zone = None
+    if zone_id:
+        try:
+            zone = SolarZone.objects.get(pk=zone_id)
+        except SolarZone.DoesNotExist:
+            return Response({"detail": "زون انتخاب‌شده معتبر نیست."}, status=status.HTTP_400_BAD_REQUEST)
+
+    updated_count = City.objects.filter(id__in=city_ids).update(zone=zone)
+    return Response({
+        "success": True,
+        "updated_count": updated_count,
+        "zone_name": zone.name if zone else "بدون زون (نامشخص)",
+        "message": f"تعداد {updated_count} شهر با موفقیت به‌روزرسانی شدند.",
+    })
+
+
+@api_view(["POST"])
+@permission_classes([permissions.IsAuthenticated, IsCalculatorAdmin])
+def trigger_excel_import(request):
+    """
+    Trigger transactional import from the verified Iranian cities Excel file.
+    Safe and duplicate-free.
+    """
+    serializer = CityImportSerializer(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    file_path = serializer.validated_data.get("file_path") or DEFAULT_EXCEL_PATH
+    assign_zones = serializer.validated_data.get("assign_zones", False)
+
+    try:
+        stats = import_iran_cities(excel_path=file_path, auto_assign_preliminary_zones=assign_zones)
+        return Response({
+            "success": True,
+            "stats": stats,
+            "message": "عملیات ایمپورت شهرهای ایران با موفقیت پایان یافت.",
+        }, status=status.HTTP_200_OK)
+    except FileNotFoundError as fnf:
+        return Response({"detail": str(fnf)}, status=status.HTTP_404_NOT_FOUND)
+    except Exception as exc:
+        return Response({"detail": f"خطا در پردازش فایل اکسل: {exc}"}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+
+# ==============================================================================
+# Public / Calculator Integration Endpoints
+# ==============================================================================
+
+@api_view(["GET"])
+@permission_classes([permissions.AllowAny])
+def public_appliances_catalog(request):
+    """
+    Public endpoint for solar calculator frontend: returns active appliances with their variants.
+    """
+    appliances = Appliance.objects.filter(is_active=True).select_related("category").prefetch_related("variants")
+    serializer = ApplianceSerializer(appliances, many=True)
+    return Response({"count": len(serializer.data), "results": serializer.data})
+
+
+@api_view(["GET"])
+@permission_classes([permissions.AllowAny])
+def public_provinces_list(request):
+    """
+    Public list of 31 Iranian provinces for location dropdowns.
+    """
+    provinces = Province.objects.filter(is_active=True).order_by("name")
+    serializer = ProvinceSerializer(provinces, many=True)
+    return Response({"count": len(serializer.data), "results": serializer.data})
+
+
+@api_view(["GET"])
+@permission_classes([permissions.AllowAny])
+def public_cities_list(request):
+    """
+    Public list of active Iranian cities with PSH and radiation zone info.
+    Filterable by province ID or province slug.
+    """
+    qs = City.objects.filter(is_active=True).select_related("province", "zone")
+    province_id = request.query_params.get("province_id")
+    province_name = request.query_params.get("province")
+
+    if province_id:
+        qs = qs.filter(province_id=province_id)
+    elif province_name:
+        qs = qs.filter(province__name=province_name)
+
+    qs = qs.order_by("province__name", "name")
+    serializer = CitySerializer(qs, many=True)
+    return Response({"count": len(serializer.data), "results": serializer.data})
+
+
+@api_view(["GET"])
+@permission_classes([permissions.AllowAny])
+def public_zones_list(request):
+    """
+    Public list of solar radiation zones with colors and PSH values.
+    """
+    zones = SolarZone.objects.filter(is_active=True).order_by("display_order", "code")
+    serializer = SolarZoneSerializer(zones, many=True)
+    return Response({"count": len(serializer.data), "results": serializer.data})

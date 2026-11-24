@@ -12,8 +12,13 @@ import { hasValidSlug } from '@/lib/slug';
 import { ProductEmptyState } from '@/components/products/public';
 import type { ProductCategory } from '@/types';
 
+function formatLocaleDigits(n: number | string, locale: string): string {
+  const numLocale = locale === 'en' ? 'en-US' : locale === 'ar' ? 'ar-EG' : 'fa-IR';
+  return Number(n).toLocaleString(numLocale);
+}
+
 export function CategoryIndexClient() {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const {
     data: categoriesData,
     isLoading,
@@ -38,24 +43,24 @@ export function CategoryIndexClient() {
 
   return (
     <InternalPageShell>
-      {/* Header */}
-      <section className="relative overflow-hidden pb-6 pt-4 sm:pb-8 sm:pt-6">
-        <div className="container-page relative z-10 flex flex-col gap-6">
+      {/* Engineering Taxonomy Header */}
+      <section className="relative border-b border-border bg-surface-subtle/75 tech-grid-bg">
+        <div className="container-page relative z-10">
           <InternalPageHeader
             breadcrumbs={[
               { label: t('products.home_crumb'), href: '/' },
               { label: t('products.title'), href: '/products' },
               { label: t('products.categories_crumb') },
             ]}
-            eyebrow={t('products.categories_label')}
+            eyebrow={`AbarEnergy • ${t('products.categories_label')}`}
             title={t('products.categories_title')}
             subtitle={t('products.categories_subtitle')}
             actions={
               <Link
                 href="/products"
-                className="inline-flex items-center gap-2 rounded-xl border border-border/80 bg-card px-4 py-2.5 text-sm font-semibold text-foreground shadow-xs transition hover:bg-muted focus-visible:outline-2 focus-visible:outline-primary"
+                className="inline-flex h-10 items-center gap-2 rounded-xl border border-primary/30 bg-card px-4 text-sm font-semibold text-primary shadow-xs transition hover:border-primary hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-primary"
               >
-                <Package className="h-4 w-4 text-primary" aria-hidden />
+                <Package className="h-4 w-4" aria-hidden />
                 {t('products.all_products')}
                 <ArrowLeft className="h-4 w-4 rtl:rotate-0 rotate-180" aria-hidden />
               </Link>
@@ -65,8 +70,8 @@ export function CategoryIndexClient() {
       </section>
 
       {/* Main Hierarchy Listing */}
-      <section className="pb-20 sm:pb-28 md:pb-36">
-        <div className="container-page flex flex-col gap-10">
+      <section className="section-padding">
+        <div className="container-page flex flex-col gap-8">
           {isLoading ? (
             <div data-testid="category-index-loading" className="flex flex-col gap-6">
               <CardLoading count={4} />
@@ -90,7 +95,7 @@ export function CategoryIndexClient() {
                   <a
                     key={root.id}
                     href={`#cat-${root.slug}`}
-                    className="shrink-0 snap-start rounded-full border border-border/80 bg-card px-4 py-2 text-sm font-medium text-muted-foreground transition hover:border-primary hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary dark:border-white/10 dark:bg-card/70"
+                    className="shrink-0 snap-start rounded-full border border-border bg-card px-4 py-2 text-sm font-medium text-muted-foreground transition hover:border-primary/50 hover:bg-brand-soft hover:text-primary focus-visible:outline-2 focus-visible:outline-primary"
                   >
                     {root.title}
                   </a>
@@ -98,43 +103,44 @@ export function CategoryIndexClient() {
               </nav>
 
               {/* Top-Level Categories with Subcategory Cards */}
-              <div className="flex flex-col gap-12">
+              <div className="flex flex-col gap-8">
                 {roots.map((root: ProductCategory, index: number) => {
                   const children: ProductCategory[] = (root.children ?? [])
                     .filter((c: ProductCategory) => c.is_active !== false && hasValidSlug(c.slug))
                     .sort((a: ProductCategory, b: ProductCategory) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
 
                   return (
-                    <ScrollReveal key={root.id} variant="slide-up" delay={index * 0.05}>
+                    <ScrollReveal key={root.id} variant="slide-up" delay={index * 0.04}>
                       <section
                         id={`cat-${root.slug}`}
                         aria-labelledby={`heading-${root.slug}`}
-                        className="rounded-3xl border border-border/80 bg-card/60 p-6 shadow-xs backdrop-blur-sm transition-all duration-300 dark:border-white/10 dark:bg-card/40 md:p-8"
+                        className="card-engineering border-s-4 border-s-primary p-6 md:p-8"
                       >
                         {/* Root Category Header Row */}
-                        <div className="flex flex-col gap-4 border-b border-border/60 pb-6 sm:flex-row sm:items-center sm:justify-between dark:border-white/10">
+                        <div className="flex flex-col gap-4 border-b border-border/70 pb-5 sm:flex-row sm:items-center sm:justify-between">
                           <div className="flex items-start gap-3.5">
-                            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-primary/20 bg-primary/10 text-primary">
+                            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-brand-soft text-primary">
                               <Folder className="h-6 w-6" aria-hidden />
                             </span>
                             <div>
-                              <div className="flex items-center gap-2">
+                              <div className="flex flex-wrap items-center gap-2">
                                 <h2
                                   id={`heading-${root.slug}`}
+                                  dir="auto"
                                   className="font-heading text-xl font-bold tracking-tight text-foreground md:text-2xl"
                                 >
                                   {root.title}
                                 </h2>
                                 {root.is_featured && (
-                                  <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/25 bg-amber-500/15 px-2 py-0.5 text-[11px] font-medium text-amber-600 dark:text-amber-400">
+                                  <span className="inline-flex items-center gap-1 rounded-md border border-amber-500/25 bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300">
                                     <Star className="h-3 w-3" aria-hidden />
                                     {t('products.featured_badge')}
                                   </span>
                                 )}
                               </div>
-                              <p className="mt-1 text-sm text-muted-foreground">
+                              <p className="mt-1 font-mono text-xs font-medium text-muted-foreground tabular-nums-tech">
                                 {children.length > 0
-                                  ? `${children.length} ${t('products.subcategories_title')}`
+                                  ? `${formatLocaleDigits(children.length, locale)} ${t('products.subcategories_title')}`
                                   : t('products.no_subcategories')}
                               </p>
                             </div>
@@ -143,7 +149,7 @@ export function CategoryIndexClient() {
                           <Link
                             href={`/products/category/${root.slug}`}
                             aria-label={`${t('products.view_category_main')} ${root.title}`}
-                            className="inline-flex items-center gap-1.5 self-start rounded-xl border border-border bg-background px-4 py-2 text-sm font-semibold text-primary transition hover:bg-muted hover:text-brand-strong focus-visible:outline-2 focus-visible:outline-primary sm:self-auto"
+                            className="inline-flex items-center gap-2 self-start rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:bg-brand-strong focus-visible:outline-2 focus-visible:outline-primary sm:self-auto"
                           >
                             {t('products.view_category_main')}
                             <ArrowLeft className="h-4 w-4 rtl:rotate-0 rotate-180" aria-hidden />
@@ -152,20 +158,20 @@ export function CategoryIndexClient() {
 
                         {/* Nested Subcategories */}
                         {children.length > 0 ? (
-                          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                            {children.map((child: ProductCategory) => (
-                              <SubcategoryCard key={child.id} category={child} />
+                          <div className="mt-6 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                            {children.map((child: ProductCategory, childIdx: number) => (
+                              <SubcategoryCard key={child.id} category={child} index={childIdx + 1} locale={locale} />
                             ))}
                           </div>
                         ) : (
-                          <div className="mt-6 rounded-2xl border border-dashed border-border/80 p-6 text-center text-sm text-muted-foreground">
-                            <p>{t('products.no_subcategories')}</p>
+                          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-border bg-surface-subtle/60 px-5 py-4">
+                            <p className="text-sm text-muted-foreground">{t('products.no_subcategories')}</p>
                             <Link
                               href={`/products/category/${root.slug}`}
-                              className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+                              className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary transition hover:text-brand-strong hover:underline"
                             >
                               {t('products.explore_category')}
-                              <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-0 rotate-180" aria-hidden />
+                              <ArrowLeft className="h-4 w-4 rtl:rotate-0 rotate-180" aria-hidden />
                             </Link>
                           </div>
                         )}
@@ -182,58 +188,54 @@ export function CategoryIndexClient() {
   );
 }
 
-interface SubcategoryCardProps {
+function SubcategoryCard({
+  category,
+  index,
+  locale,
+}: {
   category: ProductCategory;
-}
-
-function SubcategoryCard({ category }: SubcategoryCardProps) {
+  index: number;
+  locale: string;
+}) {
   const { t } = useLocale();
-  const subChildren = (category.children ?? []).filter((c) => c.is_active !== false && hasValidSlug(c.slug));
+  const grandChildren = (category.children ?? []).filter(
+    (c: ProductCategory) => c.is_active !== false && hasValidSlug(c.slug),
+  );
 
   return (
     <Link
       href={`/products/category/${category.slug}`}
-      className="group flex flex-col justify-between rounded-2xl border border-border/80 bg-card p-4 shadow-2xs transition-all duration-300 hover:border-primary/50 hover:bg-card/90 focus-visible:outline-2 focus-visible:outline-primary dark:border-white/10 dark:bg-card/60 dark:hover:border-white/40"
+      className="group flex h-full flex-col justify-between gap-3 rounded-xl border border-border bg-surface-subtle/50 p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/50 hover:bg-card hover:shadow-sm focus-visible:outline-2 focus-visible:outline-primary"
     >
-      <div>
+      <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between gap-2">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-primary/15 bg-primary/5 text-primary">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-primary/20 bg-brand-soft text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
             <Layers className="h-4 w-4" aria-hidden />
           </span>
-          {category.is_featured && (
-            <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-500/15 border border-amber-500/25 px-1.5 py-0.5 text-[10px] font-medium text-amber-600 dark:text-amber-400">
-              <Star className="h-2.5 w-2.5" aria-hidden />
-              {t('products.featured_badge')}
-            </span>
-          )}
+          <span
+            aria-hidden
+            className="font-mono text-xs font-semibold text-muted-foreground tabular-nums-tech"
+            dir="ltr"
+          >
+            {String(index).padStart(2, '0')}
+          </span>
         </div>
-
-        <h3 className="font-heading mt-3 text-base font-bold text-card-foreground transition-colors group-hover:text-primary dark:text-white dark:group-hover:text-emerald-300">
+        <h3 dir="auto" className="font-heading mt-1 text-base font-bold text-foreground transition-colors group-hover:text-primary">
           {category.title}
         </h3>
-
-        {subChildren.length > 0 && (
-          <div className="mt-2 flex flex-wrap gap-1" aria-label={t('products.children_title')}>
-            {subChildren.slice(0, 3).map((sub) => (
-              <span
-                key={sub.id}
-                className="rounded-md border border-border/60 bg-muted/30 px-2 py-0.5 text-[10px] text-muted-foreground dark:border-white/10 dark:text-neutral-300"
-              >
-                {sub.title}
-              </span>
-            ))}
-            {subChildren.length > 3 && (
-              <span className="px-1 text-[10px] text-muted-foreground">
-                +{subChildren.length - 3}
-              </span>
-            )}
-          </div>
+        {grandChildren.length > 0 && (
+          <p className="font-mono text-xs text-muted-foreground tabular-nums-tech">
+            {formatLocaleDigits(grandChildren.length, locale)} {t('products.subcategories_title')}
+          </p>
         )}
       </div>
 
-      <span className="mt-4 inline-flex items-center gap-1.5 pt-2 text-xs font-semibold text-primary transition-colors group-hover:text-brand-strong dark:text-emerald-400 dark:group-hover:text-emerald-300">
+      <span className="inline-flex items-center gap-1.5 border-t border-border/60 pt-2.5 text-xs font-semibold text-primary">
         {t('products.view_category')}
-        <ArrowLeft className="h-3.5 w-3.5 transition-transform duration-300 rtl:rotate-0 rotate-180 rtl:group-hover:-translate-x-1 group-hover:translate-x-1" aria-hidden />
+        <ArrowLeft
+          className="h-3.5 w-3.5 transition-transform duration-300 rtl:rotate-0 rotate-180 rtl:group-hover:-translate-x-1 group-hover:translate-x-1"
+          aria-hidden
+        />
       </span>
     </Link>
   );

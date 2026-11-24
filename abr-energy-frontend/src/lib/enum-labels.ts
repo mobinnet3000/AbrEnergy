@@ -13,8 +13,15 @@ export interface LocalizedLabel {
 }
 
 export const ENUM_DICTIONARY: Record<string, LocalizedLabel> = {
-  // Global filters
+  // Global filters & defaults
   all: { fa: 'همه', en: 'All', ar: 'الكل' },
+  none: { fa: 'هیچ‌کدام', en: 'None', ar: 'لا يوجد' },
+  __none__: { fa: 'هیچ‌کدام', en: 'None', ar: 'لا يوجد' },
+
+  // Locales
+  fa: { fa: 'فارسی', en: 'Persian', ar: 'الفارسية' },
+  en: { fa: 'انگلیسی', en: 'English', ar: 'الإنجليزية' },
+  ar: { fa: 'عربی', en: 'Arabic', ar: 'العربية' },
 
   // User Roles
   super_admin: { fa: 'مدیر ارشد سامانه', en: 'Super Administrator', ar: 'المدير العام للنظام' },
@@ -33,6 +40,11 @@ export const ENUM_DICTIONARY: Record<string, LocalizedLabel> = {
   scheduled: { fa: 'زمان‌بندی شده', en: 'Scheduled', ar: 'مجدول' },
   archived: { fa: 'بایگانی شده', en: 'Archived', ar: 'مؤرشف' },
 
+  // Visibility States
+  public: { fa: 'عمومی', en: 'Public', ar: 'عام' },
+  unlisted: { fa: 'ثبت‌نشده در فهرست', en: 'Unlisted', ar: 'غير مدرج' },
+  private: { fa: 'خصوصی', en: 'Private', ar: 'خاص' },
+
   // Contact & Inquiry Statuses
   new: { fa: 'جدید', en: 'New', ar: 'جديد' },
   pending: { fa: 'در انتظار بررسی', en: 'Pending Review', ar: 'قيد الانتظار' },
@@ -46,6 +58,16 @@ export const ENUM_DICTIONARY: Record<string, LocalizedLabel> = {
   contact: { fa: 'پیام عمومی', en: 'General Inquiry', ar: 'استفسار عام' },
   consultation: { fa: 'درخواست مشاوره', en: 'Consultation Request', ar: 'طلب استشارة' },
   design_request: { fa: 'درخواست طراحی و مهندسی', en: 'Engineering & Design Request', ar: 'طلب تصميم وهندسة' },
+
+  // Project Types
+  residential: { fa: 'مسکونی', en: 'Residential', ar: 'سكني' },
+  commercial: { fa: 'تجاری', en: 'Commercial', ar: 'تجاري' },
+  industrial: { fa: 'صنعتی', en: 'Industrial', ar: 'صناعي' },
+  agricultural: { fa: 'کشاورزی', en: 'Agricultural', ar: 'زراعي' },
+
+  // Project Statuses
+  planned: { fa: 'برنامه‌ریزی شده', en: 'Planned', ar: 'مخطط له' },
+  maintenance: { fa: 'تعمیر و نگهداری', en: 'Maintenance', ar: 'صيانة' },
 
   // Account Statuses
   active: { fa: 'فعال', en: 'Active', ar: 'نشط' },
@@ -70,16 +92,54 @@ export const ENUM_DICTIONARY: Record<string, LocalizedLabel> = {
   document: { fa: 'سند / فایل', en: 'Document', ar: 'مستند' },
   video: { fa: 'ویدیو', en: 'Video', ar: 'فيديو' },
 
+  // Document Types
+  datasheet: { fa: 'کاتالوگ فنی (Datasheet)', en: 'Datasheet', ar: 'ورقة البيانات الفنية' },
+  manual: { fa: 'راهنمای کاربری (Manual)', en: 'User Manual', ar: 'دليل المستخدم' },
+  certificate: { fa: 'گواهینامه و استاندارد', en: 'Certificate', ar: 'شهادة الاعتماد' },
+  catalog: { fa: 'کاتالوگ جامع', en: 'Catalog', ar: 'الكتالوج' },
+  other: { fa: 'سایر', en: 'Other', ar: 'أخرى' },
+
+  // Product Pricing Modes & Discounts
+  regular: { fa: 'قیمت عادی', en: 'Regular Price', ar: 'سعر عادي' },
+  sale: { fa: 'حراج و تخفیف ویژه', en: 'Special Sale', ar: 'عرض خاص' },
+  call_for_price: { fa: 'تماس برای قیمت', en: 'Call for Price', ar: 'اتصل لمعرفة السعر' },
+  percentage: { fa: 'درصدی', en: 'Percentage', ar: 'نسبة مئوية' },
+  fixed: { fa: 'مبلغ ثابت', en: 'Fixed Amount', ar: 'مبلغ ثابت' },
+
+  // Product Relation Types
+  accessory: { fa: 'تجهیزات جانبی', en: 'Accessory', ar: 'ملحقات' },
+  alternative: { fa: 'کالای جایگزین', en: 'Alternative', ar: 'بديل' },
+  similar: { fa: 'کالای مشابه', en: 'Similar', ar: 'مشابه' },
+
+  // Specification Data Types
+  string: { fa: 'متن / رشته', en: 'Text / String', ar: 'نص' },
+  number: { fa: 'عددی', en: 'Number', ar: 'رقم' },
+  boolean: { fa: 'بله / خیر', en: 'Yes / No', ar: 'نعم / لا' },
+  select: { fa: 'انتخابی', en: 'Select Option', ar: 'خيار محدد' },
+
+  // SEO Robots Directives
+  index_follow: { fa: 'نمایه‌سازی و دنبال کردن (Index, Follow)', en: 'Index & Follow', ar: 'فهرسة ومتابعة' },
+  noindex_follow: { fa: 'عدم نمایه‌سازی، دنبال کردن (Noindex, Follow)', en: 'Noindex & Follow', ar: 'عدم فهرسة ومتابعة' },
+  index_nofollow: { fa: 'نمایه‌سازی، عدم دنبال کردن (Index, Nofollow)', en: 'Index & Nofollow', ar: 'فهرسة وعدم متابعة' },
+  noindex_nofollow: { fa: 'عدم نمایه‌سازی و عدم دنبال کردن (Noindex, Nofollow)', en: 'Noindex & Nofollow', ar: 'عدم فهرسة وعدم متابعة' },
+
   // SEO Search Intents
   informational: { fa: 'اطلاعاتی', en: 'Informational', ar: 'معلوماتي' },
   navigational: { fa: 'ناوبری / برند', en: 'Navigational', ar: 'تصفحي' },
-  commercial: { fa: 'تحقیق تجاری', en: 'Commercial Investigation', ar: 'تجاري' },
   transactional: { fa: 'تراکنشی / خرید', en: 'Transactional / Purchase', ar: 'معاملاتي' },
 
   // Priority Levels
   high: { fa: 'بالا', en: 'High', ar: 'عالي' },
   medium: { fa: 'متوسط', en: 'Medium', ar: 'متوسط' },
   low: { fa: 'پایین', en: 'Low', ar: 'منخفض' },
+
+  // Activity Log Actions
+  create: { fa: 'ایجاد', en: 'Create', ar: 'إنشاء' },
+  update: { fa: 'ویرایش', en: 'Update', ar: 'تحديث' },
+  delete: { fa: 'حذف', en: 'Delete', ar: 'حذف' },
+  login: { fa: 'ورود', en: 'Login', ar: 'تسجيل الدخول' },
+  export: { fa: 'خروجی اکسل/CSV', en: 'Export', ar: 'تصدير' },
+  publish: { fa: 'انتشار', en: 'Publish', ar: 'نشر' },
 
   // Ordering & Sorting
   '-created_at': { fa: 'جدیدترین', en: 'Newest First', ar: 'الأحدث أولاً' },
@@ -98,4 +158,16 @@ export function getEnumLabel(value: unknown, locale: Locale = 'fa'): string | un
   const entry = ENUM_DICTIONARY[value];
   if (!entry) return undefined;
   return entry[locale] || entry.fa || entry.en;
+}
+
+/**
+ * Returns a human-readable fallback for any unknown option.
+ * Prevents raw ugly technical strings from flashing to users.
+ */
+export function getUnknownOptionFallback(value: unknown, locale: Locale = 'fa'): string {
+  if (value === undefined || value === null || value === '') return '';
+  const str = String(value);
+  if (locale === 'fa') return `گزینه: ${str}`;
+  if (locale === 'ar') return `خيار: ${str}`;
+  return `Option: ${str}`;
 }

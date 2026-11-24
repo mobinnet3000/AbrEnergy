@@ -81,9 +81,9 @@ describe('Phase 12.2 — header contrast over light hero', () => {
     const header = container.querySelector('header');
     expect(header).toBeTruthy();
     expect(header?.className).not.toContain('bg-transparent');
-    expect(header?.className).toContain('bg-white/60');
-    const brand = screen.getByText('ابر انرژی');
-    expect(brand.className).toContain('text-foreground');
+    expect(header?.className).toContain('bg-card/95');
+    const brand = screen.getByText('AbarEnergy');
+    expect(brand.className).toContain('text-[#080B09]');
   });
 });
 
@@ -119,12 +119,12 @@ describe('Phase 12.2 — instant-panel price tone + badge gating', () => {
     expect(screen.getByText(/تومان/).className).toContain('text-white');
   });
 
-  it('5. instant panel shows promo badge only for discounted product', () => {
+  it('5. showcase panel shows promo badge only for discounted product', () => {
     const { rerender } = render(
       <HomepageShowcase products={[product() as never]} categories={[]} visuals={[]} />,
     );
-    const panel = screen.getByTestId('instant-offer-panel');
-    expect(panel.querySelector('.bg-red-600')).toBeNull();
+    const panel = screen.getByTestId('hero-showcase');
+    expect(panel.querySelector('.line-through')).toBeNull();
     rerender(
       <HomepageShowcase
         products={[product({ price: { state: 'discounted', currency: 'IRR', regular_price: '20000000', sale_price: '15000000', final_price: '15000000' } }) as never]}
@@ -132,6 +132,6 @@ describe('Phase 12.2 — instant-panel price tone + badge gating', () => {
         visuals={[]}
       />,
     );
-    expect(screen.getByTestId('instant-offer-panel').querySelector('.bg-red-600')).toBeTruthy();
+    expect(screen.getByTestId('hero-showcase').querySelector('.line-through')).toBeTruthy();
   });
 });

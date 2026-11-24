@@ -22,27 +22,31 @@ const RELATION_LABEL_KEY: Record<string, string> = {
  */
 export function RelatedProducts({ items }: { items: ProductRelatedItem[] }) {
   const { t } = useLocale();
-  // Phase 12.13 — a related item without a slug cannot open a detail page.
   const visible = (items ?? []).filter((item) => hasValidSlug(item.slug));
   if (visible.length === 0) return null;
 
   return (
-    <section aria-labelledby="product-related-heading" className="flex flex-col gap-4">
-      <h2 id="product-related-heading" className="font-heading text-xl font-bold text-foreground md:text-2xl">
-        {t('products.related_title')}
-      </h2>
+    <section aria-labelledby="product-related-heading" className="flex flex-col gap-5">
+      <div className="flex items-center gap-3">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-brand-soft text-primary">
+          <Link2 className="h-4.5 w-4.5" aria-hidden />
+        </span>
+        <h2 id="product-related-heading" className="font-heading text-xl font-bold text-foreground md:text-2xl">
+          {t('products.related_title')}
+        </h2>
+      </div>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {visible.map((item) => (
           <Link
             key={item.id}
             href={`/products/${item.slug}`}
-            className="group flex items-center gap-3 rounded-2xl border border-border/80 bg-card p-4 shadow-xs transition-all duration-300 hover:border-primary/40 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-primary dark:border-white/10 dark:bg-card/70"
+            className="card-engineering group flex items-center gap-3 p-4 focus-visible:outline-2 focus-visible:outline-primary"
           >
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 border border-primary/20 text-primary">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-brand-soft text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
               <Link2 className="h-4 w-4" aria-hidden />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-semibold text-foreground transition-colors group-hover:text-primary">
+              <span className="block truncate text-sm font-bold text-foreground transition-colors group-hover:text-primary">
                 {item.title}
               </span>
               <span className="mt-0.5 block text-xs text-muted-foreground">

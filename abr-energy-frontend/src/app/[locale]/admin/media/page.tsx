@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
+import Link from 'next/link';
 import {
   Loader2,
   Upload,
@@ -15,13 +16,15 @@ import {
   Calendar,
   AlertCircle,
   Copy,
+  Trash2,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
-import { useAdminMediaList, useUpdateAdminMedia } from '@/hooks/use-api';
+import { ConfirmDialog } from '@/components/shared/confirm-dialog';
+import { useAdminMediaList, useUpdateAdminMedia, useDeleteAdminMedia } from '@/hooks/use-api';
 import { mediaApi } from '@/api';
 import { useLocale } from '@/i18n';
 
@@ -54,6 +57,7 @@ export default function AdminMediaPage() {
   const [editingItem, setEditingItem] = useState<MediaItem | null>(null);
   const [editAltText, setEditAltText] = useState('');
   const [previewImage, setPreviewImage] = useState<string | null>(null);
+  const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
 
   const queryParams = useMemo(() => {
     const params: { file_type?: 'image' | 'document'; search?: string } = {};
@@ -64,6 +68,7 @@ export default function AdminMediaPage() {
 
   const { data, isLoading, refetch } = useAdminMediaList(queryParams);
   const updateMutation = useUpdateAdminMedia();
+  const deleteMutation = useDeleteAdminMedia();
 
   const items: MediaItem[] = useMemo(() => {
     if (!data) return [];
@@ -169,6 +174,26 @@ export default function AdminMediaPage() {
             />
           </label>
         </div>
+      </div>
+
+      {/* Media & Gallery Unified Tab Navigation */}
+      <div className="flex border-b border-border">
+        <Link
+          href="/admin/media"
+          className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 border-primary text-primary transition-colors"
+        >
+          <HardDrive className="h-4 w-4" />
+          <span>{t('admin.media_tab_files')}</span>
+          <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-primary/10 text-primary font-normal">مخزن مرکزی فایل‌ها</span>
+        </Link>
+        <Link
+          href="/admin/gallery"
+          className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-muted-foreground hover:text-foreground hover:border-border transition-colors"
+        >
+          <ImageIcon className="h-4 w-4" />
+          <span>{t('admin.gallery_tab_showcase')}</span>
+          <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-muted text-muted-foreground font-normal">نمایش عمومی در سایت</span>
+        </Link>
       </div>
 
       {/* Filter and Search Bar */}
@@ -326,6 +351,16 @@ export default function AdminMediaPage() {
                     >
                       <Copy className="h-3.5 w-3.5" />
                     </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setDeleteTargetId(item.id)}
+                      className="h-7 px-2 text-xs text-destructive hover:text-destructive hover:bg-destructive/10"
+                      title={t('admin.delete')}
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </Button>
                   </div>
 
                   {item.url && (
@@ -414,6 +449,31 @@ export default function AdminMediaPage() {
           )}
         </DialogContent>
       </Dialog>
+
+      {/* Delete Confirmation */}
+      <ConfirmDialog
+        open={!!deleteTargetId}
+        onOpenChange={(open) => !open && setDeleteTargetId(null)}
+        title={t('admin.confirm_delete')}
+        description={t('admin.confirm_delete_media') || 'آیا از حذف این فایل رسانه‌ای اطمینان دارید؟ این عملیات قابل بازگشت نیست.'}
+        confirmText={t('admin.delete')}
+        cancelText={t('common.cancel')}
+        onConfirm={() => {
+          if (deleteTargetId) {
+            deleteMutation.mutate(deleteTargetId, {
+              onSuccess: () => {
+                toast.success(t('admin.media_deleted') || 'فایل با موفقیت حذف شد');
+                setDeleteTargetId(null);
+              },
+              onError: () => {
+                toast.error(t('admin.delete_failed') || 'حذف فایل ناموفق بود');
+              },
+            });
+          }
+        }}
+        variant="destructive"
+        loading={deleteMutation.isPending}
+      />
     </div>
   );
 }

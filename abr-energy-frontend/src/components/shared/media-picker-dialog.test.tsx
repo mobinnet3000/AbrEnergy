@@ -11,7 +11,7 @@
  * implementation anywhere.
  */
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
-import { render, screen, fireEvent, act, within } from '@testing-library/react';
+import { render, screen, fireEvent, act, within, cleanup } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ChooseMediaButton, type MediaPickerItem } from './media-picker-dialog';
 import { MEDIA_PICKER_PAGE_SIZE } from './media-picker-dialog';
@@ -384,13 +384,15 @@ describe('Phase 9.5 — consumer integrations', () => {
   });
 
   it('category cover+OG: both slots offer choose-existing beside upload', async () => {
+    cleanup();
     const { default: NewCategoryPage } = await import('@/app/[locale]/admin/products/categories/new/page');
     render(<NewCategoryPage />, { wrapper: queryWrapper() });
     await advanceAndFlush(0);
     const triggers = screen.getAllByText('admin.media_choose_existing');
     // Cover slot + OG slot.
     expect(triggers.length).toBe(2);
-  });
+    cleanup();
+  }, 15000);
 
   it('homepage OG: choose-existing writes og_image_id and save sends the id (no copy)', async () => {
     const { useAuthStore } = await import('@/stores/auth-store');

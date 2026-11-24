@@ -30,6 +30,8 @@ class ProjectListView(generics.ListCreateAPIView):
         qs = Project.objects.prefetch_related(
             "translations", "images__media_file"
         ).select_related("service_category").all()
+        if self.request.method == "GET" and not IsContentManager().has_permission(self.request, self):
+            qs = qs.exclude(status="cancelled")
         project_type = self.request.query_params.get("project_type")
         status = self.request.query_params.get("status")
         if project_type:
@@ -63,9 +65,14 @@ class ProjectDetailView(TranslatedSlugDetailMixin, generics.RetrieveUpdateDestro
             return [permissions.AllowAny()]
         return [permissions.IsAuthenticated(), IsContentManager()]
 
-    queryset = Project.objects.prefetch_related(
-        "translations", "images__media_file"
-    ).select_related("service_category").all()
+    def get_queryset(self):
+        qs = Project.objects.prefetch_related(
+            "translations", "images__media_file"
+        ).select_related("service_category").all()
+        if self.request.method == "GET" and not IsContentManager().has_permission(self.request, self):
+            qs = qs.exclude(status="cancelled")
+        return qs
+
     lookup_field = "slug"
 
 
@@ -79,9 +86,12 @@ class ProjectFeaturedView(generics.ListAPIView):
         return context
 
     def get_queryset(self):
-        return Project.objects.filter(is_featured=True).prefetch_related(
+        qs = Project.objects.filter(is_featured=True).prefetch_related(
             "translations", "images__media_file"
         ).select_related("service_category")
+        if not IsContentManager().has_permission(self.request, self):
+            qs = qs.exclude(status="cancelled")
+        return qs
 
 
 class ProjectByTypeView(generics.ListAPIView):
@@ -94,6 +104,9 @@ class ProjectByTypeView(generics.ListAPIView):
         return context
 
     def get_queryset(self):
-        return Project.objects.filter(
+        qs = Project.objects.filter(
             project_type=self.kwargs["type"]
         ).prefetch_related("translations", "images__media_file").select_related("service_category")
+        if not IsContentManager().has_permission(self.request, self):
+            qs = qs.exclude(status="cancelled")
+        return qs

@@ -34,7 +34,8 @@ class ContactRequestSerializer(serializers.ModelSerializer):
 class ContactRequestCreateSerializer(serializers.ModelSerializer):
     class Meta:
         model = ContactRequest
-        fields = ["full_name", "email", "phone", "subject", "message", "request_type"]
+        fields = ["id", "full_name", "email", "phone", "subject", "message", "request_type"]
+        read_only_fields = ["id"]
 
     def validate_full_name(self, value):
         val = value.strip() if value else ""
@@ -83,9 +84,10 @@ class ProjectInquiryCreateSerializer(serializers.ModelSerializer):
     class Meta:
         model = ProjectInquiry
         fields = [
-            "name", "phone", "email", "city",
+            "id", "name", "phone", "email", "city",
             "project_type", "estimated_capacity", "message",
         ]
+        read_only_fields = ["id"]
 
     def validate_name(self, value):
         val = value.strip() if value else ""

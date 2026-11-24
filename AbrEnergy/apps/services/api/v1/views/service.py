@@ -7,6 +7,7 @@ from apps.services.api.v1.serializers.service import (
     ServiceDetailSerializer,
     ServiceWriteSerializer,
     ServiceCategorySerializer,
+    ServiceCategoryWriteSerializer,
 )
 from apps.users.api.v1.permissions import IsAdminUser, IsContentManager
 
@@ -29,7 +30,7 @@ class ServiceListView(generics.ListCreateAPIView):
 
     def get_queryset(self):
         qs = Service.objects.select_related("category", "image").prefetch_related("translations").all()
-        if self.request.method == "GET" and not self.request.user.is_authenticated:
+        if self.request.method == "GET" and not IsContentManager().has_permission(self.request, self):
             qs = qs.filter(status="active")
         return qs
 
@@ -63,27 +64,45 @@ class ServiceDetailView(TranslatedSlugDetailMixin, generics.RetrieveUpdateDestro
 
     def get_queryset(self):
         qs = Service.objects.select_related("category", "image").prefetch_related("translations").all()
-        if self.request.method == "GET" and not self.request.user.is_authenticated:
+        if self.request.method == "GET" and not IsContentManager().has_permission(self.request, self):
             qs = qs.filter(status="active")
         return qs
 
 
 class ServiceCategoryListView(generics.ListCreateAPIView):
+    def get_serializer_class(self):
+        if self.request.method == "POST":
+            return ServiceCategoryWriteSerializer
+        return ServiceCategorySerializer
+
+    def get_serializer_context(self):
+        context = super().get_serializer_context()
+        context["language"] = self.request.query_params.get("lang", self.request.META.get("HTTP_ACCEPT_LANGUAGE", "fa"))
+        return context
+
     def get_permissions(self):
         if self.request.method == "GET":
             return [permissions.AllowAny()]
-        return [IsAdminUser()]
+        return [permissions.IsAuthenticated(), IsContentManager()]
 
-    queryset = ServiceCategory.objects.all()
-    serializer_class = ServiceCategorySerializer
+    queryset = ServiceCategory.objects.all().prefetch_related("translations")
 
 
 class ServiceCategoryDetailView(generics.RetrieveUpdateDestroyAPIView):
+    def get_serializer_class(self):
+        if self.request.method in ["PUT", "PATCH"]:
+            return ServiceCategoryWriteSerializer
+        return ServiceCategorySerializer
+
+    def get_serializer_context(self):
+        context = super().get_serializer_context()
+        context["language"] = self.request.query_params.get("lang", self.request.META.get("HTTP_ACCEPT_LANGUAGE", "fa"))
+        return context
+
     def get_permissions(self):
         if self.request.method == "GET":
             return [permissions.AllowAny()]
-        return [IsAdminUser()]
+        return [permissions.IsAuthenticated(), IsContentManager()]
 
-    queryset = ServiceCategory.objects.all()
-    serializer_class = ServiceCategorySerializer
+    queryset = ServiceCategory.objects.all().prefetch_related("translations")
     lookup_field = "pk"

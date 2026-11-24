@@ -1,6 +1,6 @@
-/* ===== AbrEnergy Design System ===== */
-/* Fonts: Vazirmatn (Persian UI), Lexend (Latin headings), Source Sans 3 (Latin body) */
-@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&family=Lexend:wght@300;400;500;600;700&family=Source+Sans+3:wght@300;400;500;600;700&display=swap');
+/* ===== AbarEnergy Design System — Precision Engineering & Industrial Clarity ===== */
+/* Fonts: Vazirmatn (Persian/Arabic UI), Lexend (Latin headings), Source Sans 3 (Latin body), JetBrains Mono (Technical specs/SKU) */
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&family=Lexend:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
 @import "tailwindcss";
 @import "tw-animate-css";
@@ -11,10 +11,11 @@
 /* ===== Design Tokens ===== */
 @theme inline {
   --color-background: var(--background);
+  --color-surface-subtle: var(--surface-subtle);
   --color-foreground: var(--foreground);
   --font-sans: 'Vazirmatn', 'Source Sans 3', ui-sans-serif, system-ui, sans-serif;
   --font-heading: 'Vazirmatn', 'Lexend', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, monospace;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -26,6 +27,9 @@
   --color-brand: var(--brand);
   --color-brand-strong: var(--brand-strong);
   --color-brand-soft: var(--brand-soft);
+  --color-info: var(--info);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
   --color-chart-5: var(--chart-5);
   --color-chart-4: var(--chart-4);
   --color-chart-3: var(--chart-3);
@@ -47,105 +51,109 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --radius-sm: calc(var(--radius) * 0.75);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) * 1.5);
+  --radius-xl: calc(var(--radius) * 2);
+  --radius-2xl: calc(var(--radius) * 2.5);
+  --radius-3xl: calc(var(--radius) * 3);
+  --radius-4xl: calc(var(--radius) * 3.5);
 }
 
-/* ===== Light Theme ===== */
+/* ===== Light Theme — Precision Engineering & Industrial Clarity ===== */
 :root {
-  /* Backgrounds */
-  --background: #F8FAFC;
+  /* Backgrounds & Surfaces */
+  --background: #FAFAF9;
+  --surface-subtle: #F4F5F7;
   --foreground: #0F172A;
   --card: #FFFFFF;
   --card-foreground: #0F172A;
   --popover: #FFFFFF;
   --popover-foreground: #0F172A;
 
-  /* Brand - Solar Green + Energy Amber */
-  --primary: #059669;
+  /* Brand — Engineering Green (#065F46), Technical Navy (#0F172A), Amber Accent (#D97706) */
+  --primary: #065F46;
   --primary-foreground: #FFFFFF;
-  --brand: #059669;
+  --brand: #065F46;
   --brand-strong: #047857;
   --brand-soft: #ECFDF5;
-  --secondary: #2563EB;
-  --secondary-foreground: #FFFFFF;
+  --secondary: #0F172A;
+  --secondary-foreground: #F8FAFC;
 
-  /* Accent - Amber for CTAs */
+  /* Accent — Industrial Solar Amber */
   --accent: #D97706;
   --accent-foreground: #FFFFFF;
 
-  /* States */
-  --muted: #F1F5F9;
-  --muted-foreground: #64748B;
+  /* Semantic States */
+  --muted: #F4F5F7;
+  --muted-foreground: #475569;
   --destructive: #DC2626;
   --destructive-foreground: #FFFFFF;
-  --success: #16A34A;
-  --warning: #D97706;
+  --success: #15803D;
+  --warning: #B45309;
+  --info: #2563EB;
 
   /* Borders & Inputs */
   --border: #E2E8F0;
   --input: #E2E8F0;
-  --ring: #059669;
+  --ring: #065F46;
 
-  /* Radius */
+  /* Radius (base 8px for buttons/inputs, 12px for cards) */
   --radius: 0.5rem;
 
   /* Sidebar */
-  --sidebar: #FFFFFF;
+  --sidebar: #F4F5F7;
   --sidebar-foreground: #0F172A;
-  --sidebar-primary: #059669;
+  --sidebar-primary: #065F46;
   --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #F1F5F9;
-  --sidebar-accent-foreground: #0F172A;
+  --sidebar-accent: #ECFDF5;
+  --sidebar-accent-foreground: #065F46;
   --sidebar-border: #E2E8F0;
-  --sidebar-ring: #059669;
+  --sidebar-ring: #065F46;
 
   /* Charts */
-  --chart-1: #059669;
-  --chart-2: #2563EB;
+  --chart-1: #065F46;
+  --chart-2: #0F172A;
   --chart-3: #D97706;
-  --chart-4: #475569;
-  --chart-5: #94A3B8;
+  --chart-4: #2563EB;
+  --chart-5: #475569;
 }
 
 /* ===== Dark Theme ===== */
 .dark {
-  --background: #0F172A;
+  --background: #0B1120;
+  --surface-subtle: #111827;
   --foreground: #F8FAFC;
-  --card: #1E293B;
+  --card: #161F33;
   --card-foreground: #F8FAFC;
-  --popover: #1E293B;
+  --popover: #161F33;
   --popover-foreground: #F8FAFC;
   --primary: #10B981;
-  --primary-foreground: #0F172A;
+  --primary-foreground: #0B1120;
   --brand: #10B981;
   --brand-strong: #34D399;
-  --brand-soft: rgba(16, 185, 129, 0.12);
-  --secondary: #60A5FA;
-  --secondary-foreground: #0F172A;
+  --brand-soft: rgba(16, 185, 129, 0.14);
+  --secondary: #1E293B;
+  --secondary-foreground: #F8FAFC;
   --accent: #F59E0B;
-  --accent-foreground: #0F172A;
-  --muted: #334155;
+  --accent-foreground: #0B1120;
+  --muted: #1E293B;
   --muted-foreground: #94A3B8;
   --destructive: #EF4444;
   --destructive-foreground: #F8FAFC;
   --success: #22C55E;
   --warning: #F59E0B;
-  --border: #334155;
-  --input: #334155;
+  --info: #60A5FA;
+  --border: #273449;
+  --input: #273449;
   --ring: #10B981;
-  --sidebar: #1E293B;
+  --sidebar: #111827;
   --sidebar-foreground: #F8FAFC;
   --sidebar-primary: #10B981;
-  --sidebar-primary-foreground: #0F172A;
-  --sidebar-accent: #334155;
-  --sidebar-accent-foreground: #F8FAFC;
-  --sidebar-border: #334155;
+  --sidebar-primary-foreground: #0B1120;
+  --sidebar-accent: rgba(16, 185, 129, 0.14);
+  --sidebar-accent-foreground: #34D399;
+  --sidebar-border: #273449;
   --sidebar-ring: #10B981;
   --chart-1: #10B981;
   --chart-2: #60A5FA;
@@ -160,21 +168,63 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground font-sans;
+    @apply bg-background text-foreground font-sans antialiased;
+    line-height: 1.75;
   }
   html {
     @apply scroll-smooth;
   }
   /* Typography hierarchy — Persian-first scale (Vazirmatn), generous
-     line-height for joined script. Letter-spacing untouched. */
+     line-height for joined script. H1 is strictly >= H2 across all viewports. */
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-heading);
-    @apply font-bold leading-[1.4];
+    @apply font-bold leading-[1.45];
   }
-  h1 { @apply text-4xl md:text-5xl lg:text-6xl; }
-  h2 { @apply text-2xl md:text-3xl lg:text-4xl; }
-  h3 { @apply text-xl md:text-2xl; }
-  h4 { @apply text-lg md:text-xl; }
+  h1 {
+    font-size: 1.875rem; /* 30px mobile */
+    font-weight: 800;
+  }
+  @media (min-width: 768px) {
+    h1 { font-size: 2.25rem; } /* 36px tablet */
+  }
+  @media (min-width: 1024px) {
+    h1 { font-size: 3rem; } /* 48px desktop */
+  }
+  h2 {
+    font-size: 1.375rem; /* 22px mobile */
+  }
+  @media (min-width: 768px) {
+    h2 { font-size: 1.625rem; } /* 26px tablet */
+  }
+  @media (min-width: 1024px) {
+    h2 { font-size: 1.875rem; } /* 30px desktop */
+  }
+  h3 {
+    font-size: 1.0625rem; /* 17px mobile */
+    font-weight: 600;
+  }
+  @media (min-width: 768px) {
+    h3 { font-size: 1.25rem; } /* 20px tablet/desktop */
+  }
+  h4 {
+    font-size: 1rem;
+    font-weight: 600;
+  }
+  @media (min-width: 768px) {
+    h4 { font-size: 1.125rem; }
+  }
+
+  /* Never apply letter-spacing on Persian/Arabic joined script */
+  [dir="rtl"] h1,
+  [dir="rtl"] h2,
+  [dir="rtl"] h3,
+  [dir="rtl"] h4,
+  [dir="rtl"] p,
+  [dir="rtl"] span,
+  [dir="rtl"] a,
+  [dir="rtl"] button {
+    letter-spacing: 0 !important;
+  }
 
   /* Interactive states */
   a, button, [role="button"] {
@@ -235,6 +285,22 @@
   }
 }
 
+/* ===== Layer Hierarchy (Z-Index Scale) =====
+   Level 0: z-0   — Normal document content
+   Level 1: z-10  — In-page sticky rails, bottom action bars, table sticky headers
+   Level 2: z-20  — Intermediate sticky controls & noise overlay
+   Level 3: z-40  — Global fixed site header & navigation
+   Level 4: z-50  — Modal Dialog Overlay (Backdrop) & Dialog Content
+   Level 5: z-60  — Interactive dropdown menus, Select popups, Popovers, Comboboxes
+   Level 6: z-70  — Tooltips & contextual hint popups
+   Level 7: z-100 — Global toast notifications & critical alerts
+*/
+@utility z-40 { z-index: 40; }
+@utility z-50 { z-index: 50; }
+@utility z-60 { z-index: 60; }
+@utility z-70 { z-index: 70; }
+@utility z-100 { z-index: 100; }
+
 /* ===== Layout Helpers ===== */
 @layer utilities {
   .container-page {
@@ -256,30 +322,62 @@
   .text-balance {
     text-wrap: balance;
   }
+  .tabular-nums-tech {
+    font-variant-numeric: tabular-nums;
+  }
+  .card-engineering {
+    @apply rounded-xl border border-border bg-card text-card-foreground shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-all duration-200 hover:border-primary/40 hover:shadow-[0_8px_24px_-4px_rgba(15,23,42,0.08)];
+  }
+  .tech-grid-bg {
+    background-image:
+      linear-gradient(to right, rgba(15, 23, 42, 0.035) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(15, 23, 42, 0.035) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+  .dark .tech-grid-bg {
+    background-image:
+      linear-gradient(to right, rgba(248, 250, 252, 0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(248, 250, 252, 0.04) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
 
-  /* Internal public page shell — lightweight solar-energy inspired background treatment */
+  /* Internal public page shell — AbarEnergy corporate green & Precision Engineering identity */
   .internal-page-shell {
+    --primary: #086634;
+    --brand: #086634;
+    --brand-strong: #064B2B;
+    --brand-soft: #EAF4EE;
+    --ring: #086634;
+    --surface-subtle: #F4F8F5;
+    --foreground: #080B09;
     @apply bg-background text-foreground min-h-screen relative flex flex-col;
     background-image:
-      radial-gradient(ellipse 80% 40% at 50% 0%, rgba(5, 150, 105, 0.05), transparent 70%),
-      radial-gradient(ellipse 60% 30% at 85% 10%, rgba(217, 119, 6, 0.03), transparent 60%);
+      radial-gradient(ellipse 80% 42% at 50% 0%, rgba(8, 102, 52, 0.08), transparent 72%),
+      radial-gradient(ellipse 55% 28% at 85% 8%, rgba(6, 75, 43, 0.05), transparent 60%);
   }
   .dark .internal-page-shell {
+    --primary: #10B981;
+    --brand: #10B981;
+    --brand-strong: #34D399;
+    --brand-soft: rgba(8, 102, 52, 0.24);
+    --ring: #10B981;
+    --surface-subtle: #0F1A14;
+    --foreground: #F8FAFC;
     background-image:
-      radial-gradient(ellipse 80% 40% at 50% 0%, rgba(16, 185, 129, 0.10), transparent 70%),
-      radial-gradient(ellipse 60% 30% at 85% 10%, rgba(245, 158, 11, 0.05), transparent 60%);
+      radial-gradient(ellipse 80% 42% at 50% 0%, rgba(16, 185, 129, 0.12), transparent 72%),
+      radial-gradient(ellipse 55% 28% at 85% 8%, rgba(8, 102, 52, 0.14), transparent 60%);
   }
   .internal-horizon-line {
     position: absolute;
     inset-inline: 0;
     top: 0;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(5, 150, 105, 0.3), rgba(217, 119, 6, 0.25), transparent);
+    height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(8, 102, 52, 0.45), rgba(6, 75, 43, 0.35), transparent);
     pointer-events: none;
     z-index: 1;
   }
   .dark .internal-horizon-line {
-    background: linear-gradient(90deg, transparent, rgba(16, 185, 129, 0.4), rgba(245, 158, 11, 0.3), transparent);
+    background: linear-gradient(90deg, transparent, rgba(16, 185, 129, 0.5), rgba(8, 102, 52, 0.35), transparent);
   }
 }
 
@@ -435,4 +533,154 @@
 .product-rail-dense article h3 {
   font-size: 0.8125rem;
   line-height: 1.6;
+}
+
+/* ===== Phase 12.42 — Homepage-Only Logo-Driven Identity & Ambient Experience ===== */
+/* Strictly scoped to .homepage-experience; never affects admin, dashboard, auth, or other public pages. */
+.homepage-experience {
+  --hp-brand-green: #086634;
+  --hp-brand-deep: #064B2B;
+  --hp-brand-dark: #033A22;
+  --hp-brand-soft: #EAF4EE;
+  --hp-brand-surface: #F4F8F5;
+  --hp-tech-black: #080B09;
+  --hp-charcoal: #202923;
+  --hp-muted: #68736C;
+
+  --primary: #086634;
+  --brand: #086634;
+  --brand-strong: #064B2B;
+  --brand-soft: #EAF4EE;
+  --ring: #086634;
+  --surface-subtle: #F4F8F5;
+  --foreground: #080B09;
+  --card-foreground: #080B09;
+  --muted-foreground: #68736C;
+}
+
+.dark .homepage-experience {
+  --hp-brand-green: #10B981;
+  --hp-brand-deep: #086634;
+  --hp-brand-dark: #033A22;
+  --hp-brand-soft: rgba(8, 102, 52, 0.24);
+  --hp-brand-surface: #0F1A14;
+  --hp-tech-black: #080B09;
+  --hp-charcoal: #16221B;
+  --hp-muted: #94A3B8;
+
+  --primary: #10B981;
+  --brand: #086634;
+  --brand-strong: #34D399;
+  --brand-soft: rgba(8, 102, 52, 0.24);
+  --ring: #10B981;
+  --surface-subtle: #0F1A14;
+  --foreground: #F8FAFC;
+  --card-foreground: #F8FAFC;
+  --muted-foreground: #94A3B8;
+}
+
+@keyframes hpAmbientDrift {
+  0%, 100% {
+    opacity: 0.82;
+    scale: 1;
+  }
+  50% {
+    opacity: 1;
+    scale: 1.045;
+  }
+}
+
+@keyframes hpHeroFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -7px, 0);
+  }
+}
+
+.hp-ambient-orb-1 {
+  background: radial-gradient(
+    circle at center,
+    rgba(8, 102, 52, 0.16) 0%,
+    rgba(6, 75, 43, 0.08) 42%,
+    transparent 72%
+  );
+  filter: blur(56px);
+  transform: translate3d(0, calc(var(--hp-scroll-y, 0px) * -0.055), 0);
+  animation: hpAmbientDrift 14s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.hp-ambient-orb-2 {
+  background: radial-gradient(
+    circle at center,
+    rgba(6, 75, 43, 0.12) 0%,
+    rgba(8, 102, 52, 0.05) 48%,
+    transparent 74%
+  );
+  filter: blur(64px);
+  transform: translate3d(0, calc(var(--hp-scroll-y, 0px) * 0.04), 0);
+  animation: hpAmbientDrift 18s ease-in-out infinite reverse;
+  will-change: transform, opacity;
+}
+
+.hp-ambient-orb-3 {
+  background: radial-gradient(
+    circle at center,
+    rgba(8, 102, 52, 0.10) 0%,
+    rgba(217, 119, 6, 0.04) 44%,
+    transparent 72%
+  );
+  filter: blur(72px);
+  transform: translate3d(0, calc(var(--hp-scroll-y, 0px) * -0.03), 0);
+  will-change: transform;
+}
+
+.dark .hp-ambient-orb-1 {
+  background: radial-gradient(
+    circle at center,
+    rgba(16, 185, 129, 0.18) 0%,
+    rgba(8, 102, 52, 0.10) 45%,
+    transparent 72%
+  );
+}
+
+.dark .hp-ambient-orb-2 {
+  background: radial-gradient(
+    circle at center,
+    rgba(8, 102, 52, 0.16) 0%,
+    rgba(16, 185, 129, 0.06) 48%,
+    transparent 74%
+  );
+}
+
+.hp-hero-showcase-aura {
+  background:
+    radial-gradient(ellipse 68% 58% at 50% 45%, rgba(8, 102, 52, 0.22), transparent 72%),
+    radial-gradient(ellipse 52% 42% at 30% 25%, rgba(6, 75, 43, 0.14), transparent 70%),
+    radial-gradient(ellipse 46% 36% at 75% 75%, rgba(217, 119, 6, 0.08), transparent 70%);
+  filter: blur(22px);
+}
+
+.dark .hp-hero-showcase-aura {
+  background:
+    radial-gradient(ellipse 68% 58% at 50% 45%, rgba(16, 185, 129, 0.22), transparent 72%),
+    radial-gradient(ellipse 52% 42% at 30% 25%, rgba(8, 102, 52, 0.18), transparent 70%),
+    radial-gradient(ellipse 46% 36% at 75% 75%, rgba(245, 158, 11, 0.10), transparent 70%);
+}
+
+.hp-hero-float {
+  animation: hpHeroFloat 7.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hp-ambient-orb-1,
+  .hp-ambient-orb-2,
+  .hp-ambient-orb-3,
+  .hp-hero-float {
+    animation: none !important;
+    transform: none !important;
+  }
 }

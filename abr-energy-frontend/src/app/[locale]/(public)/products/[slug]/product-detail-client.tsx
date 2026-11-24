@@ -1,14 +1,12 @@
 'use client';
 import { useMemo } from 'react';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
-import { ArrowLeft, Phone } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, FileText, Layers, Phone, Star } from 'lucide-react';
 import type { AxiosError } from 'axios';
 import { useLocale } from '@/i18n';
 import { usePublicProduct, usePublicProductCategories } from '@/hooks/use-api';
-import { InternalPageShell, PageLoading } from '@/components/shared';
+import { InternalPageShell, PageLoading, FallbackLanguageBanner } from '@/components/shared';
 import { ErrorState, NotFoundState } from '@/components/shared/states';
-import { ScrollReveal } from '@/components/home/ScrollReveal';
 import { sanitizeHtml } from '@/lib/sanitize';
 import {
   ProductAttributes,
@@ -65,10 +63,6 @@ function ProductJsonLd({ product }: { product: ProductDetail }) {
 
 export function ProductDetailClient({ slug, previewProduct }: { slug: string; previewProduct?: ProductDetail | null }) {
   const { t } = useLocale();
-  // Phase 8.2 — saved-state preview: when `previewProduct` is provided the
-  // public fetch is disabled and the SAME rendering below consumes the
-  // token-gated preview payload (public ProductDetailSerializer — no admin
-  // fields). The normal public path (`previewProduct` undefined) is untouched.
   const isPreview = previewProduct !== undefined;
   const { data, isLoading, isError, error, refetch } = usePublicProduct(slug, { enabled: !isPreview });
   const product = (isPreview ? previewProduct : (data as ProductDetail | undefined)) as ProductDetail | undefined;
@@ -153,147 +147,175 @@ export function ProductDetailClient({ slug, previewProduct }: { slug: string; pr
   return (
     <InternalPageShell>
       <ProductJsonLd product={product} />
-      {/* Hero */}
-      <section className="relative overflow-hidden pb-8 pt-6 sm:pb-10 sm:pt-8">
-        <div className="container-page relative z-10 flex flex-col gap-8">
-          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
-            <ProductBreadcrumbs
-              trail={[
-                { label: t('products.home_crumb'), href: '/' },
-                { label: t('products.title'), href: '/products' },
-                { label: t('products.categories_crumb'), href: '/products/category' },
-                ...categoryCrumbs,
-                { label: product.title },
-              ]}
-            />
-          </motion.div>
 
-          <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
-            <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6 }}>
+      {/* Product Engineering Hero */}
+      <section className="border-b border-border bg-surface-subtle/75 pb-10 pt-6 tech-grid-bg sm:pb-12 sm:pt-8">
+        <div className="container-page flex flex-col gap-6">
+          <ProductBreadcrumbs
+            trail={[
+              { label: t('products.home_crumb'), href: '/' },
+              { label: t('products.title'), href: '/products' },
+              { label: t('products.categories_crumb'), href: '/products/category' },
+              ...categoryCrumbs,
+              { label: product.title },
+            ]}
+          />
+
+          <FallbackLanguageBanner isFallback={product.is_fallback} />
+
+          <div className="grid items-start gap-8 lg:grid-cols-12 lg:gap-10">
+            <div className="lg:col-span-7">
               <ProductGallery images={product.images ?? []} productTitle={product.title} />
-            </motion.div>
+            </div>
 
-            <motion.div
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.1 }}
-              className="flex flex-col gap-4"
-            >
-              {product.is_featured && (
-                <span className="inline-flex w-fit items-center rounded-full bg-amber-500/15 border border-amber-500/25 px-3 py-1 text-xs font-medium text-amber-700 dark:text-amber-300">
-                  {t('products.featured_badge')}
+            <div className="flex flex-col gap-5 lg:col-span-5">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/25 bg-brand-soft px-3 py-1 text-xs font-semibold text-primary">
+                  <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden />
+                  AbarEnergy
                 </span>
-              )}
-              <h1 className="font-heading text-3xl font-bold tracking-tight text-foreground md:text-5xl">{product.title}</h1>
+                {product.is_featured && (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/15 px-2.5 py-1 text-xs font-semibold text-amber-700 dark:text-amber-300">
+                    <Star className="h-3 w-3" aria-hidden />
+                    {t('products.featured_badge')}
+                  </span>
+                )}
+              </div>
+
+              <h1 dir="auto" className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl md:text-4xl">
+                {product.title}
+              </h1>
+
               {product.short_description && (
-                <p className="text-base leading-8 text-muted-foreground">{product.short_description}</p>
+                <p dir="auto" className="text-sm leading-7 text-muted-foreground sm:text-base">
+                  {product.short_description}
+                </p>
               )}
-              <dl className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
-                <div className="flex items-center gap-2">
-                  <dt className="text-muted-foreground">{t('products.sku_label')}:</dt>
-                  <dd className="font-medium text-foreground" dir="ltr">{product.sku}</dd>
+
+              {/* Engineering Identity Strip */}
+              <dl className="grid grid-cols-1 gap-3 rounded-xl border border-border bg-card p-4 shadow-xs sm:grid-cols-2">
+                <div className="flex flex-col gap-1">
+                  <dt className="text-xs font-medium text-muted-foreground">{t('products.sku_label')}</dt>
+                  <dd className="font-mono text-sm font-bold text-foreground tabular-nums-tech" dir="ltr">
+                    {product.sku}
+                  </dd>
                 </div>
                 {categoryTitle && (
-                  <div className="flex items-center gap-2">
-                    <dt className="text-muted-foreground">{t('products.category_label')}:</dt>
-                    <dd>
+                  <div className="flex flex-col gap-1">
+                    <dt className="text-xs font-medium text-muted-foreground">{t('products.category_label')}</dt>
+                    <dd className="flex items-center gap-1.5 text-sm font-semibold">
+                      <Layers className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden />
                       {categorySlug ? (
-                        <Link href={`/products/category/${categorySlug}`} className="font-medium text-primary hover:underline">
+                        <Link href={`/products/category/${categorySlug}`} className="text-primary hover:underline">
                           {categoryTitle}
                         </Link>
                       ) : (
-                        <span className="font-medium text-foreground">{categoryTitle}</span>
+                        <span className="text-foreground">{categoryTitle}</span>
                       )}
                     </dd>
                   </div>
                 )}
               </dl>
-              <div className="rounded-2xl border border-border/80 bg-card p-5 shadow-xs dark:border-white/10 dark:bg-card/70">
+
+              {/* Pricing Card */}
+              <div className="card-engineering border-s-4 border-s-primary p-5">
                 <ProductPrice price={product.price} size="lg" tone="light" />
               </div>
-              <div className="flex flex-wrap gap-3">
+
+              {/* Action Buttons */}
+              <div className="flex flex-wrap gap-3 pt-1">
                 <Link
                   href="/contact"
-                  className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow-md shadow-primary/15 transition hover:bg-brand-strong active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-primary"
+                  className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-xs transition hover:bg-brand-strong focus-visible:outline-2 focus-visible:outline-primary sm:flex-initial"
                 >
                   {t('products.cta_consult')}
                   <ArrowLeft className="h-4 w-4 rtl:rotate-0 rotate-180" aria-hidden />
                 </Link>
                 <Link
                   href="/contact"
-                  className="inline-flex items-center gap-2 rounded-xl border border-border/80 bg-background px-5 py-3 text-sm font-medium text-foreground transition hover:bg-muted focus-visible:outline-2 focus-visible:outline-primary"
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-border bg-card px-5 text-sm font-semibold text-foreground transition hover:border-primary/40 hover:bg-brand-soft hover:text-primary focus-visible:outline-2 focus-visible:outline-primary"
                 >
                   <Phone className="h-4 w-4" aria-hidden />
                   {t('products.cta_contact')}
                 </Link>
               </div>
-            </motion.div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Content */}
-      <section className="pb-20 sm:pb-28 md:pb-36">
+      {/* Scannable Technical Content */}
+      <section className="section-padding">
         <div className="container-page flex flex-col gap-10">
           {(descriptionHtml || featuresHtml) && (
-            <ScrollReveal variant="slide-up">
-              <div className="grid gap-6 lg:grid-cols-2">
-                {descriptionHtml && (
-                  <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-xs dark:border-white/10 dark:bg-card/70">
-                    <h2 className="font-heading mb-3 text-xl font-bold text-foreground">{t('products.description_title')}</h2>
-                    <div
-                      className="prose prose-neutral dark:prose-invert max-w-none text-sm leading-8 text-muted-foreground"
-                      dangerouslySetInnerHTML={{ __html: descriptionHtml }}
-                    />
+            <div className={descriptionHtml && featuresHtml ? 'grid gap-6 lg:grid-cols-2' : 'grid gap-6'}>
+              {descriptionHtml && (
+                <div className="card-engineering overflow-hidden">
+                  <div className="flex items-center gap-2.5 border-b border-border bg-surface-subtle px-6 py-4">
+                    <FileText className="h-4.5 w-4.5 text-primary" aria-hidden />
+                    <h2 className="font-heading text-lg font-bold text-foreground">{t('products.description_title')}</h2>
                   </div>
-                )}
-                {featuresHtml && (
-                  <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-xs dark:border-white/10 dark:bg-card/70">
-                    <h2 className="font-heading mb-3 text-xl font-bold text-foreground">{t('products.features_title')}</h2>
-                    <div
-                      className="prose prose-neutral dark:prose-invert max-w-none text-sm leading-8 text-muted-foreground"
-                      dangerouslySetInnerHTML={{ __html: featuresHtml }}
-                    />
+                  <div
+                    dir="auto"
+                    className="prose prose-neutral dark:prose-invert max-w-none p-6 text-sm leading-8 text-muted-foreground"
+                    dangerouslySetInnerHTML={{ __html: descriptionHtml }}
+                  />
+                </div>
+              )}
+              {featuresHtml && (
+                <div className="card-engineering overflow-hidden">
+                  <div className="flex items-center gap-2.5 border-b border-border bg-surface-subtle px-6 py-4">
+                    <CheckCircle2 className="h-4.5 w-4.5 text-primary" aria-hidden />
+                    <h2 className="font-heading text-lg font-bold text-foreground">{t('products.features_title')}</h2>
                   </div>
-                )}
-              </div>
-            </ScrollReveal>
+                  <div
+                    dir="auto"
+                    className="prose prose-neutral dark:prose-invert max-w-none p-6 text-sm leading-8 text-muted-foreground"
+                    dangerouslySetInnerHTML={{ __html: featuresHtml }}
+                  />
+                </div>
+              )}
+            </div>
           )}
 
-          <ScrollReveal variant="slide-up">
-            <ProductSpecifications specs={product.specifications ?? []} />
-          </ScrollReveal>
-          <ScrollReveal variant="slide-up">
-            <ProductAttributes values={product.attribute_values ?? []} />
-          </ScrollReveal>
-          <ScrollReveal variant="slide-up">
-            <ProductDocuments documents={product.documents ?? []} />
-          </ScrollReveal>
-          <ScrollReveal variant="slide-up">
-            <RelatedProducts items={product.related ?? []} />
-          </ScrollReveal>
+          <ProductSpecifications specs={product.specifications ?? []} />
+          <ProductAttributes values={product.attribute_values ?? []} />
+          <ProductDocuments documents={product.documents ?? []} />
+          <RelatedProducts items={product.related ?? []} />
 
-          {/* CTA */}
-          <ScrollReveal variant="scale">
-            <div className="relative overflow-hidden rounded-2xl border border-border/80 bg-card/60 p-8 text-center shadow-xs md:p-12 dark:border-white/10 dark:bg-card/40">
-              <h2 className="font-heading text-2xl font-bold text-foreground md:text-3xl">{t('products.cta_title')}</h2>
-              <p className="mx-auto mt-3 max-w-xl text-sm leading-7 text-muted-foreground">{t('products.cta_desc')}</p>
+          {/* Industrial Obsidian CTA */}
+          <div className="relative overflow-hidden rounded-2xl border border-primary/30 bg-[#080B09] p-8 text-center text-white shadow-sm md:p-12">
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-0 opacity-60"
+              style={{
+                background:
+                  'radial-gradient(ellipse 70% 60% at 50% 0%, rgba(16, 185, 129, 0.18), transparent 70%)',
+              }}
+            />
+            <div className="relative z-10">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-300">
+                AbarEnergy Engineering Desk
+              </span>
+              <h2 className="font-heading mt-4 text-2xl font-bold md:text-3xl">{t('products.cta_title')}</h2>
+              <p className="mx-auto mt-3 max-w-xl text-sm leading-7 text-neutral-300">{t('products.cta_desc')}</p>
               <div className="mt-6 flex flex-wrap justify-center gap-3">
                 <Link
                   href="/contact"
-                  className="inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-md shadow-primary/15 transition hover:bg-brand-strong active:scale-[0.98]"
+                  className="inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-6 text-sm font-semibold text-primary-foreground transition hover:bg-brand-strong"
                 >
                   {t('products.cta_consult')}
+                  <ArrowLeft className="h-4 w-4 rtl:rotate-0 rotate-180" aria-hidden />
                 </Link>
                 <Link
                   href="/products"
-                  className="inline-flex items-center gap-2 rounded-xl border border-border/80 bg-background px-6 py-3 text-sm font-medium text-foreground transition hover:bg-muted"
+                  className="inline-flex h-11 items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-6 text-sm font-medium text-white transition hover:bg-white/15"
                 >
                   {t('products.all_products')}
                 </Link>
               </div>
             </div>
-          </ScrollReveal>
+          </div>
         </div>
       </section>
     </InternalPageShell>

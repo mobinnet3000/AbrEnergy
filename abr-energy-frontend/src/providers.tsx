@@ -51,7 +51,14 @@ export function Providers({ children }: { children: React.ReactNode }) {
       <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
         <AuthInitializer>
           {children}
-          <Toaster position="top-right" richColors closeButton />
+          <Toaster
+            position="top-right"
+            richColors
+            closeButton
+            toastOptions={{
+              className: 'border border-primary/20 backdrop-blur-md shadow-lg rounded-xl',
+            }}
+          />
         </AuthInitializer>
       </ThemeProvider>
     </QueryClientProvider>

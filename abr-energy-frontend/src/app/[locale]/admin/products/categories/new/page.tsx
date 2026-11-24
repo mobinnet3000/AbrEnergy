@@ -9,6 +9,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Badge } from '@/components/ui/badge';
 import { PageHeader } from '@/components/shared';
 import { RichTextEditor } from '@/components/shared/rich-text-editor';
 import { MediaUpload } from '@/components/shared/media-upload';
@@ -18,6 +20,7 @@ import { useDirtyNavigationGuard } from '@/hooks/use-dirty-navigation-guard';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { flattenNormalizedError, normalizeApiError, summarizeNormalizedError } from '@/lib/api-errors';
 import { useLocale } from '@/i18n';
+import type { ProductCategoryWritePayload } from '@/types';
 
 const ROBOT_OPTIONS = [
   { value: 'index_follow', label: 'Index, Follow' },
@@ -26,11 +29,28 @@ const ROBOT_OPTIONS = [
   { value: 'noindex_nofollow', label: 'No Index, No Follow' },
 ];
 
+interface CategoryTranslationFields {
+  title: string;
+  slug: string;
+  description: string;
+  content: string;
+}
+
+type CategoryTranslationMap = Record<'fa' | 'en' | 'ar', CategoryTranslationFields>;
+
+const LANGUAGES = [
+  { code: 'fa', label: 'فارسی', dir: 'rtl' },
+  { code: 'en', label: 'English', dir: 'ltr' },
+  { code: 'ar', label: 'العربية', dir: 'rtl' },
+] as const;
+type LangCode = (typeof LANGUAGES)[number]['code'];
+
 interface FormState {
   title: string;
   slug: string;
   description: string;
   content: string;
+  translations: CategoryTranslationMap;
   parent: string;
   sort_order: number;
   is_active: boolean;
@@ -47,8 +67,16 @@ interface FormState {
   og_image_url: string;
 }
 
+const emptyTranslations: CategoryTranslationMap = {
+  fa: { title: '', slug: '', description: '', content: '' },
+  en: { title: '', slug: '', description: '', content: '' },
+  ar: { title: '', slug: '', description: '', content: '' },
+};
+
 const emptyForm: FormState = {
-  title: '', slug: '', description: '', content: '', parent: '', sort_order: 0,
+  title: '', slug: '', description: '', content: '',
+  translations: emptyTranslations,
+  parent: '', sort_order: 0,
   is_active: true, is_featured: false, cover_id: '', cover_url: '',
   seo_title: '', seo_description: '', canonical_url: '', robots: 'index_follow',
   og_title: '', og_description: '', og_image_id: '', og_image_url: '',
@@ -72,7 +100,44 @@ export default function NewCategoryPage() {
     parent: search.get('parent') || '',
   }));
   const [dirty, setDirty] = useState(false);
-  const set = <K extends keyof FormState>(key: K, val: FormState[K]) => { setForm((p) => ({ ...p, [key]: val })); setDirty(true); };
+  const [activeLang, setActiveLang] = useState<LangCode>('fa');
+
+  const set = <K extends keyof FormState>(key: K, val: FormState[K]) => {
+    setForm((p) => {
+      const patch: Partial<FormState> = { [key]: val };
+      if (key === 'title' || key === 'slug' || key === 'description' || key === 'content') {
+        patch.translations = {
+          ...p.translations,
+          fa: { ...p.translations.fa, [key]: val as string },
+        };
+      }
+      return { ...p, ...patch };
+    });
+    setDirty(true);
+  };
+
+  const setTransField = (lang: LangCode, field: keyof CategoryTranslationFields, value: string) => {
+    setForm((p) => {
+      const updatedLang = { ...p.translations[lang], [field]: value };
+      const updatedTr = { ...p.translations, [lang]: updatedLang };
+      const patch: Partial<FormState> = { translations: updatedTr };
+      if (lang === 'fa') {
+        (patch as Record<string, unknown>)[field] = value;
+      }
+      return { ...p, ...patch };
+    });
+    setDirty(true);
+  };
+
+  const completion = useMemo(() => {
+    const tr = form.translations;
+    return {
+      fa: !!(tr?.fa?.title && tr.fa.title.trim()),
+      en: !!(tr?.en?.title && tr.en.title.trim()),
+      ar: !!(tr?.ar?.title && tr.ar.title.trim()),
+    };
+  }, [form.translations]);
+
   // Phase 8.5 (BUG-06) — normalized save-error summary (inline + toast).
   // Separate state: error branches never touch the form, so failed saves
   // keep the form dirty by construction.
@@ -90,22 +155,40 @@ export default function NewCategoryPage() {
   const [createdId, setCreatedId] = useState<string | null>(null);
   const isPending = createMut.isPending || updateMut.isPending;
 
-  const buildPayload = () => ({
-    translations: { fa: { title: form.title.trim(), slug: form.slug || undefined, description: form.description, content: form.content } },
-    slug: form.slug || form.title.trim(),
-    parent: form.parent || null,
-    sort_order: form.sort_order,
-    is_active: form.is_active,
-    is_featured: form.is_featured,
-    cover: form.cover_id || null,
-    seo_title: form.seo_title,
-    seo_description: form.seo_description,
-    canonical_url: form.canonical_url,
-    robots: form.robots,
-    og_title: form.og_title,
-    og_description: form.og_description,
-    og_image: form.og_image_id || null,
-  });
+  const buildPayload = (): ProductCategoryWritePayload => {
+    const translationsPayload: ProductCategoryWritePayload['translations'] = {};
+    for (const locale of ['fa', 'en', 'ar'] as const) {
+      const loc = form.translations?.[locale];
+      const title = (loc?.title ?? (locale === 'fa' ? form.title : '')).trim();
+      const slug = (loc?.slug ?? (locale === 'fa' ? form.slug : '')).trim();
+      const desc = loc?.description ?? (locale === 'fa' ? form.description : '');
+      const content = loc?.content ?? (locale === 'fa' ? form.content : '');
+      if (locale === 'fa' || title || slug || desc || content) {
+        translationsPayload[locale] = {
+          title: title || (locale === 'fa' ? form.title.trim() : ''),
+          ...(slug ? { slug } : {}),
+          description: desc,
+          content: content,
+        };
+      }
+    }
+    return {
+      translations: translationsPayload,
+      slug: form.slug || form.title.trim(),
+      parent: form.parent || null,
+      sort_order: form.sort_order,
+      is_active: form.is_active,
+      is_featured: form.is_featured,
+      cover: form.cover_id || null,
+      seo_title: form.seo_title,
+      seo_description: form.seo_description,
+      canonical_url: form.canonical_url,
+      robots: form.robots,
+      og_title: form.og_title,
+      og_description: form.og_description,
+      og_image: form.og_image_id || null,
+    };
+  };
 
   // Phase 8.5 (BUG-06): one shared normalization path. Nested backend
   // errors surface with field context instead of a bare generic toast.
@@ -202,31 +285,87 @@ export default function NewCategoryPage() {
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-6 items-start">
         <div className="space-y-6">
           <Card>
-            <CardHeader><CardTitle>{t('admin.main_info')}</CardTitle></CardHeader>
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle>{t('admin.main_info')}</CardTitle>
+            </CardHeader>
             <CardContent className="space-y-4">
-              <div>
-                <label className="text-sm font-medium mb-1 block">{t('admin.title_fa')} *</label>
-                <Input
-                  value={form.title}
-                  onChange={(e) => set('title', e.target.value)}
-                  dir="auto"
-                  aria-invalid={saveErrors.length > 0}
-                  aria-describedby={saveErrors.length > 0 ? 'cms-form-errors' : undefined}
-                />
-              </div>
-              <div>
-                <label className="text-sm font-medium mb-1 block">{t('admin.slug_field')}</label>
-                <Input value={form.slug} onChange={(e) => set('slug', e.target.value)} dir="ltr" />
-                <p className="text-xs text-muted-foreground mt-1">{t('admin.slug_hint')}</p>
-              </div>
-              <div>
-                <label className="text-sm font-medium mb-1 block">{t('admin.short_desc_fa')}</label>
-                <Textarea value={form.description} onChange={(e) => set('description', e.target.value)} dir="auto" />
-              </div>
-              <div>
-                <label className="text-sm font-medium mb-1 block">{t('admin.full_content_fa')}</label>
-                <RichTextEditor content={form.content} onChange={(html) => set('content', html)} dir="rtl" />
-              </div>
+              <Tabs value={activeLang} onValueChange={(v) => setActiveLang(v as LangCode)} className="w-full">
+                <TabsList className="grid w-full grid-cols-3 mb-4">
+                  {LANGUAGES.map((lang) => (
+                    <TabsTrigger key={lang.code} value={lang.code} className="flex items-center gap-2">
+                      <span>{lang.label}</span>
+                      <Badge
+                        variant={completion[lang.code] ? 'default' : 'secondary'}
+                        className="text-[10px] px-1.5 py-0 h-4"
+                      >
+                        {completion[lang.code] ? t('common.complete') || 'کامل' : t('common.missing') || 'بدون ترجمه'}
+                      </Badge>
+                    </TabsTrigger>
+                  ))}
+                </TabsList>
+
+                {LANGUAGES.map((lang) => {
+                  const loc = form.translations?.[lang.code] ?? {
+                    title: lang.code === 'fa' ? form.title : '',
+                    slug: lang.code === 'fa' ? form.slug : '',
+                    description: lang.code === 'fa' ? form.description : '',
+                    content: lang.code === 'fa' ? form.content : '',
+                  };
+                  const isFa = lang.code === 'fa';
+                  return (
+                    <TabsContent key={lang.code} value={lang.code} className="space-y-4 mt-0">
+                      <div>
+                        <label className="text-sm font-medium mb-1 block">
+                          {t('admin.title_label')} ({lang.label}) {isFa ? '*' : ''}
+                        </label>
+                        <Input
+                          value={loc.title}
+                          onChange={(e) => setTransField(lang.code, 'title', e.target.value)}
+                          dir={lang.dir}
+                          placeholder={isFa ? 'نام دسته‌بندی...' : `Category title in ${lang.label}...`}
+                          aria-invalid={isFa && saveErrors.length > 0}
+                          aria-describedby={isFa && saveErrors.length > 0 ? 'cms-form-errors' : undefined}
+                        />
+                      </div>
+                      <div>
+                        <label className="text-sm font-medium mb-1 block">
+                          {t('admin.slug')} ({lang.label})
+                        </label>
+                        <Input
+                          value={loc.slug}
+                          onChange={(e) => setTransField(lang.code, 'slug', e.target.value)}
+                          dir="ltr"
+                          placeholder="category-slug"
+                        />
+                        <p className="text-xs text-muted-foreground mt-1">{t('admin.slug_hint')}</p>
+                      </div>
+                      <div>
+                        <label className="text-sm font-medium mb-1 block">
+                          {t('admin.short_description')} ({lang.label})
+                        </label>
+                        <Textarea
+                          value={loc.description}
+                          onChange={(e) => setTransField(lang.code, 'description', e.target.value)}
+                          dir={lang.dir}
+                          rows={2}
+                          placeholder={isFa ? 'توضیح کوتاه...' : `Short description in ${lang.label}...`}
+                        />
+                      </div>
+                      <div>
+                        <label className="text-sm font-medium mb-1 block">
+                          {t('admin.content')} ({lang.label})
+                        </label>
+                        <RichTextEditor
+                          content={loc.content}
+                          onChange={(html) => setTransField(lang.code, 'content', html)}
+                          dir={lang.dir}
+                          placeholder={`Content in ${lang.label}...`}
+                        />
+                      </div>
+                    </TabsContent>
+                  );
+                })}
+              </Tabs>
             </CardContent>
           </Card>
           <Card>

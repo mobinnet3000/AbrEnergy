@@ -4,11 +4,11 @@ import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Sun, Loader2 } from 'lucide-react';
+import { CheckCircle2, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from '@/components/ui/form';
+import { AuthSplitShell } from '@/components/auth/auth-split-shell';
 import { toast } from 'sonner';
 import axiosInstance from '@/api/axios';
 import { useLocale } from '@/i18n';
@@ -21,7 +21,10 @@ export default function ForgotPasswordPage() {
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
 
-  const form = useForm<ForgotForm>({ resolver: zodResolver(forgotSchema), defaultValues: { email: '' } });
+  const form = useForm<ForgotForm>({
+    resolver: zodResolver(forgotSchema),
+    defaultValues: { email: '' },
+  });
 
   const onSubmit = async (data: ForgotForm) => {
     setLoading(true);
@@ -37,37 +40,48 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="min-h-[80vh] flex items-center justify-center p-4">
-      <Card className="w-full max-w-md">
-        <CardHeader className="text-center">
-          <Sun className="h-12 w-12 mx-auto mb-2 text-green-600" />
-          <CardTitle className="text-2xl">{t('auth.forgot_title')}</CardTitle>
-          <CardDescription>{t('auth.forgot_subtitle')}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          {sent ? (
-            <div className="text-center space-y-4">
-              <p className="text-sm text-muted-foreground">{t('auth.forgot_sent')}</p>
-              <Link href="/login" className="text-sm text-green-600 hover:underline">{t('common.back')} to {t('common.login')}</Link>
-            </div>
-          ) : (
-            <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                <FormField control={form.control} name="email" render={({ field }) => (
-                  <FormItem><FormLabel>{t('auth.email_label')}</FormLabel><FormControl><Input type="email" placeholder="your@email.com" {...field} /></FormControl><FormMessage /></FormItem>
-                )} />
-                <Button type="submit" className="w-full" disabled={loading}>
-                  {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : t('auth.forgot_cta')}
-                </Button>
-              </form>
-            </Form>
-          )}
-          <p className="text-center text-sm text-muted-foreground mt-6">
-            {t('auth.has_account')}{' '}
-            <Link href="/login" className="text-green-600 hover:underline">{t('auth.login_cta')}</Link>
-          </p>
-        </CardContent>
-      </Card>
-    </div>
+    <AuthSplitShell
+      title={t('auth.forgot_title')}
+      subtitle={t('auth.forgot_subtitle')}
+      footer={
+        <p className="text-center text-sm text-muted-foreground">
+          {t('auth.has_account')}{' '}
+          <Link href="/login" className="font-semibold text-primary hover:underline">
+            {t('auth.login_cta')}
+          </Link>
+        </p>
+      }
+    >
+      {sent ? (
+        <div className="space-y-4 rounded-lg border border-primary/20 bg-brand-soft p-6 text-center">
+          <CheckCircle2 className="mx-auto h-10 w-10 text-primary" aria-hidden />
+          <p className="text-sm font-medium text-foreground">{t('auth.forgot_sent')}</p>
+          <Link href="/login" className="inline-block text-sm font-semibold text-primary hover:underline">
+            {t('auth.login_cta')}
+          </Link>
+        </div>
+      ) : (
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <FormField
+              control={form.control}
+              name="email"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t('auth.email_label')}</FormLabel>
+                  <FormControl>
+                    <Input type="email" dir="ltr" placeholder="your@email.com" className="h-10" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <Button type="submit" className="h-10 w-full font-semibold" disabled={loading}>
+              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : t('auth.forgot_cta')}
+            </Button>
+          </form>
+        </Form>
+      )}
+    </AuthSplitShell>
   );
 }

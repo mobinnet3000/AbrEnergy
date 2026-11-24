@@ -1,0 +1,111 @@
+[
+  {
+    "route": "/fa",
+    "viewport": "desktop-1440",
+    "lang": "fa",
+    "dir": "rtl",
+    "horizontalOverflow": false,
+    "scrollWidth": 1440,
+    "innerWidth": 1440,
+    "hasHeader": true,
+    "hasFooter": true,
+    "brandText": "ابر انرژی",
+    "headerHeight": 67
+  },
+  {
+    "route": "/fa",
+    "viewport": "mobile-390",
+    "lang": "fa",
+    "dir": "rtl",
+    "horizontalOverflow": false,
+    "scrollWidth": 390,
+    "innerWidth": 390,
+    "brandText": "ابر انرژی"
+  },
+  {
+    "route": "/en",
+    "viewport": "desktop-1440",
+    "lang": "en",
+    "dir": "ltr",
+    "horizontalOverflow": false,
+    "scrollWidth": 1440,
+    "innerWidth": 1440,
+    "hasHeader": true,
+    "hasFooter": true,
+    "brandText": "AbarEnergy",
+    "headerHeight": 67
+  },
+  {
+    "route": "/en",
+    "viewport": "mobile-390",
+    "lang": "en",
+    "dir": "ltr",
+    "horizontalOverflow": false,
+    "scrollWidth": 390,
+    "innerWidth": 390,
+    "brandText": "AbarEnergy"
+  },
+  {
+    "route": "/ar",
+    "viewport": "desktop-1440",
+    "lang": "ar",
+    "dir": "rtl",
+    "horizontalOverflow": false,
+    "scrollWidth": 1440,
+    "innerWidth": 1440,
+    "hasHeader": true,
+    "hasFooter": true,
+    "brandText": "أبر إنيرجي",
+    "headerHeight": 67
+  },
+  {
+    "route": "/ar",
+    "viewport": "mobile-390",
+    "lang": "ar",
+    "dir": "rtl",
+    "horizontalOverflow": false,
+    "scrollWidth": 390,
+    "innerWidth": 390,
+    "brandText": "أبر إنيرجي"
+  },
+  {
+    "route": "/fa/admin",
+    "viewport": "desktop",
+    "url": "/fa/admin",
+    "horizontalOverflow": false,
+    "hasPublicHeader": false,
+    "hasPublicFooter": false,
+    "hasAdminShell": true,
+    "brandText": "ابر انرژی"
+  },
+  {
+    "route": "/fa/admin",
+    "viewport": "mobile",
+    "url": "/fa/admin",
+    "horizontalOverflow": false,
+    "hasPublicHeader": false,
+    "hasPublicFooter": false,
+    "hasAdminShell": true,
+    "brandText": "ابر انرژی"
+  },
+  {
+    "route": "/fa/dashboard",
+    "viewport": "desktop",
+    "url": "/fa/dashboard",
+    "horizontalOverflow": false,
+    "hasPublicHeader": false,
+    "hasPublicFooter": false,
+    "hasDashboardShell": true,
+    "brandText": "ابر انرژی"
+  },
+  {
+    "route": "/fa/dashboard",
+    "viewport": "mobile",
+    "url": "/fa/dashboard",
+    "horizontalOverflow": false,
+    "hasPublicHeader": false,
+    "hasPublicFooter": false,
+    "hasDashboardShell": true,
+    "brandText": "ابر انرژی"
+  }
+]

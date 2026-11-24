@@ -35,11 +35,12 @@
     ".next-build-check-baseline/types/**/*.ts",
     ".next-build-p1224/types/**/*.ts",
     ".next-build-p1226/types/**/*.ts",
+    ".next-build-p1227/types/**/*.ts",
     ".next-build/types/**/*.ts",
     ".next/dev/types/**/*.ts",
     ".next/types/**/*.ts",
     "next-env.d.ts",
-    ".next-build-p1227/types/**/*.ts"
+    ".next-qa/types/**/*.ts"
   ],
   "exclude": [
     "node_modules"
