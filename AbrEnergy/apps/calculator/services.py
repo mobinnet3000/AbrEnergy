@@ -31,6 +31,7 @@ provided by the project owner:
 All calculations use Decimal arithmetic for engineering precision.
 """
 
+import math
 from decimal import Decimal, ROUND_HALF_UP
 from typing import Any, Dict, List, Tuple
 
@@ -38,6 +39,9 @@ from typing import Any, Dict, List, Tuple
 # Owner-mandated constants
 SOLAR_PERFORMANCE_COEFFICIENT = Decimal("0.76")
 BATTERY_SAFETY_COEFFICIENT = Decimal("1.25")
+DEFAULT_PANEL_RATED_POWER_W = Decimal("620.00")
+# Technical protective upper bound (abuse/DoS/overflow guard, not a permanent business rule)
+MAX_APPLIANCE_QUANTITY = 1000
 
 BATTERY_NOMINAL_VOLTAGES = {
     "lithium": Decimal("48"),
@@ -129,14 +133,21 @@ def calculate_total_daily_energy(
         item_energy_wh = calculate_appliance_energy(power_w, qty, usage_hours)
         item_energy_kwh = quantize_2(item_energy_wh / Decimal("1000"))
 
-        processed.append({
+        entry: Dict[str, Any] = {
             "name": name,
             "power_w": quantize_2(power_w),
             "quantity": qty,
             "usage_hours": quantize_2(usage_hours),
             "energy_wh": item_energy_wh,
             "energy_kwh": item_energy_kwh,
-        })
+        }
+        if item.get("appliance_id") is not None:
+            entry["appliance_id"] = str(item["appliance_id"])
+            entry["variant_id"] = str(item["variant_id"]) if item.get("variant_id") is not None else None
+            entry["is_custom"] = False
+        elif item.get("is_custom"):
+            entry["is_custom"] = True
+        processed.append(entry)
         total_wh += item_energy_wh
 
     total_wh_quant = quantize_2(total_wh)
@@ -150,9 +161,62 @@ def calculate_total_daily_energy(
     }
 
 
+def calculate_panel_sizing(
+    required_panel_power_w: Decimal,
+    panel_rated_power_w: Decimal = DEFAULT_PANEL_RATED_POWER_W,
+    panel_model_name: str = "AE-620M",
+    panel_name: str = "پنل مونوکریستال ۶۲۰ وات AbarEnergy",
+    panel_brand: str = "AbarEnergy",
+) -> Dict[str, Any]:
+    """
+    Calculate required number of solar panels and actual installed array capacity (Phase 16).
+
+    Formula:
+        Panel Count = ceil(P / Panel Rated Power)
+        Actual Array Capacity (W) = Panel Count × Panel Rated Power
+        Actual Array Capacity (kW) = Actual Array Capacity (W) / 1000
+
+    Validation:
+        required_panel_power_w > 0
+        panel_rated_power_w > 0
+    """
+    p_dec = to_decimal(required_panel_power_w)
+    prated_dec = to_decimal(panel_rated_power_w)
+
+    if p_dec <= Decimal("0"):
+        raise ValueError("Required solar array power must be greater than 0.")
+    if prated_dec <= Decimal("0"):
+        raise ValueError("Panel rated power must be greater than 0 Watts.")
+
+    panel_count = int(math.ceil(p_dec / prated_dec))
+    actual_array_w = Decimal(panel_count) * prated_dec
+    actual_array_w_quant = quantize_2(actual_array_w)
+    actual_array_kw_quant = quantize_2(actual_array_w / Decimal("1000"))
+
+    breakdown_text = (
+        f"تعداد پنل = ceil({p_dec:.2f} W / {prated_dec:.0f} W) = {panel_count} عدد | "
+        f"ظرفیت واقعی آرایه: {actual_array_w_quant} W ({actual_array_kw_quant} kW)"
+    )
+
+    return {
+        "panel_count": panel_count,
+        "panel_rated_power_w": quantize_2(prated_dec),
+        "panel_model_name": panel_model_name,
+        "panel_name": panel_name,
+        "panel_brand": panel_brand,
+        "actual_array_capacity_w": actual_array_w_quant,
+        "actual_array_capacity_kw": actual_array_kw_quant,
+        "panel_breakdown": breakdown_text,
+    }
+
+
 def calculate_solar_panel_capacity(
     total_energy_wh: Decimal,
     psh: Decimal,
+    panel_rated_power_w: Decimal = DEFAULT_PANEL_RATED_POWER_W,
+    panel_model_name: str = "AE-620M",
+    panel_name: str = "پنل مونوکریستال ۶۲۰ وات AbarEnergy",
+    panel_brand: str = "AbarEnergy",
 ) -> Dict[str, Any]:
     """
     Calculate required solar panel array capacity.
@@ -186,6 +250,14 @@ def calculate_solar_panel_capacity(
         f"= {power_w_quant} W ({power_kw_quant} kW)"
     )
 
+    panel_sizing = calculate_panel_sizing(
+        required_panel_power_w=power_w,
+        panel_rated_power_w=panel_rated_power_w,
+        panel_model_name=panel_model_name,
+        panel_name=panel_name,
+        panel_brand=panel_brand,
+    )
+
     return {
         "formula": "P = E / (PSH × 0.76)",
         "coefficient": float(SOLAR_PERFORMANCE_COEFFICIENT),
@@ -193,6 +265,15 @@ def calculate_solar_panel_capacity(
         "required_panel_power_w": power_w_quant,
         "required_panel_power_kw": power_kw_quant,
         "breakdown": breakdown_text,
+        # Panel recommendations (Phase 16)
+        "panel_count": panel_sizing["panel_count"],
+        "panel_rated_power_w": panel_sizing["panel_rated_power_w"],
+        "panel_model_name": panel_sizing["panel_model_name"],
+        "panel_name": panel_sizing["panel_name"],
+        "panel_brand": panel_sizing["panel_brand"],
+        "actual_array_capacity_w": panel_sizing["actual_array_capacity_w"],
+        "actual_array_capacity_kw": panel_sizing["actual_array_capacity_kw"],
+        "panel_breakdown": panel_sizing["panel_breakdown"],
     }
 
 
@@ -259,14 +340,22 @@ def calculate_solar_system(
     psh: Decimal,
     autonomy_days: Decimal,
     battery_type: str,
+    panel_rated_power_w: Decimal = DEFAULT_PANEL_RATED_POWER_W,
+    panel_model_name: str = "AE-620M",
+    panel_name: str = "پنل مونوکریستال ۶۲۰ وات AbarEnergy",
+    panel_brand: str = "AbarEnergy",
 ) -> Dict[str, Any]:
     """
-    Master calculation function aggregating load entry, solar sizing and battery storage.
+    Master calculation function aggregating load entry, solar sizing, panel recommendations, and battery storage.
     """
     energy_results = calculate_total_daily_energy(appliances)
     solar_results = calculate_solar_panel_capacity(
         energy_results["total_energy_wh"],
         psh,
+        panel_rated_power_w=panel_rated_power_w,
+        panel_model_name=panel_model_name,
+        panel_name=panel_name,
+        panel_brand=panel_brand,
     )
     battery_results = calculate_battery_capacity(
         energy_results["total_energy_wh"],
@@ -279,6 +368,7 @@ def calculate_solar_system(
         "Autonomy duration D is interpreted in full or partial days.",
         "Solar array sizing uses owner formula P = E / (PSH × 0.76) with P in Watts.",
         "Nominal system voltage is strictly 48 V for Lithium and 12 V for Lead-acid.",
+        "Panel count is sized using ceil(P / Panel Rated Power) based on standard 620W reference panel.",
         "Engineering calculations are based on provisional owner rules pending final sign-off.",
     ]
 

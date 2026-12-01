@@ -2,7 +2,7 @@
 
 ## Reporting a Vulnerability
 
-We take the security of AbrEnergy seriously. If you discover a security vulnerability, please **do not** open a public issue. Instead, send a private report to:
+We take the security of AbarEnergy seriously. If you discover a security vulnerability, please **do not** open a public issue. Instead, send a private report to:
 
 **Email:** dev@abrenv.com
 

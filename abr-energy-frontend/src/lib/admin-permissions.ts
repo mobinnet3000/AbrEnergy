@@ -124,6 +124,18 @@ export function canViewActivityLog(role?: UserRole | null): boolean {
   return ['super_admin', 'website_admin', 'analyst'].includes(role);
 }
 
+export const ANALYTICS_VIEWER_ROLES: UserRole[] = [
+  'super_admin',
+  'website_admin',
+  'analyst',
+  'engineer',
+];
+
+export function canViewAnalytics(role?: UserRole | null): boolean {
+  if (!role) return false;
+  return ANALYTICS_VIEWER_ROLES.includes(role);
+}
+
 export function isReadOnlyAnalyst(role?: UserRole | null): boolean {
   return role === 'analyst';
 }

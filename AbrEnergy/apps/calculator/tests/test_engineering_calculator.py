@@ -219,8 +219,8 @@ class TestCalculatorAPIEndpoints:
         url = reverse("calculator:solar-calculate")
         payload = {
             "appliances": [
-                {"name": "Fridge", "power_w": 120, "quantity": 1, "usage_hours": 24},
-                {"name": "LEDs", "power_w": 15, "quantity": 6, "usage_hours": 5},
+                {"is_custom": True, "name": "Fridge", "power_w": 120, "quantity": 1, "usage_hours": 24},
+                {"is_custom": True, "name": "LEDs", "power_w": 15, "quantity": 6, "usage_hours": 5},
             ],
             "psh": 5.0,
             "autonomy_days": 1.0,
@@ -241,7 +241,7 @@ class TestCalculatorAPIEndpoints:
         url = reverse("calculator:solar-calculate")
         payload = {
             "appliances": [
-                {"name": "Fan", "power_w": 60, "quantity": 2, "usage_hours": 8},
+                {"is_custom": True, "name": "Fan", "power_w": 60, "quantity": 2, "usage_hours": 8},
             ],
             "psh": 4.5,
             "autonomy_days": 2.0,
@@ -266,7 +266,7 @@ class TestCalculatorAPIEndpoints:
 
         # Invalid usage hours (> 24)
         bad_payload_2 = {
-            "appliances": [{"name": "A", "power_w": 100, "quantity": 1, "usage_hours": 25}],
+            "appliances": [{"is_custom": True, "name": "A", "power_w": 100, "quantity": 1, "usage_hours": 25}],
             "psh": 5.0,
             "autonomy_days": 1.0,
             "battery_type": "lithium",
@@ -278,7 +278,7 @@ class TestCalculatorAPIEndpoints:
         url = reverse("calculator:solar-pdf")
         payload = {
             "appliances": [
-                {"name": "Router", "power_w": 20, "quantity": 1, "usage_hours": 24},
+                {"is_custom": True, "name": "Router", "power_w": 20, "quantity": 1, "usage_hours": 24},
             ],
             "psh": 5.2,
             "autonomy_days": 1.0,

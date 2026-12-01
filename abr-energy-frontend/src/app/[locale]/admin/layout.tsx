@@ -8,7 +8,7 @@ import {
   LayoutDashboard, Users, FileText, Wrench, FolderKanban, MessageSquare,
   Image, Activity, Bell, LogOut, Menu, X, Package, FolderTree, Tags, Settings,
   Home, ExternalLink, SearchCheck, PanelLeftClose, PanelLeftOpen, ChevronRight,
-  Zap, Sun,
+  Zap, Sun, Award, BarChart3,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -22,6 +22,7 @@ import { canAccessAdminShell, canViewAdminItem } from '@/lib/admin-permissions';
 
 const sectionIcons: Record<string, typeof LayoutDashboard> = {
   '/admin': LayoutDashboard,
+  '/admin/analytics': BarChart3,
   '/admin/users': Users,
   '/admin/articles': FileText,
   '/admin/services': Wrench,
@@ -34,6 +35,8 @@ const sectionIcons: Record<string, typeof LayoutDashboard> = {
   '/admin/tags': Tags,
   '/admin/appliances': Zap,
   '/admin/zones': Sun,
+  '/admin/panels': Sun,
+  '/admin/achievements': Award,
   '/admin/products/categories': FolderTree,
   '/admin/products': Package,
   '/admin/content/homepage': Home,

@@ -100,7 +100,7 @@ function Select<Value = string, Multiple extends boolean | undefined = false>({
 
   return (
     <SelectItemRegistryContext.Provider value={contextValue}>
-      <SelectPrimitive.Root value={value} defaultValue={defaultValue} {...(props as SelectPrimitive.Root.Props<Value, Multiple>)}>
+      <SelectPrimitive.Root modal={false} value={value} defaultValue={defaultValue} {...(props as SelectPrimitive.Root.Props<Value, Multiple>)}>
         {children}
       </SelectPrimitive.Root>
     </SelectItemRegistryContext.Provider>

@@ -1,0 +1,26 @@
+{
+  "timestamp": "2026-11-25T12:41:04.933Z",
+  "checks": {
+    "anonymousLocalStorage": {
+      "keys": [
+        "locale"
+      ],
+      "hasAccess": false,
+      "hasRefresh": false,
+      "hasLegacyAnonId": false
+    },
+    "anonCookieHttpOnly": true,
+    "authLocalStorage": {
+      "hasAccess": false,
+      "hasRefresh": false,
+      "hasSessionHint": "1",
+      "hasLegacyAnonId": false
+    },
+    "isolationPdfStatus": 404,
+    "isolationCardStatus": 403,
+    "csrfFailureStatus": 403,
+    "refreshStatus": 200,
+    "accountDeletionStatus": 200,
+    "postDeletionMeStatus": 401
+  }
+}

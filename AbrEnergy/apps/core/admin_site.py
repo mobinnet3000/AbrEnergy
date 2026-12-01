@@ -10,8 +10,8 @@ from apps.contacts.models import ContactRequest
 
 
 class AbrEnergyAdminSite(AdminSite):
-    site_title = _("AbrEnergy Admin")
-    site_header = _("AbrEnergy Admin Panel")
+    site_title = _("AbarEnergy Admin")
+    site_header = _("AbarEnergy Admin Panel")
     index_title = _("Dashboard")
 
     def index(self, request, extra_context=None):

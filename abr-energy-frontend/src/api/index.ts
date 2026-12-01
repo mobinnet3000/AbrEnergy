@@ -1,4 +1,5 @@
 import axiosInstance from './axios';
+import { useAuthStore } from '@/stores/auth-store';
 import type {
   User, LoginResponse, RegisterInput, LoginInput,
 } from '@/types';
@@ -14,13 +15,8 @@ export const authApi = {
     return res.data;
   },
 
-  logout: async (refresh: string): Promise<void> => {
-    await axiosInstance.post('/auth/logout/', { refresh });
-  },
-
-  refresh: async (refresh: string): Promise<{ access: string; refresh?: string }> => {
-    const res = await axiosInstance.post('/auth/refresh/', { refresh });
-    return res.data;
+  logout: async (): Promise<void> => {
+    await axiosInstance.post('/auth/logout/', {});
   },
 
   getMe: async (): Promise<User> => {
@@ -35,6 +31,7 @@ export const authApi = {
 
   changePassword: async (old_password: string, new_password: string): Promise<void> => {
     await axiosInstance.post('/auth/password-change/', { old_password, new_password });
+    useAuthStore.getState().clearAuth();
   },
 };
 

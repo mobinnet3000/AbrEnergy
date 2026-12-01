@@ -79,7 +79,7 @@ export function AuthSplitShell({
               ? 'سامانه یکپارچه مهندسی و خدمات خورشیدی ابر انرژی'
               : locale === 'ar'
                 ? 'منصة أبر إنيرجي المتكاملة للهندسة والخدمات الشمسية'
-                : 'AbrEnergy Integrated Solar Engineering Portal'}
+                : 'AbarEnergy Integrated Solar Engineering Portal'}
           </h2>
 
           <div className="mt-8 space-y-4">

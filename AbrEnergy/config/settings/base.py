@@ -143,7 +143,7 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 # REST Framework
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
-        "rest_framework_simplejwt.authentication.JWTAuthentication",
+        "apps.users.authentication.CookieJWTAuthentication",
     ),
     # Phase 12.14 — the deployment reaches Django through exactly one trusted
     # reverse proxy (nginx, docker-compose.prod.yml). Without this, DRF's
@@ -173,6 +173,13 @@ REST_FRAMEWORK = {
         "auth_anon": "10/minute",
         "auth_user": "30/minute",
         "inquiry_anon": "5/minute",
+        "card_public_anon": "60/minute",
+        "card_public_user": "60/minute",
+        "card_action_anon": "15/minute",
+        "card_action_user": "15/minute",
+        "card_read_anon": "60/minute",
+        "card_read_user": "60/minute",
+        "analytics_export": "10/minute",
     },
     "EXCEPTION_HANDLER": "apps.core.exceptions.custom_exception_handler",
     "DATETIME_FORMAT": "%Y-%m-%d %H:%M:%S",
@@ -193,7 +200,7 @@ SIMPLE_JWT = {
 
 # Spectacular (Swagger)
 SPECTACULAR_SETTINGS = {
-    "TITLE": "AbrEnergy API",
+    "TITLE": "AbarEnergy API",
     "DESCRIPTION": "Professional Solar Energy Company API",
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
@@ -208,22 +215,31 @@ CORS_ALLOWED_ORIGINS = config(
     default="http://localhost:3000,http://localhost:3001",
     cast=Csv(),
 )
+from corsheaders.defaults import default_headers
+
 CORS_ALLOW_CREDENTIALS = True
-CORS_EXPOSE_HEADERS = ["Content-Type", "Authorization"]
+CORS_ALLOW_HEADERS = [
+    *default_headers,
+]
+CORS_EXPOSE_HEADERS = ["Content-Type"]
 
 # CSRF
 CSRF_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_HTTPONLY = True
 CSRF_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_DOMAIN = config("CSRF_COOKIE_DOMAIN", default=None)
 CSRF_TRUSTED_ORIGINS = config(
     "CSRF_TRUSTED_ORIGINS",
     default="http://localhost:3000,http://localhost:3001",
     cast=Csv(),
 )
-# Sessions
+# Sessions & Auth Cookies
 SESSION_COOKIE_SECURE = not DEBUG
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"
+SESSION_COOKIE_DOMAIN = config("SESSION_COOKIE_DOMAIN", default=None)
+AUTH_COOKIE_DOMAIN = config("AUTH_COOKIE_DOMAIN", default=None)
+ANON_SESSION_TTL_DAYS = config("ANON_SESSION_TTL_DAYS", default=30, cast=int)
 
 # Security Headers
 SECURE_BROWSER_XSS_FILTER = True
@@ -254,7 +270,7 @@ VERSATILEIMAGEFIELD_SETTINGS = {
 
 # Site Settings
 SITE_URL = config("SITE_URL", default="http://localhost:8000")
-SITE_NAME = config("SITE_NAME", default="AbrEnergy")
+SITE_NAME = config("SITE_NAME", default="AbarEnergy")
 
 # Pagination defaults
 STANDARD_PAGE_SIZE = 20

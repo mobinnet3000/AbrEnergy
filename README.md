@@ -1,6 +1,6 @@
 <div align="center">
   <br />
-  <h1>⚡ AbrEnergy</h1>
+  <h1>⚡ AbarEnergy</h1>
   <p><strong>Production-Grade Solar Energy Platform</strong></p>
   <p>
     <img src="https://img.shields.io/badge/Next.js-15.5-000000?style=flat-square&logo=next.js" alt="Next.js 15" />
@@ -48,7 +48,7 @@ It features a multilingual CMS (Persian / Arabic / English), JWT authentication,
 
 ## 📖 Overview
 
-**AbrEnergy** is a complete web platform for a solar energy company. It serves both **public visitors** (homepage, services, projects, articles, calculator, gallery) and **internal staff** (admin panel with full CRUD for all content types).
+**AbarEnergy** is a complete web platform for a solar energy company. It serves both **public visitors** (homepage, services, projects, articles, calculator, gallery) and **internal staff** (admin panel with full CRUD for all content types).
 
 ### Target Audience
 

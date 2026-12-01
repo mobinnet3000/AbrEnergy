@@ -173,6 +173,7 @@
   }
   html {
     @apply scroll-smooth;
+    scroll-padding-top: 5rem;
   }
   /* Typography hierarchy — Persian-first scale (Vazirmatn), generous
      line-height for joined script. H1 is strictly >= H2 across all viewports. */
@@ -683,4 +684,13 @@
     animation: none !important;
     transform: none !important;
   }
+}
+
+button,
+input,
+select,
+textarea,
+[role="button"],
+[role="combobox"] {
+  scroll-margin-top: 6rem;
 }

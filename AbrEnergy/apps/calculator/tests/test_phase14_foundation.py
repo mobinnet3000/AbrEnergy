@@ -361,8 +361,8 @@ class TestPublicAPIAndCompatibility:
         url = reverse("calculator:solar-calculate")
         payload = {
             "appliances": [
-                {"name": "یخچال", "power_w": "150.00", "quantity": 1, "usage_hours": "24.00"},
-                {"name": "روشنایی", "power_w": "15.00", "quantity": 8, "usage_hours": "6.00"},
+                {"is_custom": True, "name": "یخچال", "power_w": "150.00", "quantity": 1, "usage_hours": "24.00"},
+                {"is_custom": True, "name": "روشنایی", "power_w": "15.00", "quantity": 8, "usage_hours": "6.00"},
             ],
             "psh": "5.50",
             "autonomy_days": "1.00",

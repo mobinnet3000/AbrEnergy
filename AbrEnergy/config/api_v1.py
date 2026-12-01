@@ -48,6 +48,7 @@ urlpatterns = [
     path("admin/products/", include("apps.products.api.v1.urls.admin_urls")),
     path("admin/product-categories/", include("apps.products.api.v1.urls.admin_category_urls")),
     path("admin/calculator/history/", include("apps.calculator.api.v1.urls.admin_urls")),
+    path("admin/analytics/", include("apps.calculator.api.v1.urls.analytics_urls")),
     path("admin/site-config/", include("apps.core.api.v1.urls.admin_site_urls")),
     path("admin/seo/", include("apps.core.api.v1.urls.seo_urls")),
     path("admin/homepage/", include("apps.homepage.api.v1.urls.admin_urls")),

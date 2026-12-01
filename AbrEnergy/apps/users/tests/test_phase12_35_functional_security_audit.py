@@ -41,10 +41,19 @@ class TestPhase1235AuthenticationAudit:
         })
         assert res.status_code == 200
         data = res.json()
-        assert "access" in data
-        assert "refresh" in data
+        assert "access" not in data
+        assert "refresh" not in data
+        assert "abarenergy_access_token" in res.cookies
+        assert "abarenergy_refresh_token" in res.cookies
         assert data["user"]["email"] == "admin@audit.com"
         assert data["user"]["role"] == UserRole.SUPER_ADMIN
+
+        # Legacy /auth/token/ endpoint is disabled
+        legacy_res = client.post("/api/v1/auth/token/", {
+            "email": "admin@audit.com",
+            "password": "CorrectPassword123!",
+        })
+        assert legacy_res.status_code == 404
 
     def test_login_invalid_credentials_fails_securely(self, make_user):
         make_user(UserRole.CUSTOMER, email="cust@audit.com", password="CorrectPassword123!")
@@ -73,27 +82,30 @@ class TestPhase1235AuthenticationAudit:
             "password": "Password123!",
         })
         assert login_res.status_code == 200
-        initial_refresh = login_res.json()["refresh"]
+        initial_refresh = login_res.cookies["abarenergy_refresh_token"].value
 
-        # Refresh token rotates refresh token
-        ref_res = client.post("/api/v1/auth/refresh/", {"refresh": initial_refresh})
+        # Refresh token rotates refresh cookie without returning raw JWTs in JSON
+        ref_res = client.post("/api/v1/auth/refresh/", {}, format="json")
         assert ref_res.status_code == 200
-        new_access = ref_res.json()["access"]
-        new_refresh = ref_res.json().get("refresh", initial_refresh)
-        assert new_access
+        assert "access" not in ref_res.json()
+        assert "refresh" not in ref_res.json()
+        rotated_refresh = ref_res.cookies["abarenergy_refresh_token"].value
+        assert rotated_refresh
 
-        # Old refresh token is already blacklisted due to ROTATE_REFRESH_TOKENS
-        old_ref_res = client.post("/api/v1/auth/refresh/", {"refresh": initial_refresh})
+        # Old refresh cookie is already blacklisted due to ROTATE_REFRESH_TOKENS
+        replay_client = APIClient()
+        replay_client.cookies["abarenergy_refresh_token"] = initial_refresh
+        old_ref_res = replay_client.post("/api/v1/auth/refresh/", {}, format="json")
         assert old_ref_res.status_code == 401
 
-        # Authenticated logout with the active rotated refresh token
-        client.credentials(HTTP_AUTHORIZATION=f"Bearer {new_access}")
-        logout_res = client.post("/api/v1/auth/logout/", {"refresh": new_refresh})
+        # Cookie logout blacklists the active rotated refresh cookie
+        logout_res = client.post("/api/v1/auth/logout/", {}, format="json")
         assert logout_res.status_code == 200
 
-        # Attempt to use blacklisted rotated refresh token fails
-        client.credentials()  # clear credentials
-        reuse_res = client.post("/api/v1/auth/refresh/", {"refresh": new_refresh})
+        # Attempt to use blacklisted rotated refresh cookie fails
+        reuse_client = APIClient()
+        reuse_client.cookies["abarenergy_refresh_token"] = rotated_refresh
+        reuse_res = reuse_client.post("/api/v1/auth/refresh/", {}, format="json")
         assert reuse_res.status_code == 401
 
 

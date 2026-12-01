@@ -1,17 +1,28 @@
 import { create } from 'zustand';
-import type { User, AuthTokens } from '@/types';
+import type { User } from '@/types';
+
+const clearCsrfCache = () => {
+  import('@/api/axios')
+    .then((mod) => {
+      if (typeof mod.resetCsrfTokenCache === 'function') {
+        mod.resetCsrfTokenCache();
+      }
+    })
+    .catch(() => {});
+};
 
 export type AuthStatus = 'idle' | 'initializing' | 'authenticated' | 'unauthenticated';
 
+const SESSION_HINT_KEY = 'abarenergy_has_session';
+
 interface AuthState {
   user: User | null;
-  tokens: AuthTokens | null;
   isAuthenticated: boolean;
   isInitializing: boolean;
   status: AuthStatus;
-  setAuth: (user: User, tokens: AuthTokens) => void;
+  setAuth: (user: User) => void;
   setUser: (user: User) => void;
-  setTokens: (tokens: AuthTokens) => void;
+  clearAuth: () => void;
   logout: () => void;
   initialize: () => Promise<void>;
 }
@@ -20,42 +31,44 @@ let initPromise: Promise<void> | null = null;
 
 export const useAuthStore = create<AuthState>((set) => ({
   user: null,
-  tokens: null,
   isAuthenticated: false,
   isInitializing: true,
   status: 'idle',
 
-  setAuth: (user, tokens) => {
+  setAuth: (user) => {
     if (typeof window !== 'undefined') {
-      localStorage.setItem('access_token', tokens.access);
-      localStorage.setItem('refresh_token', tokens.refresh);
+      // Tokens are stored in HttpOnly cookies by the backend; never persist JWTs in localStorage.
+      localStorage.removeItem('access_token');
+      localStorage.removeItem('refresh_token');
+      localStorage.setItem(SESSION_HINT_KEY, '1');
+      clearCsrfCache();
     }
-    set({ user, tokens, isAuthenticated: true, isInitializing: false, status: 'authenticated' });
+    set({ user, isAuthenticated: true, isInitializing: false, status: 'authenticated' });
   },
 
   setUser: (user) => set({ user }),
 
-  setTokens: (tokens) => {
+  clearAuth: () => {
     if (typeof window !== 'undefined') {
-      localStorage.setItem('access_token', tokens.access);
-      localStorage.setItem('refresh_token', tokens.refresh);
+      localStorage.removeItem('access_token');
+      localStorage.removeItem('refresh_token');
+      localStorage.removeItem(SESSION_HINT_KEY);
+      clearCsrfCache();
     }
-    set({ tokens, isAuthenticated: true, isInitializing: false, status: 'authenticated' });
+    set({ user: null, isAuthenticated: false, isInitializing: false, status: 'unauthenticated' });
   },
 
   logout: () => {
-    let refresh: string | null = null;
     if (typeof window !== 'undefined') {
-      refresh = localStorage.getItem('refresh_token');
       localStorage.removeItem('access_token');
       localStorage.removeItem('refresh_token');
+      localStorage.removeItem(SESSION_HINT_KEY);
+      clearCsrfCache();
     }
-    set({ user: null, tokens: null, isAuthenticated: false, isInitializing: false, status: 'unauthenticated' });
-    if (refresh) {
-      import('@/api/axios').then(({ default: ax }) => {
-        ax.post('/auth/logout/', { refresh }).catch(() => {});
-      });
-    }
+    set({ user: null, isAuthenticated: false, isInitializing: false, status: 'unauthenticated' });
+    import('@/api/axios').then(({ default: ax }) => {
+      ax.post('/auth/logout/', {}).catch(() => {});
+    });
   },
 
   initialize: () => {
@@ -63,8 +76,8 @@ export const useAuthStore = create<AuthState>((set) => ({
     if (typeof window === 'undefined') {
       return Promise.resolve();
     }
-    const access = localStorage.getItem('access_token');
-    if (!access) {
+    const hasSession = localStorage.getItem(SESSION_HINT_KEY) === '1';
+    if (!hasSession) {
       set({ isInitializing: false, status: 'unauthenticated' });
       return Promise.resolve();
     }
@@ -72,10 +85,8 @@ export const useAuthStore = create<AuthState>((set) => ({
     initPromise = import('@/api/axios')
       .then(({ default: ax }) => ax.get('/users/me/'))
       .then((res) => {
-        const refresh = localStorage.getItem('refresh_token') || '';
         set({
           user: res.data,
-          tokens: { access, refresh },
           isAuthenticated: true,
           isInitializing: false,
           status: 'authenticated',
@@ -84,9 +95,9 @@ export const useAuthStore = create<AuthState>((set) => ({
       .catch(() => {
         localStorage.removeItem('access_token');
         localStorage.removeItem('refresh_token');
+        localStorage.removeItem(SESSION_HINT_KEY);
         set({
           user: null,
-          tokens: null,
           isAuthenticated: false,
           isInitializing: false,
           status: 'unauthenticated',

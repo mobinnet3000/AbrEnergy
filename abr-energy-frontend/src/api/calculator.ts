@@ -4,6 +4,8 @@ export interface ApplianceCategoryItem {
   id: string;
   name: string;
   name_en?: string;
+  name_ar?: string;
+  localized_name?: string;
   slug: string;
   icon?: string;
   image?: string | null;
@@ -16,11 +18,17 @@ export interface ApplianceVariantItem {
   id: string;
   appliance: string;
   appliance_name?: string;
+  localized_appliance_name?: string;
+  category_id?: string;
+  category_name?: string;
   name: string;
   name_en?: string;
+  name_ar?: string;
+  localized_name?: string;
   model_identifier?: string;
   power_w: number | null;
   default_daily_hours: number | null;
+  default_quantity?: number;
   min_daily_hours?: number | null;
   max_daily_hours?: number | null;
   image?: string | null;
@@ -39,13 +47,18 @@ export interface ApplianceItem {
   category_name?: string;
   subcategory?: string;
   effective_category: string;
+  localized_category_name?: string;
   name: string;
   name_en?: string;
+  name_ar?: string;
+  localized_name?: string;
   description?: string;
   image?: string | null;
   image_url?: string;
+  icon?: string;
   default_power_w: number | null;
   default_daily_hours: number | null;
+  default_quantity?: number;
   min_daily_hours?: number | null;
   max_daily_hours?: number | null;
   model_or_variant?: string;
@@ -122,6 +135,26 @@ export interface CityImportStats {
   rejected_count: number;
   total_provinces: number;
   total_cities: number;
+}
+
+export interface SolarPanelItem {
+  id: string;
+  name: string;
+  name_en?: string;
+  name_ar?: string;
+  localized_name?: string;
+  model_name: string;
+  brand: string;
+  rated_power_w: number;
+  description?: string;
+  efficiency_pct?: number | null;
+  product?: string | null;
+  product_sku?: string;
+  is_active: boolean;
+  is_default: boolean;
+  display_order: number;
+  created_at?: string;
+  updated_at?: string;
 }
 
 // ==============================================================================
@@ -244,6 +277,35 @@ export const adminCalculatorApi = {
     const res = await axiosInstance.post('/calculator/admin/cities/import-excel/', options || {});
     return res.data;
   },
+
+  // Solar Panels (Phase 16)
+  listPanels: async (params?: Record<string, string | number | boolean>) => {
+    const res = await axiosInstance.get('/calculator/admin/panels/', { params });
+    return res.data;
+  },
+  getPanel: async (id: string): Promise<SolarPanelItem> => {
+    const res = await axiosInstance.get(`/calculator/admin/panels/${id}/`);
+    return res.data;
+  },
+  createPanel: async (data: Partial<SolarPanelItem>): Promise<SolarPanelItem> => {
+    const res = await axiosInstance.post('/calculator/admin/panels/', data);
+    return res.data;
+  },
+  updatePanel: async (id: string, data: Partial<SolarPanelItem>): Promise<SolarPanelItem> => {
+    const res = await axiosInstance.patch(`/calculator/admin/panels/${id}/`, data);
+    return res.data;
+  },
+  deletePanel: async (id: string): Promise<void> => {
+    await axiosInstance.delete(`/calculator/admin/panels/${id}/`);
+  },
+  togglePanelActive: async (id: string): Promise<{ id: string; is_active: boolean; message: string }> => {
+    const res = await axiosInstance.post(`/calculator/admin/panels/${id}/toggle-active/`);
+    return res.data;
+  },
+  setPanelDefault: async (id: string): Promise<{ id: string; is_default: boolean; is_active: boolean; message: string }> => {
+    const res = await axiosInstance.post(`/calculator/admin/panels/${id}/set-default/`);
+    return res.data;
+  },
 };
 
 // ==============================================================================
@@ -253,6 +315,10 @@ export const adminCalculatorApi = {
 export const publicCalculatorCatalogApi = {
   getAppliances: async (): Promise<{ count: number; results: ApplianceItem[] }> => {
     const res = await axiosInstance.get('/calculator/catalog/appliances/');
+    return res.data;
+  },
+  getCategories: async (): Promise<{ count: number; results: ApplianceCategoryItem[] }> => {
+    const res = await axiosInstance.get('/calculator/catalog/categories/');
     return res.data;
   },
   getProvinces: async (): Promise<{ count: number; results: ProvinceItem[] }> => {
@@ -266,5 +332,214 @@ export const publicCalculatorCatalogApi = {
   getZones: async (): Promise<{ count: number; results: SolarZoneItem[] }> => {
     const res = await axiosInstance.get('/calculator/catalog/zones/');
     return res.data;
+  },
+  getPanels: async (): Promise<{ count: number; results: SolarPanelItem[] }> => {
+    const res = await axiosInstance.get('/calculator/catalog/panels/');
+    return res.data;
+  },
+};
+
+// ==============================================================================
+// Phase 18: Energy Card & Gamification Types and API Methods
+// ==============================================================================
+
+export interface AchievementItem {
+  id: string;
+  code: string;
+  title_fa: string;
+  title_en: string;
+  title_ar: string;
+  description_fa: string;
+  description_en: string;
+  description_ar: string;
+  icon: string;
+  category: string;
+  points: number;
+  display_order: number;
+  is_active?: boolean;
+  unlocked?: boolean;
+  unlocked_at?: string | null;
+}
+
+export interface EnvironmentalMetricsStatus {
+  available: boolean;
+  status?: 'VERIFIED' | 'PROVISIONAL' | 'UNAVAILABLE' | string;
+  is_verified?: boolean;
+  reference_tree_species?: string;
+  reference_tree_age_years?: number;
+  annual_co2_avoided_kg?: number | null;
+  tree_equivalent_annual?: number | null;
+  co2_emission_factor_kg_per_kwh?: number | null;
+  annual_co2_absorption_kg?: number | null;
+  source_title?: string;
+  doi?: string;
+  methodology?: string;
+  geographical_scope?: string;
+  valid_from?: string | null;
+  version?: string;
+  uncertainty?: Record<string, unknown>;
+  reason?: string | null;
+}
+
+export interface GamificationProgress {
+  total_points: number;
+  level: number;
+  level_key: string;
+  next_level_points: number | null;
+  progress_pct: number;
+  calculations_count: number;
+  cards_created_count: number;
+  cards_shared_count: number;
+  explored_categories_count: number;
+  unlocked_count: number;
+  total_achievements: number;
+  achievements: AchievementItem[];
+  newly_unlocked?: AchievementItem[];
+  environmental_metrics: EnvironmentalMetricsStatus;
+}
+
+export interface EnergyCardOwner {
+  id: string;
+  display_name: string;
+  city: string;
+  province: string;
+  panel_count: number;
+  panel_model_name: string;
+  panel_rated_power_w: number | string;
+  actual_array_capacity_w: number | string;
+  actual_array_capacity_kw: number | string;
+  battery_type: 'lithium' | 'lead_acid' | string;
+  battery_capacity_ah: number | string;
+  battery_energy_kwh: number | string;
+  daily_consumption_wh: number | string;
+  daily_consumption_kwh: number | string;
+  psh: number | string;
+  autonomy_days: number | string;
+  calculated_at: string;
+  unlocked_achievement_codes: string[];
+  is_public: boolean;
+  has_active_share_token?: boolean;
+  active_share_token?: string | null;
+  phone_collected: boolean;
+  phone_verified: boolean;
+  phone_consent: boolean;
+  sharing_consent: boolean;
+  environmental_metrics: EnvironmentalMetricsStatus;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface PublicEnergyCard {
+  display_name: string;
+  city: string;
+  province: string;
+  panel_count: number;
+  panel_model_name: string;
+  panel_rated_power_w: number | string;
+  actual_array_capacity_w: number | string;
+  actual_array_capacity_kw: number | string;
+  battery_type: 'lithium' | 'lead_acid' | string;
+  battery_capacity_ah: number | string;
+  battery_energy_kwh: number | string;
+  daily_consumption_wh: number | string;
+  daily_consumption_kwh: number | string;
+  psh: number | string;
+  autonomy_days: number | string;
+  calculated_at: string;
+  unlocked_achievement_codes: string[];
+  unlocked_achievements: Array<{
+    code: string;
+    title_fa: string;
+    title_en: string;
+    title_ar: string;
+    icon: string;
+    points: number;
+  }>;
+  environmental_metrics: EnvironmentalMetricsStatus;
+}
+
+export const energyCardApi = {
+  createCard: async (payload: {
+    history_id: string;
+    display_name?: string;
+    province?: string;
+  }): Promise<{
+    card: EnergyCardOwner;
+    newly_unlocked: AchievementItem[];
+    gamification: GamificationProgress;
+  }> => {
+    const res = await axiosInstance.post('/calculator/cards/', payload);
+    return res.data;
+  },
+
+  getCard: async (id: string): Promise<EnergyCardOwner> => {
+    const res = await axiosInstance.get(`/calculator/cards/${id}/`);
+    return res.data;
+  },
+
+  publishCard: async (
+    id: string,
+    payload: {
+      phone_number: string;
+      phone_consent: boolean;
+      sharing_consent: boolean;
+      display_name?: string;
+    },
+  ): Promise<{
+    card: EnergyCardOwner;
+    share_token: string;
+    newly_unlocked: AchievementItem[];
+    gamification: GamificationProgress;
+  }> => {
+    const res = await axiosInstance.post(`/calculator/cards/${id}/publish/`, payload);
+    return res.data;
+  },
+
+  revokeCard: async (id: string): Promise<{ card: EnergyCardOwner }> => {
+    const res = await axiosInstance.post(`/calculator/cards/${id}/revoke/`);
+    return res.data;
+  },
+
+  regenerateToken: async (id: string): Promise<{ card: EnergyCardOwner; share_token: string }> => {
+    const res = await axiosInstance.post(`/calculator/cards/${id}/regenerate-token/`);
+    return res.data;
+  },
+
+  downloadPng: async (
+    id: string,
+    payload: { lang?: 'fa' | 'en' | 'ar'; share_token?: string } = {},
+  ): Promise<Blob> => {
+    const res = await axiosInstance.post(`/calculator/cards/${id}/download/`, payload, {
+      responseType: 'blob',
+    });
+    return res.data;
+  },
+
+  getPublicCard: async (token: string): Promise<PublicEnergyCard> => {
+    const res = await axiosInstance.get(`/calculator/cards/public/${encodeURIComponent(token)}/`);
+    return res.data;
+  },
+
+  getGamificationProgress: async (): Promise<GamificationProgress> => {
+    const res = await axiosInstance.get('/calculator/gamification/progress/');
+    return res.data;
+  },
+};
+
+export const adminAchievementsApi = {
+  list: async (): Promise<{ results?: AchievementItem[] } | AchievementItem[]> => {
+    const res = await axiosInstance.get('/calculator/admin/achievements/');
+    return res.data;
+  },
+  create: async (data: Omit<AchievementItem, 'id' | 'unlocked' | 'unlocked_at'>): Promise<AchievementItem> => {
+    const res = await axiosInstance.post('/calculator/admin/achievements/', data);
+    return res.data;
+  },
+  update: async (id: string, data: Partial<AchievementItem>): Promise<AchievementItem> => {
+    const res = await axiosInstance.patch(`/calculator/admin/achievements/${id}/`, data);
+    return res.data;
+  },
+  remove: async (id: string): Promise<void> => {
+    await axiosInstance.delete(`/calculator/admin/achievements/${id}/`);
   },
 };

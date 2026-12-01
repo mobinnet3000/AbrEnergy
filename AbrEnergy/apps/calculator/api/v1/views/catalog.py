@@ -2,7 +2,7 @@ from rest_framework import generics, permissions, status, filters
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
 from django_filters.rest_framework import DjangoFilterBackend
-from django.db.models import Count, Q
+from django.db.models import Count, Prefetch, Q
 
 from apps.calculator.models import (
     ApplianceCategory,
@@ -11,6 +11,7 @@ from apps.calculator.models import (
     SolarZone,
     Province,
     City,
+    SolarPanel,
 )
 from apps.calculator.api.v1.serializers.catalog import (
     ApplianceCategorySerializer,
@@ -20,6 +21,7 @@ from apps.calculator.api.v1.serializers.catalog import (
     ProvinceSerializer,
     CitySerializer,
     CityImportSerializer,
+    SolarPanelSerializer,
 )
 from apps.calculator.city_import_service import import_iran_cities, DEFAULT_EXCEL_PATH
 from apps.users.api.v1.permissions import IsAdminUser, IsEngineer, IsStaffOrAnalyst
@@ -49,9 +51,9 @@ class AdminApplianceListCreateView(generics.ListCreateAPIView):
     permission_classes = [permissions.IsAuthenticated, IsCalculatorAdmin]
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_fields = ["category", "is_active"]
-    search_fields = ["name", "name_en", "category_name", "subcategory", "model_or_variant"]
+    search_fields = ["name", "name_en", "name_ar", "category_name", "subcategory", "model_or_variant"]
     ordering_fields = ["display_order", "created_at", "name", "default_power_w"]
-    ordering = ["display_order", "-created_at"]
+    ordering = ["display_order", "-created_at", "id"]
 
     def get_queryset(self):
         qs = Appliance.objects.select_related("category").prefetch_related("variants")
@@ -135,7 +137,7 @@ class AdminApplianceCategoryListCreateView(generics.ListCreateAPIView):
     serializer_class = ApplianceCategorySerializer
     permission_classes = [permissions.IsAuthenticated, IsCalculatorAdmin]
     filter_backends = [filters.SearchFilter, filters.OrderingFilter]
-    search_fields = ["name", "name_en", "slug"]
+    search_fields = ["name", "name_en", "name_ar", "slug"]
     ordering = ["display_order", "name"]
 
 
@@ -155,7 +157,7 @@ class AdminSolarZoneListCreateView(generics.ListCreateAPIView):
     permission_classes = [permissions.IsAuthenticated, IsCalculatorAdmin]
     filter_backends = [filters.SearchFilter, filters.OrderingFilter]
     search_fields = ["name", "display_name", "code", "description"]
-    ordering = ["display_order", "code"]
+    ordering = ["display_order", "code", "id"]
 
 
 class AdminSolarZoneDetailView(generics.RetrieveUpdateDestroyAPIView):
@@ -185,7 +187,7 @@ class AdminCityListCreateView(generics.ListCreateAPIView):
     filterset_fields = ["province", "zone", "is_active"]
     search_fields = ["name", "name_en", "province__name"]
     ordering_fields = ["name", "province__name", "psh", "created_at"]
-    ordering = ["province__name", "name"]
+    ordering = ["province__name", "name", "id"]
 
     def get_queryset(self):
         qs = City.objects.select_related("province", "zone")
@@ -264,8 +266,25 @@ def public_appliances_catalog(request):
     """
     Public endpoint for solar calculator frontend: returns active appliances with their variants.
     """
-    appliances = Appliance.objects.filter(is_active=True).select_related("category").prefetch_related("variants")
-    serializer = ApplianceSerializer(appliances, many=True)
+    appliances = (
+        Appliance.objects.filter(is_active=True)
+        .select_related("category")
+        .prefetch_related(
+            Prefetch("variants", queryset=ApplianceVariant.objects.filter(is_active=True))
+        )
+    )
+    serializer = ApplianceSerializer(appliances, many=True, context={"request": request})
+    return Response({"count": len(serializer.data), "results": serializer.data})
+
+
+@api_view(["GET"])
+@permission_classes([permissions.AllowAny])
+def public_categories_list(request):
+    """
+    Public list of active appliance categories with display order.
+    """
+    categories = ApplianceCategory.objects.filter(is_active=True).order_by("display_order", "name")
+    serializer = ApplianceCategorySerializer(categories, many=True, context={"request": request})
     return Response({"count": len(serializer.data), "results": serializer.data})
 
 
@@ -309,4 +328,72 @@ def public_zones_list(request):
     """
     zones = SolarZone.objects.filter(is_active=True).order_by("display_order", "code")
     serializer = SolarZoneSerializer(zones, many=True)
+    return Response({"count": len(serializer.data), "results": serializer.data})
+
+
+# ==============================================================================
+# Solar Panels Management Views (Phase 16)
+# ==============================================================================
+
+class AdminSolarPanelListCreateView(generics.ListCreateAPIView):
+    queryset = SolarPanel.objects.select_related("product").all()
+    serializer_class = SolarPanelSerializer
+    permission_classes = [permissions.IsAuthenticated, IsCalculatorAdmin]
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
+    filterset_fields = ["is_active", "is_default"]
+    search_fields = ["name", "name_en", "name_ar", "model_name", "brand", "description"]
+    ordering_fields = ["display_order", "rated_power_w", "created_at", "name"]
+    ordering = ["display_order", "-rated_power_w", "name", "id"]
+
+
+class AdminSolarPanelDetailView(generics.RetrieveUpdateDestroyAPIView):
+    queryset = SolarPanel.objects.select_related("product").all()
+    serializer_class = SolarPanelSerializer
+    permission_classes = [permissions.IsAuthenticated, IsCalculatorAdmin]
+
+
+@api_view(["POST"])
+@permission_classes([permissions.IsAuthenticated, IsCalculatorAdmin])
+def toggle_panel_active(request, pk):
+    try:
+        panel = SolarPanel.objects.get(pk=pk)
+    except SolarPanel.DoesNotExist:
+        return Response({"detail": "پنل خورشیدی مورد نظر یافت نشد."}, status=status.HTTP_404_NOT_FOUND)
+
+    panel.is_active = not panel.is_active
+    panel.save(update_fields=["is_active", "updated_at"])
+    return Response({
+        "id": str(panel.id),
+        "is_active": panel.is_active,
+        "message": f"وضعیت پنل '{panel.name}' با موفقیت تغییر یافت.",
+    })
+
+
+@api_view(["POST"])
+@permission_classes([permissions.IsAuthenticated, IsCalculatorAdmin])
+def set_panel_default(request, pk):
+    try:
+        panel = SolarPanel.objects.get(pk=pk)
+    except SolarPanel.DoesNotExist:
+        return Response({"detail": "پنل خورشیدی مورد نظر یافت نشد."}, status=status.HTTP_404_NOT_FOUND)
+
+    panel.is_default = True
+    panel.is_active = True
+    panel.save()
+    return Response({
+        "id": str(panel.id),
+        "is_default": panel.is_default,
+        "is_active": panel.is_active,
+        "message": f"پنل '{panel.name}' ({panel.rated_power_w}W) به عنوان پنل پیش‌فرض محاسبه‌گر تعیین شد.",
+    })
+
+
+@api_view(["GET"])
+@permission_classes([permissions.AllowAny])
+def public_panels_list(request):
+    """
+    Public list of active solar panels for solar calculator recommendations.
+    """
+    panels = SolarPanel.objects.filter(is_active=True).order_by("display_order", "-rated_power_w", "name")
+    serializer = SolarPanelSerializer(panels, many=True, context={"request": request})
     return Response({"count": len(serializer.data), "results": serializer.data})

@@ -22,14 +22,8 @@ export interface User {
   updated_at: string;
 }
 
-export interface AuthTokens {
-  access: string;
-  refresh: string;
-}
-
 export interface LoginResponse {
   user: User;
-  tokens: AuthTokens;
 }
 
 export interface RegisterInput {
@@ -376,11 +370,43 @@ export interface DashboardStats {
   pending_inquiries: number;
 }
 
+export interface CalculationHistoryEnergyCardSummary {
+  id: string;
+  is_public: boolean;
+  display_name: string;
+}
+
+export interface CalculationHistoryApplianceSnapshot {
+  name?: string;
+  name_en?: string;
+  category?: string;
+  wattage?: number;
+  quantity?: number;
+  hours_per_day?: number;
+  daily_wh?: number;
+}
+
 export interface CalculationHistory {
   id: string;
   city: string;
   system_type: string;
   daily_consumption: number;
+  daily_consumption_wh?: number;
+  irradiation?: number;
+  battery_type?: string;
+  nominal_voltage_v?: number;
+  panel_capacity?: number;
+  actual_array_capacity_kw?: number;
+  actual_array_capacity_w?: number;
+  panel_count?: number;
+  panel_model_name?: string;
+  panel_rated_power_w?: number;
+  battery_capacity?: number;
+  battery_energy_kwh?: number;
+  autonomy_days?: number;
+  appliances?: CalculationHistoryApplianceSnapshot[];
+  has_pdf?: boolean;
+  energy_card?: CalculationHistoryEnergyCardSummary | null;
   estimated_cost: number;
   roi_years: number;
   created_at: string;

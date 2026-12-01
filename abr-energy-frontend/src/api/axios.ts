@@ -4,19 +4,53 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api/v1
 
 const axiosInstance = axios.create({
   baseURL: API_URL,
+  withCredentials: true,
   headers: { 'Content-Type': 'application/json' },
 });
 
-axiosInstance.interceptors.request.use((config: InternalAxiosRequestConfig) => {
+let cachedCsrfToken: string | null = null;
+let csrfPromise: Promise<string | null> | null = null;
+
+async function ensureCsrfToken(): Promise<string | null> {
+  if (cachedCsrfToken) return cachedCsrfToken;
+  if (csrfPromise) return csrfPromise;
+  csrfPromise = axios
+    .get(`${API_URL}/auth/csrf/`, { withCredentials: true })
+    .then((res) => {
+      cachedCsrfToken = res.data?.csrfToken || null;
+      return cachedCsrfToken;
+    })
+    .catch(() => null)
+    .finally(() => {
+      csrfPromise = null;
+    });
+  return csrfPromise;
+}
+
+export function resetCsrfTokenCache() {
+  cachedCsrfToken = null;
+}
+
+axiosInstance.interceptors.request.use(async (config: InternalAxiosRequestConfig) => {
   if (typeof window !== 'undefined') {
-    const token = localStorage.getItem('access_token');
-    if (token && config.headers) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
     // Add locale header for multilingual content
     const locale = localStorage.getItem('locale') || 'fa';
     if (config.headers) {
       config.headers['Accept-Language'] = locale;
+    }
+
+    // Clean up legacy insecure anonymous session ID if still present in localStorage
+    if (localStorage.getItem('abarenergy_session_id') !== null) {
+      localStorage.removeItem('abarenergy_session_id');
+    }
+
+    // Attach CSRF token on state-changing requests for HttpOnly cookie authentication
+    const method = (config.method || 'get').toUpperCase();
+    if (!['GET', 'HEAD', 'OPTIONS', 'TRACE'].includes(method)) {
+      const csrf = await ensureCsrfToken();
+      if (csrf && config.headers) {
+        config.headers['X-CSRFToken'] = csrf;
+      }
     }
   }
   return config;
@@ -24,14 +58,14 @@ axiosInstance.interceptors.request.use((config: InternalAxiosRequestConfig) => {
 
 let isRefreshing = false;
 let failedQueue: Array<{
-  resolve: (token: string) => void;
+  resolve: () => void;
   reject: (error: unknown) => void;
 }> = [];
 
-const processQueue = (error: unknown, token: string | null = null) => {
+const processQueue = (error: unknown) => {
   failedQueue.forEach((prom) => {
     if (error) prom.reject(error);
-    else if (token) prom.resolve(token);
+    else prom.resolve();
   });
   failedQueue = [];
 };
@@ -40,37 +74,42 @@ axiosInstance.interceptors.response.use(
   (response) => response,
   async (error: AxiosError) => {
     const originalRequest = error.config as InternalAxiosRequestConfig & { _retry?: boolean };
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    const reqUrl = originalRequest?.url || '';
+    const isAuthEndpoint =
+      reqUrl.includes('/auth/login') ||
+      reqUrl.includes('/auth/register') ||
+      reqUrl.includes('/auth/refresh') ||
+      reqUrl.includes('/auth/logout');
+
+    if (error.response?.status === 401 && originalRequest && !originalRequest._retry && !isAuthEndpoint) {
       if (isRefreshing) {
-        return new Promise((resolve, reject) => {
+        return new Promise<void>((resolve, reject) => {
           failedQueue.push({ resolve, reject });
-        }).then((token) => {
-          if (originalRequest.headers) {
-            originalRequest.headers.Authorization = `Bearer ${token}`;
-          }
-          return axiosInstance(originalRequest);
-        });
+        }).then(() => axiosInstance(originalRequest));
       }
       originalRequest._retry = true;
       isRefreshing = true;
       try {
-        const refresh = localStorage.getItem('refresh_token');
-        if (!refresh) throw new Error('No refresh token');
-        const { data } = await axios.post(`${API_URL}/auth/refresh/`, { refresh });
-        localStorage.setItem('access_token', data.access);
-        if (data.refresh) localStorage.setItem('refresh_token', data.refresh);
-        processQueue(null, data.access);
-        if (originalRequest.headers) {
-          originalRequest.headers.Authorization = `Bearer ${data.access}`;
-        }
+        const csrf = await ensureCsrfToken();
+        await axios.post(
+          `${API_URL}/auth/refresh/`,
+          {},
+          {
+            withCredentials: true,
+            headers: csrf ? { 'X-CSRFToken': csrf } : undefined,
+          },
+        );
+        processQueue(null);
         return axiosInstance(originalRequest);
       } catch (err) {
-        processQueue(err, null);
-        localStorage.removeItem('access_token');
-        localStorage.removeItem('refresh_token');
+        processQueue(err);
         if (typeof window !== 'undefined') {
+          localStorage.removeItem('abarenergy_has_session');
           const locale = localStorage.getItem('locale') || 'fa';
-          window.location.href = `/${locale}/login`;
+          const currentPath = window.location?.pathname || '';
+          if (!currentPath.includes('/login') && !currentPath.includes('/register')) {
+            window.location.href = `/${locale}/login`;
+          }
         }
         return Promise.reject(err);
       } finally {

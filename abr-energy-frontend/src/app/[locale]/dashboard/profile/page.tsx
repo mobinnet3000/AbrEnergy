@@ -1,9 +1,10 @@
 'use client';
+import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/stores/auth-store';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Loader2, User, Mail, Phone } from 'lucide-react';
+import { Loader2, User, Mail, Phone, KeyRound } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -18,7 +19,7 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { PageHeader } from '@/components/shared';
-import { useUpdateProfile } from '@/hooks/use-api';
+import { useUpdateProfile, useChangePassword } from '@/hooks/use-api';
 import { toast } from 'sonner';
 import { useLocale } from '@/i18n';
 
@@ -29,10 +30,18 @@ const profileSchema = z.object({
 });
 type ProfileForm = z.infer<typeof profileSchema>;
 
+const passwordSchema = z.object({
+  old_password: z.string().min(1),
+  new_password: z.string().min(8),
+});
+type PasswordForm = z.infer<typeof passwordSchema>;
+
 export default function ProfilePage() {
+  const router = useRouter();
   const { t } = useLocale();
   const user = useAuthStore((s) => s.user);
   const updateProfile = useUpdateProfile();
+  const changePassword = useChangePassword();
 
   const profileForm = useForm<ProfileForm>({
     resolver: zodResolver(profileSchema),
@@ -43,10 +52,29 @@ export default function ProfilePage() {
     },
   });
 
+  const passwordForm = useForm<PasswordForm>({
+    resolver: zodResolver(passwordSchema),
+    defaultValues: {
+      old_password: '',
+      new_password: '',
+    },
+  });
+
   const onProfile = (data: ProfileForm) => {
     updateProfile.mutate(data, {
       onSuccess: () => toast.success(t('dashboard.profile_updated')),
       onError: () => toast.error(t('dashboard.profile_update_failed')),
+    });
+  };
+
+  const onChangePassword = (data: PasswordForm) => {
+    changePassword.mutate(data, {
+      onSuccess: () => {
+        toast.success(t('dashboard.password_changed'));
+        passwordForm.reset();
+        router.push('/login');
+      },
+      onError: () => toast.error(t('dashboard.password_change_failed')),
     });
   };
 
@@ -147,6 +175,53 @@ export default function ProfilePage() {
                   <Button type="submit" disabled={updateProfile.isPending}>
                     {updateProfile.isPending && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
                     {t('dashboard.save_changes')}
+                  </Button>
+                </div>
+              </form>
+            </Form>
+          </CardContent>
+        </Card>
+
+        <Card className="border-border/80 bg-card shadow-xs lg:col-span-12">
+          <CardHeader className="border-b border-border/60 pb-4">
+            <CardTitle className="flex items-center gap-2 font-heading text-base font-semibold">
+              <KeyRound className="h-4 w-4 text-primary" />
+              {t('dashboard.change_password')}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="pt-5">
+            <Form {...passwordForm}>
+              <form onSubmit={passwordForm.handleSubmit(onChangePassword)} className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <FormField
+                  control={passwordForm.control}
+                  name="old_password"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t('dashboard.old_password')}</FormLabel>
+                      <FormControl>
+                        <Input type="password" dir="ltr" data-testid="old-password-input" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={passwordForm.control}
+                  name="new_password"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t('dashboard.new_password')}</FormLabel>
+                      <FormControl>
+                        <Input type="password" dir="ltr" data-testid="new-password-input" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <div className="flex justify-end pt-2 md:col-span-2">
+                  <Button type="submit" data-testid="change-password-submit" disabled={changePassword.isPending}>
+                    {changePassword.isPending && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
+                    {t('dashboard.change_password')}
                   </Button>
                 </div>
               </form>

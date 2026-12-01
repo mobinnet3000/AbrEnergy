@@ -1,4 +1,4 @@
-# AbrEnergy — Backend API
+# AbarEnergy — Backend API
 
 Professional solar energy company backend. Django REST API, production-ready.
 

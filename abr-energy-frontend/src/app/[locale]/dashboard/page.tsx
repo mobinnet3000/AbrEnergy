@@ -63,13 +63,25 @@ export default function DashboardPage() {
         )
       : null;
 
+  const positiveRoiRecords = calculations.filter((c) => Number(c.roi_years) > 0);
   const avgRoi =
-    calculations.length > 0
+    positiveRoiRecords.length > 0
       ? Number(
           (
-            calculations.reduce((sum, c) => sum + (Number(c.roi_years) || 0), 0) /
-            calculations.length
+            positiveRoiRecords.reduce((sum, c) => sum + Number(c.roi_years), 0) /
+            positiveRoiRecords.length
           ).toFixed(1),
+        )
+      : null;
+
+  const pvRecords = calculations.filter((c) => Number(c.actual_array_capacity_kw) > 0);
+  const avgPvCapacity =
+    pvRecords.length > 0
+      ? Number(
+          (
+            pvRecords.reduce((sum, c) => sum + Number(c.actual_array_capacity_kw), 0) /
+            pvRecords.length
+          ).toFixed(2),
         )
       : null;
 
@@ -128,8 +140,14 @@ export default function DashboardPage() {
             isLoading={historyQuery.isLoading}
           />
           <KpiCard
-            label={t('dashboard.avg_roi_years')}
-            value={avgRoi != null ? `${avgRoi} ${t('dashboard.years_unit')}` : '—'}
+            label={avgRoi != null ? t('dashboard.avg_roi_years') : t('dashboard.avg_pv_capacity')}
+            value={
+              avgRoi != null
+                ? `${avgRoi} ${t('dashboard.years_unit')}`
+                : avgPvCapacity != null
+                  ? `${avgPvCapacity} kW`
+                  : '—'
+            }
             icon={TrendingUp}
             tone="default"
             isLoading={historyQuery.isLoading}
@@ -209,9 +227,11 @@ export default function DashboardPage() {
                   >
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="font-medium text-foreground">{c.city}</span>
+                        <span className="font-medium text-foreground">
+                          {c.city || t('dashboard.city_unspecified')}
+                        </span>
                         <Badge variant="outline" className="text-[11px]">
-                          {c.system_type}
+                          {c.system_type ? t(`calculator.${c.system_type}`) : '—'}
                         </Badge>
                       </div>
                       <p className="mt-1 font-mono text-xs text-muted-foreground">
@@ -219,11 +239,15 @@ export default function DashboardPage() {
                       </p>
                     </div>
                     <div className="text-end font-mono">
-                      <p className="text-sm font-semibold text-foreground tabular-nums">
+                      <p className="text-sm font-semibold text-foreground tabular-nums" dir="ltr">
                         {c.daily_consumption} kWh
                       </p>
                       <p className="text-xs text-muted-foreground tabular-nums">
-                        {c.roi_years} {t('dashboard.years_unit')}
+                        {Number(c.roi_years) > 0
+                          ? `${c.roi_years} ${t('dashboard.years_unit')}`
+                          : c.panel_count && c.actual_array_capacity_kw
+                            ? `${c.panel_count} × / ${c.actual_array_capacity_kw} kW`
+                            : '—'}
                       </p>
                     </div>
                   </div>

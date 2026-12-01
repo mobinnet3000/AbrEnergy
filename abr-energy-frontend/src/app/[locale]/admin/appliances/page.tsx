@@ -8,6 +8,7 @@ import {
   ApplianceVariantItem,
   ApplianceCategoryItem,
 } from '@/api/calculator';
+import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -45,6 +46,7 @@ import {
 } from 'lucide-react';
 import { useAuthStore } from '@/stores/auth-store';
 import { canManageCalculatorCatalog } from '@/lib/admin-permissions';
+import { AdminTranslationStatusBadges } from '@/components/calculator/AdminTranslationStatusBadge';
 
 export default function AdminAppliancesPage() {
   const queryClient = useQueryClient();
@@ -53,9 +55,12 @@ export default function AdminAppliancesPage() {
 
   // Filters & State
   const [search, setSearch] = useState('');
+  const debouncedSearch = useDebouncedValue(search, 300);
   const [categoryFilter, setCategoryFilter] = useState('ALL');
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [completenessFilter, setCompletenessFilter] = useState('ALL');
+  const [page, setPage] = useState(1);
+  const pageSize = 20;
 
   // Appliance Modal State
   const [applianceDialogOpen, setApplianceDialogOpen] = useState(false);
@@ -71,6 +76,7 @@ export default function AdminAppliancesPage() {
   // Appliance Form Fields
   const [formName, setFormName] = useState('');
   const [formNameEn, setFormNameEn] = useState('');
+  const [formNameAr, setFormNameAr] = useState('');
   const [formCategory, setFormCategory] = useState<string>('NONE');
   const [formSubcategory, setFormSubcategory] = useState('');
   const [formDescription, setFormDescription] = useState('');
@@ -78,6 +84,8 @@ export default function AdminAppliancesPage() {
   const [formHours, setFormHours] = useState('');
   const [formMinHours, setFormMinHours] = useState('');
   const [formMaxHours, setFormMaxHours] = useState('');
+  const [formDefaultQuantity, setFormDefaultQuantity] = useState('1');
+  const [formIcon, setFormIcon] = useState('');
   const [formModel, setFormModel] = useState('');
   const [formImageUrl, setFormImageUrl] = useState('');
   const [formOrder, setFormOrder] = useState('0');
@@ -86,20 +94,43 @@ export default function AdminAppliancesPage() {
   // Variant Form Fields
   const [varName, setVarName] = useState('');
   const [varNameEn, setVarNameEn] = useState('');
+  const [varNameAr, setVarNameAr] = useState('');
   const [varModel, setVarModel] = useState('');
   const [varPower, setVarPower] = useState('');
   const [varHours, setVarHours] = useState('');
+  const [varDefaultQuantity, setVarDefaultQuantity] = useState('1');
   const [varIsActive, setVarIsActive] = useState(true);
 
+  const appliancesQueryParams = useMemo(() => {
+    const params: Record<string, string | number | boolean> = {
+      page,
+      page_size: pageSize,
+    };
+    const q = debouncedSearch.trim();
+    if (q) params.search = q;
+    if (categoryFilter !== 'ALL') params.category = categoryFilter;
+    if (statusFilter === 'ACTIVE') params.is_active = 'true';
+    else if (statusFilter === 'INACTIVE') params.is_active = 'false';
+    if (completenessFilter === 'COMPLETE') params.is_complete = 'true';
+    else if (completenessFilter === 'INCOMPLETE') params.is_complete = 'false';
+    return params;
+  }, [page, pageSize, debouncedSearch, categoryFilter, statusFilter, completenessFilter]);
+
   // Queries
-  const { data: appliancesData, isLoading: appliancesLoading } = useQuery({
-    queryKey: ['admin-appliances'],
-    queryFn: () => adminCalculatorApi.listAppliances(),
+  const {
+    data: appliancesData,
+    isLoading: appliancesLoading,
+    isFetching: appliancesFetching,
+    isError: appliancesIsError,
+    refetch: refetchAppliances,
+  } = useQuery({
+    queryKey: ['admin-appliances', appliancesQueryParams],
+    queryFn: () => adminCalculatorApi.listAppliances(appliancesQueryParams),
   });
 
   const { data: categoriesData } = useQuery({
     queryKey: ['admin-appliance-categories'],
-    queryFn: () => adminCalculatorApi.listCategories(),
+    queryFn: () => adminCalculatorApi.listCategories({ page_size: 100 }),
   });
 
   const categories: ApplianceCategoryItem[] = useMemo(() => {
@@ -109,6 +140,10 @@ export default function AdminAppliancesPage() {
     return [];
   }, [categoriesData]);
 
+  const isServerPaginated = Boolean(
+    appliancesData && !Array.isArray(appliancesData) && typeof appliancesData.count === 'number'
+  );
+
   const rawAppliances: ApplianceItem[] = useMemo(() => {
     if (!appliancesData) return [];
     if (Array.isArray(appliancesData.results)) return appliancesData.results;
@@ -116,8 +151,9 @@ export default function AdminAppliancesPage() {
     return [];
   }, [appliancesData]);
 
-  // Filtered List
+  // Filtered List (server-driven when DRF paginated envelope is returned; client fallback for mocked arrays)
   const filteredAppliances = useMemo(() => {
+    if (isServerPaginated) return rawAppliances;
     return rawAppliances.filter((item) => {
       // Search
       const q = search.trim().toLowerCase();
@@ -140,7 +176,17 @@ export default function AdminAppliancesPage() {
 
       return true;
     });
-  }, [rawAppliances, search, categoryFilter, statusFilter, completenessFilter]);
+  }, [isServerPaginated, rawAppliances, search, categoryFilter, statusFilter, completenessFilter]);
+
+  const totalAppliancesCount = isServerPaginated
+    ? Number(appliancesData.count) || 0
+    : filteredAppliances.length;
+  const totalPages = Math.max(1, Math.ceil(totalAppliancesCount / pageSize));
+
+  const currentApplianceForVariants = useMemo(() => {
+    if (!activeApplianceForVariants) return null;
+    return rawAppliances.find((a) => a.id === activeApplianceForVariants.id) ?? activeApplianceForVariants;
+  }, [rawAppliances, activeApplianceForVariants]);
 
   // Mutations
   const saveApplianceMutation = useMutation({
@@ -188,10 +234,12 @@ export default function AdminAppliancesPage() {
       if (!activeApplianceForVariants) return;
       const payload: Partial<ApplianceVariantItem> = {
         name: varName.trim(),
-        name_en: varNameEn.trim() || undefined,
+        name_en: varNameEn.trim(),
+        name_ar: varNameAr.trim(),
         model_identifier: varModel.trim() || undefined,
         power_w: varPower ? parseFloat(varPower) : null,
         default_daily_hours: varHours ? parseFloat(varHours) : null,
+        default_quantity: varDefaultQuantity ? parseInt(varDefaultQuantity, 10) : 1,
         is_active: varIsActive,
       };
 
@@ -226,6 +274,7 @@ export default function AdminAppliancesPage() {
     setEditingAppliance(null);
     setFormName('');
     setFormNameEn('');
+    setFormNameAr('');
     setFormCategory('NONE');
     setFormSubcategory('');
     setFormDescription('');
@@ -233,6 +282,8 @@ export default function AdminAppliancesPage() {
     setFormHours('');
     setFormMinHours('');
     setFormMaxHours('');
+    setFormDefaultQuantity('1');
+    setFormIcon('');
     setFormModel('');
     setFormImageUrl('');
     setFormOrder('0');
@@ -248,6 +299,7 @@ export default function AdminAppliancesPage() {
     setEditingAppliance(app);
     setFormName(app.name);
     setFormNameEn(app.name_en || '');
+    setFormNameAr(app.name_ar || '');
     setFormCategory(app.category || 'NONE');
     setFormSubcategory(app.subcategory || '');
     setFormDescription(app.description || '');
@@ -255,6 +307,8 @@ export default function AdminAppliancesPage() {
     setFormHours(app.default_daily_hours !== null ? String(app.default_daily_hours) : '');
     setFormMinHours(app.min_daily_hours !== null && app.min_daily_hours !== undefined ? String(app.min_daily_hours) : '');
     setFormMaxHours(app.max_daily_hours !== null && app.max_daily_hours !== undefined ? String(app.max_daily_hours) : '');
+    setFormDefaultQuantity(app.default_quantity ? String(app.default_quantity) : '1');
+    setFormIcon(app.icon || '');
     setFormModel(app.model_or_variant || '');
     setFormImageUrl(app.image_url || '');
     setFormOrder(String(app.display_order));
@@ -272,6 +326,7 @@ export default function AdminAppliancesPage() {
     const hours = formHours.trim() ? parseFloat(formHours) : null;
     const minHours = formMinHours.trim() ? parseFloat(formMinHours) : null;
     const maxHours = formMaxHours.trim() ? parseFloat(formMaxHours) : null;
+    const qty = formDefaultQuantity.trim() ? parseInt(formDefaultQuantity, 10) : 1;
 
     if (power !== null && (isNaN(power) || power < 0)) {
       toast.error('توان مصرفی باید عددی نامنفی باشد.');
@@ -285,10 +340,15 @@ export default function AdminAppliancesPage() {
       toast.error('حداقل ساعات کارکرد نمی‌تواند از حداکثر بیشتر باشد.');
       return;
     }
+    if (isNaN(qty) || qty < 1) {
+      toast.error('تعداد پیش‌فرض باید حداقل ۱ باشد.');
+      return;
+    }
 
     const payload: Partial<ApplianceItem> = {
       name: formName.trim(),
-      name_en: formNameEn.trim() || undefined,
+      name_en: formNameEn.trim(),
+      name_ar: formNameAr.trim(),
       category: formCategory === 'NONE' ? null : formCategory,
       subcategory: formSubcategory.trim() || undefined,
       description: formDescription.trim(),
@@ -296,6 +356,8 @@ export default function AdminAppliancesPage() {
       default_daily_hours: hours,
       min_daily_hours: minHours,
       max_daily_hours: maxHours,
+      default_quantity: qty,
+      icon: formIcon.trim() || undefined,
       model_or_variant: formModel.trim() || undefined,
       image_url: formImageUrl.trim() || undefined,
       display_order: parseInt(formOrder, 10) || 0,
@@ -309,9 +371,11 @@ export default function AdminAppliancesPage() {
     setEditingVariant(null);
     setVarName('');
     setVarNameEn('');
+    setVarNameAr('');
     setVarModel('');
     setVarPower('');
     setVarHours('');
+    setVarDefaultQuantity('1');
     setVarIsActive(true);
   };
 
@@ -325,9 +389,11 @@ export default function AdminAppliancesPage() {
     setEditingVariant(v);
     setVarName(v.name);
     setVarNameEn(v.name_en || '');
+    setVarNameAr(v.name_ar || '');
     setVarModel(v.model_identifier || '');
     setVarPower(v.power_w !== null ? String(v.power_w) : '');
     setVarHours(v.default_daily_hours !== null ? String(v.default_daily_hours) : '');
+    setVarDefaultQuantity(v.default_quantity ? String(v.default_quantity) : '1');
     setVarIsActive(v.is_active);
   };
 
@@ -356,12 +422,21 @@ export default function AdminAppliancesPage() {
               <Input
                 placeholder="جستجو بر اساس نام یا گونه..."
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setPage(1);
+                }}
                 className="pr-9"
               />
             </div>
 
-            <Select value={categoryFilter} onValueChange={(val) => setCategoryFilter(val || 'ALL')}>
+            <Select
+              value={categoryFilter}
+              onValueChange={(val) => {
+                setCategoryFilter(val || 'ALL');
+                setPage(1);
+              }}
+            >
               <SelectTrigger>
                 <SelectValue placeholder="دسته‌بندی" />
               </SelectTrigger>
@@ -375,7 +450,13 @@ export default function AdminAppliancesPage() {
               </SelectContent>
             </Select>
 
-            <Select value={statusFilter} onValueChange={(val) => setStatusFilter(val || 'ALL')}>
+            <Select
+              value={statusFilter}
+              onValueChange={(val) => {
+                setStatusFilter(val || 'ALL');
+                setPage(1);
+              }}
+            >
               <SelectTrigger>
                 <SelectValue placeholder="وضعیت انتشار" />
               </SelectTrigger>
@@ -386,7 +467,13 @@ export default function AdminAppliancesPage() {
               </SelectContent>
             </Select>
 
-            <Select value={completenessFilter} onValueChange={(val) => setCompletenessFilter(val || 'ALL')}>
+            <Select
+              value={completenessFilter}
+              onValueChange={(val) => {
+                setCompletenessFilter(val || 'ALL');
+                setPage(1);
+              }}
+            >
               <SelectTrigger>
                 <SelectValue placeholder="کامل بودن اطلاعات" />
               </SelectTrigger>
@@ -399,6 +486,18 @@ export default function AdminAppliancesPage() {
           </div>
         </CardContent>
       </Card>
+
+      {/* Error State */}
+      {appliancesIsError && (
+        <Card className="border-destructive/40 bg-destructive/5">
+          <CardContent className="flex items-center justify-between gap-3 py-4 text-xs text-destructive">
+            <span>خطا در دریافت کاتالوگ مصرف‌کننده‌ها از سرور.</span>
+            <Button size="sm" variant="outline" onClick={() => refetchAppliances()}>
+              تلاش مجدد
+            </Button>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Appliances List Table/Cards */}
       {filteredAppliances.length === 0 ? (
@@ -429,6 +528,18 @@ export default function AdminAppliancesPage() {
                         {app.name_en}
                       </p>
                     )}
+                    {app.name_ar && (
+                      <p className="text-xs text-muted-foreground" dir="rtl">
+                        {app.name_ar}
+                      </p>
+                    )}
+                    <div className="pt-1">
+                      <AdminTranslationStatusBadges
+                        name={app.name}
+                        nameEn={app.name_en}
+                        nameAr={app.name_ar}
+                      />
+                    </div>
                   </div>
                   <div className="flex items-center gap-1">
                     <Badge variant={app.is_active ? 'default' : 'secondary'} className="text-[10px]">
@@ -535,6 +646,36 @@ export default function AdminAppliancesPage() {
         </div>
       )}
 
+      {/* Pagination Controls */}
+      {totalPages > 1 && (
+        <div
+          className="flex items-center justify-between rounded-xl border border-border bg-card px-4 py-3 text-xs"
+          data-testid="appliances-pagination"
+        >
+          <span className="text-muted-foreground">
+            صفحه {page} از {totalPages} (مجموع {totalAppliancesCount} دستگاه)
+          </span>
+          <div className="flex items-center gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={page <= 1 || appliancesFetching}
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+            >
+              قبلی
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={page >= totalPages || appliancesFetching}
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+            >
+              بعدی
+            </Button>
+          </div>
+        </div>
+      )}
+
       {/* Appliance Create / Edit Modal */}
       <Dialog open={applianceDialogOpen} onOpenChange={setApplianceDialogOpen}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
@@ -545,7 +686,7 @@ export default function AdminAppliancesPage() {
           </DialogHeader>
 
           <form onSubmit={handleSubmitAppliance} className="space-y-4">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div className="space-y-1.5">
                 <Label htmlFor="app-name">نام فارسی دستگاه *</Label>
                 <Input
@@ -567,7 +708,25 @@ export default function AdminAppliancesPage() {
                   dir="ltr"
                 />
               </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="app-name-ar">نام عربی (اختیاری)</Label>
+                <Input
+                  id="app-name-ar"
+                  value={formNameAr}
+                  onChange={(e) => setFormNameAr(e.target.value)}
+                  placeholder="مثال: ثلاجة عادية"
+                  dir="rtl"
+                />
+              </div>
             </div>
+
+            <AdminTranslationStatusBadges
+              name={formName}
+              nameEn={formNameEn}
+              nameAr={formNameAr}
+              showFallbackPreview
+            />
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
@@ -669,6 +828,32 @@ export default function AdminAppliancesPage() {
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
+                <Label htmlFor="app-qty">تعداد پیش‌فرض</Label>
+                <Input
+                  id="app-qty"
+                  type="number"
+                  min="1"
+                  value={formDefaultQuantity}
+                  onChange={(e) => setFormDefaultQuantity(e.target.value)}
+                  placeholder="1"
+                  dir="ltr"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="app-icon">شناسه آیکون / وکتور ایزومتریک</Label>
+                <Input
+                  id="app-icon"
+                  value={formIcon}
+                  onChange={(e) => setFormIcon(e.target.value)}
+                  placeholder="lighting, refrigerator, tv, ac, cooler..."
+                  dir="ltr"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
                 <Label htmlFor="app-model">شناسه مدل یا تیپ (اختیاری)</Label>
                 <Input
                   id="app-model"
@@ -742,33 +927,46 @@ export default function AdminAppliancesPage() {
         <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>
-              مدیریت گونه‌ها و مدل‌های دستگاه: {activeApplianceForVariants?.name}
+              مدیریت گونه‌ها و مدل‌های دستگاه: {currentApplianceForVariants?.name}
             </DialogTitle>
           </DialogHeader>
 
-          {activeApplianceForVariants && (
+          {currentApplianceForVariants && (
             <div className="space-y-6">
               {/* Existing Variants Table */}
               <div className="rounded-lg border border-border">
                 <div className="bg-muted/40 p-3 text-xs font-semibold text-muted-foreground">
-                  گونه‌های تعریف‌شده ({activeApplianceForVariants.variants?.length || 0})
+                  گونه‌های تعریف‌شده ({currentApplianceForVariants.variants?.length || 0})
                 </div>
-                {(!activeApplianceForVariants.variants || activeApplianceForVariants.variants.length === 0) ? (
+                {(!currentApplianceForVariants.variants || currentApplianceForVariants.variants.length === 0) ? (
                   <div className="p-4 text-center text-xs text-muted-foreground">
                     هیچ گونه یا مدلی برای این دستگاه تعریف نشده است. فرم زیر را برای افزودن گونه پر نمایید.
                   </div>
                 ) : (
                   <div className="divide-y divide-border">
-                    {activeApplianceForVariants.variants.map((v) => (
+                    {currentApplianceForVariants.variants.map((v) => (
                       <div key={v.id} className="flex items-center justify-between p-3 text-xs">
                         <div>
                           <p className="font-bold text-foreground">{v.name}</p>
+                          {(v.name_en || v.name_ar) && (
+                            <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
+                              {v.name_en && <span dir="ltr">EN: {v.name_en}</span>}
+                              {v.name_ar && <span dir="rtl">AR: {v.name_ar}</span>}
+                            </div>
+                          )}
                           <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
                             {v.model_identifier && <span>کد: {v.model_identifier}</span>}
                             <span>•</span>
                             <span className="font-mono">{v.power_w !== null ? `${v.power_w} W` : '-'}</span>
                             <span>•</span>
                             <span className="font-mono">{v.default_daily_hours !== null ? `${v.default_daily_hours} h/day` : '-'}</span>
+                          </div>
+                          <div className="mt-1">
+                            <AdminTranslationStatusBadges
+                              name={v.name}
+                              nameEn={v.name_en}
+                              nameAr={v.name_ar}
+                            />
                           </div>
                         </div>
 
@@ -818,6 +1016,36 @@ export default function AdminAppliancesPage() {
                       />
                     </div>
                     <div className="space-y-1">
+                      <Label className="text-xs">نام گونه (انگلیسی)</Label>
+                      <Input
+                        value={varNameEn}
+                        onChange={(e) => setVarNameEn(e.target.value)}
+                        placeholder="e.g. 40W Bulb"
+                        className="h-8 text-xs"
+                        dir="ltr"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-xs">نام گونه (عربی)</Label>
+                      <Input
+                        value={varNameAr}
+                        onChange={(e) => setVarNameAr(e.target.value)}
+                        placeholder="مثال: مصباح 40 واط"
+                        className="h-8 text-xs"
+                        dir="rtl"
+                      />
+                    </div>
+                  </div>
+
+                  <AdminTranslationStatusBadges
+                    name={varName}
+                    nameEn={varNameEn}
+                    nameAr={varNameAr}
+                    showFallbackPreview
+                  />
+
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="space-y-1">
                       <Label className="text-xs">شناسه مدل / تیپ</Label>
                       <Input
                         value={varModel}
@@ -842,7 +1070,7 @@ export default function AdminAppliancesPage() {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                     <div className="space-y-1">
                       <Label className="text-xs">میانگین ساعات کارکرد (h/day)</Label>
                       <Input
@@ -853,6 +1081,18 @@ export default function AdminAppliancesPage() {
                         value={varHours}
                         onChange={(e) => setVarHours(e.target.value)}
                         placeholder="6.0"
+                        className="h-8 text-xs font-mono"
+                        dir="ltr"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-xs">تعداد پیش‌فرض</Label>
+                      <Input
+                        type="number"
+                        min="1"
+                        value={varDefaultQuantity}
+                        onChange={(e) => setVarDefaultQuantity(e.target.value)}
+                        placeholder="1"
                         className="h-8 text-xs font-mono"
                         dir="ltr"
                       />

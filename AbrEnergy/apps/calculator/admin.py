@@ -7,6 +7,13 @@ from apps.calculator.models import (
     SolarZone,
     Province,
     City,
+    SolarPanel,
+    EnergyCard,
+    EnergyCardShareToken,
+    EnvironmentalFactor,
+    Achievement,
+    UserAchievement,
+    UserProgress,
 )
 
 
@@ -33,16 +40,16 @@ class ApplianceVariantInline(admin.TabularInline):
     model = ApplianceVariant
     extra = 1
     fields = [
-        "name", "model_identifier", "power_w", "default_daily_hours",
+        "name", "name_en", "name_ar", "model_identifier", "power_w", "default_daily_hours", "default_quantity",
         "is_active", "display_order",
     ]
 
 
 @admin.register(ApplianceCategory)
 class ApplianceCategoryAdmin(admin.ModelAdmin):
-    list_display = ["name", "name_en", "slug", "display_order", "is_active", "created_at"]
+    list_display = ["name", "name_en", "name_ar", "slug", "display_order", "is_active", "created_at"]
     list_filter = ["is_active"]
-    search_fields = ["name", "name_en", "slug"]
+    search_fields = ["name", "name_en", "name_ar", "slug"]
     prepopulated_fields = {"slug": ("name",)}
     list_editable = ["display_order", "is_active"]
 
@@ -50,11 +57,11 @@ class ApplianceCategoryAdmin(admin.ModelAdmin):
 @admin.register(Appliance)
 class ApplianceAdmin(admin.ModelAdmin):
     list_display = [
-        "name", "effective_category", "default_power_w", "default_daily_hours",
-        "is_complete", "is_active", "display_order", "created_at",
+        "name", "name_en", "name_ar", "effective_category", "default_power_w", "default_daily_hours",
+        "default_quantity", "icon", "is_complete", "is_active", "display_order", "created_at",
     ]
     list_filter = ["is_active", "category"]
-    search_fields = ["name", "name_en", "category_name", "subcategory"]
+    search_fields = ["name", "name_en", "name_ar", "category_name", "subcategory"]
     inlines = [ApplianceVariantInline]
     list_editable = ["is_active", "display_order"]
 
@@ -62,11 +69,11 @@ class ApplianceAdmin(admin.ModelAdmin):
 @admin.register(ApplianceVariant)
 class ApplianceVariantAdmin(admin.ModelAdmin):
     list_display = [
-        "name", "appliance", "model_identifier", "power_w", "default_daily_hours",
-        "is_active", "display_order",
+        "name", "name_en", "name_ar", "appliance", "model_identifier", "power_w", "default_daily_hours",
+        "default_quantity", "is_active", "display_order",
     ]
     list_filter = ["is_active", "appliance__category"]
-    search_fields = ["name", "name_en", "model_identifier", "appliance__name"]
+    search_fields = ["name", "name_en", "name_ar", "model_identifier", "appliance__name"]
 
 
 @admin.register(SolarZone)
@@ -94,3 +101,68 @@ class CityAdmin(admin.ModelAdmin):
     search_fields = ["name", "name_en", "province__name"]
     list_select_related = ["province", "zone"]
     list_per_page = 50
+
+
+@admin.register(SolarPanel)
+class SolarPanelAdmin(admin.ModelAdmin):
+    list_display = ["name", "name_en", "name_ar", "model_name", "brand", "rated_power_w", "is_default", "is_active", "display_order", "created_at"]
+    list_filter = ["is_active", "is_default", "brand"]
+    search_fields = ["name", "name_en", "name_ar", "model_name", "brand", "description"]
+    list_editable = ["is_default", "is_active", "display_order"]
+    list_per_page = 25
+
+
+@admin.register(EnergyCard)
+class EnergyCardAdmin(admin.ModelAdmin):
+    list_display = [
+        "display_name", "city", "panel_count", "panel_model_name",
+        "is_public", "phone_verified", "phone_consent", "sharing_consent", "created_at",
+    ]
+    list_filter = ["is_public", "battery_type", "phone_consent", "sharing_consent"]
+    search_fields = ["display_name", "city", "province", "panel_model_name"]
+    readonly_fields = ["id", "calculated_at", "created_at", "updated_at", "phone_verified"]
+    list_per_page = 25
+
+
+@admin.register(EnergyCardShareToken)
+class EnergyCardShareTokenAdmin(admin.ModelAdmin):
+    list_display = ["card", "is_active", "revoked_at", "last_accessed_at", "created_at"]
+    list_filter = ["is_active"]
+    readonly_fields = ["id", "token_hash", "created_at", "last_accessed_at", "revoked_at"]
+
+
+@admin.register(Achievement)
+class AchievementAdmin(admin.ModelAdmin):
+    list_display = ["code", "title_fa", "title_en", "category", "points", "display_order", "is_active"]
+    list_filter = ["is_active", "category"]
+    search_fields = ["code", "title_fa", "title_en", "title_ar"]
+    list_editable = ["points", "display_order", "is_active"]
+
+
+@admin.register(UserAchievement)
+class UserAchievementAdmin(admin.ModelAdmin):
+    list_display = ["achievement", "user", "session_id", "unlocked_at"]
+    list_filter = ["achievement"]
+    readonly_fields = ["unlocked_at"]
+
+
+@admin.register(UserProgress)
+class UserProgressAdmin(admin.ModelAdmin):
+    list_display = ["user", "session_id", "level", "total_points", "calculations_count", "cards_created_count", "cards_shared_count"]
+    readonly_fields = ["updated_at"]
+
+
+@admin.register(EnvironmentalFactor)
+class EnvironmentalFactorAdmin(admin.ModelAdmin):
+    list_display = [
+        "reference_tree_species",
+        "reference_tree_age_years",
+        "version",
+        "status",
+        "is_verified",
+        "is_active",
+        "valid_from",
+    ]
+    list_filter = ["status", "is_verified", "is_active"]
+    search_fields = ["reference_tree_species", "source_title", "doi", "version"]
+    readonly_fields = ["id", "created_at", "updated_at"]

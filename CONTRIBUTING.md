@@ -1,4 +1,4 @@
-# Contributing to AbrEnergy
+# Contributing to AbarEnergy
 
 Thank you for your interest in contributing! We welcome contributions from everyone.
 

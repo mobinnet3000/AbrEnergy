@@ -1,0 +1,48 @@
+# فهرست فایل‌ها و مسیرهای بررسی‌شده در ممیزی فاز ۱۸.۲
+
+## Backend (AbrEnergy/)
+- AbrEnergy/apps/calculator/models.py
+- AbrEnergy/apps/calculator/api/v1/views/energy_card.py
+- AbrEnergy/apps/calculator/api/v1/views/calculator.py
+- AbrEnergy/apps/calculator/api/v1/views/catalog.py
+- AbrEnergy/apps/calculator/api/v1/serializers/energy_card.py
+- AbrEnergy/apps/calculator/api/v1/urls/__init__.py
+- AbrEnergy/apps/calculator/gamification.py
+- AbrEnergy/apps/calculator/card_image.py
+- AbrEnergy/apps/calculator/services.py
+- AbrEnergy/apps/calculator/pdf_service.py
+- AbrEnergy/apps/calculator/city_import_service.py
+- AbrEnergy/apps/calculator/admin.py
+- AbrEnergy/apps/calculator/management/commands/import_iran_cities.py
+- AbrEnergy/apps/calculator/management/commands/seed_calculator_foundation.py
+- AbrEnergy/apps/calculator/migrations/0007_achievement_energycard_energycardsharetoken_and_more.py
+- AbrEnergy/apps/calculator/migrations/0008_energycardsharetoken_token_hash.py
+- AbrEnergy/apps/calculator/tests/test_phase18_energy_card_gamification.py
+- AbrEnergy/apps/core/throttles.py
+- AbrEnergy/apps/core/models.py
+- AbrEnergy/apps/core/middleware.py
+- AbrEnergy/apps/users/models.py
+- AbrEnergy/apps/users/api/v1/views/auth.py
+- AbrEnergy/apps/users/api/v1/urls/auth_urls.py
+- AbrEnergy/apps/users/api/v1/urls/user_urls.py
+- AbrEnergy/config/settings/base.py
+- AbrEnergy/config/settings/local.py
+- AbrEnergy/config/settings/production.py
+- AbrEnergy/config/settings/test.py
+
+## Frontend (abr-energy-frontend/)
+- abr-energy-frontend/src/api/axios.ts
+- abr-energy-frontend/src/api/calculator.ts
+- abr-energy-frontend/src/components/calculator/EnergyCardModal.tsx
+- abr-energy-frontend/src/components/calculator/EnergyCardVisual.tsx
+- abr-energy-frontend/src/components/calculator/GamificationPanel.tsx
+- abr-energy-frontend/src/app/[locale]/(public)/energy-card/[token]/page.tsx
+- abr-energy-frontend/e2e/playwright.phase18.config.ts
+- abr-energy-frontend/e2e/phase-18-energy-card.spec.ts
+
+## Previous Reports (Starting Point Only)
+- docs/reports/phase-18/final-report-fa.md
+- docs/reports/phase-18/privacy-and-sharing.md
+- docs/reports/phase-18.1/final-report-fa.md
+- docs/reports/phase-18.1/security-audit.md
+- docs/reports/phase-18.1/privacy-decisions.md

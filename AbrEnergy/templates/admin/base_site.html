@@ -1,15 +1,15 @@
 {% extends "admin/base_site.html" %}
 {% load i18n static %}
 
-{% block title %}{{ title }} | {% trans 'AbrEnergy Admin' %}{% endblock %}
+{% block title %}{{ title }} | {% trans 'AbarEnergy Admin' %}{% endblock %}
 
 {% block branding %}
 <h1 id="site-name">
     <a href="{% url 'admin:index' %}">
         {% if site_settings.logo %}
-            <img src="{{ site_settings.logo.url }}" height="40" alt="AbrEnergy" style="vertical-align: middle;">
+            <img src="{{ site_settings.logo.url }}" height="40" alt="AbarEnergy" style="vertical-align: middle;">
         {% endif %}
-        <span style="margin-left: 8px;">{% trans 'AbrEnergy Admin Panel' %}</span>
+        <span style="margin-left: 8px;">{% trans 'AbarEnergy Admin Panel' %}</span>
     </a>
 </h1>
 {% endblock %}

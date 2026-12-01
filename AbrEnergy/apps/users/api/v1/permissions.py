@@ -122,6 +122,23 @@ class IsActivityLogViewer(BasePermission):
         )
 
 
+class IsAnalyticsViewer(BasePermission):
+    """Permits super_admin, website_admin, analyst, and engineer read-only access to admin analytics."""
+    def has_permission(self, request, view):
+        if request.method not in ("GET", "HEAD", "OPTIONS"):
+            return False
+        return (
+            request.user
+            and request.user.is_authenticated
+            and request.user.role in [
+                UserRole.SUPER_ADMIN,
+                UserRole.WEBSITE_ADMIN,
+                UserRole.ANALYST,
+                UserRole.ENGINEER,
+            ]
+        )
+
+
 class IsOwner(BasePermission):
     def has_object_permission(self, request, view, obj):
         return obj == request.user or request.user.role in [

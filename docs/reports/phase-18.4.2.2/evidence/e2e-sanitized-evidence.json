@@ -1,0 +1,37 @@
+{
+  "timestamp": "2026-11-25T14:00:49.856Z",
+  "apiBase": "http://localhost:8001/api/v1",
+  "checks": {
+    "anonStorage": {
+      "hasAccess": false,
+      "hasRefresh": false,
+      "hasLegacyAnonId": false
+    },
+    "anonCookieHttpOnly": true,
+    "anonIsolationCardStatus": 403,
+    "browserJwtProbe": {
+      "tokenStatus": 404,
+      "tokenHasJwt": false,
+      "tokenRefreshStatus": 404,
+      "tokenRefreshHasJwt": false,
+      "bodyRefreshStatus": 400,
+      "bodyRefreshHasJwt": false
+    },
+    "registerHasNoRawJwt": true,
+    "loginHasNoRawJwt": true,
+    "authStorage": {
+      "hasAccess": false,
+      "hasRefresh": false,
+      "docCookieHasAccess": false,
+      "docCookieHasRefresh": false
+    },
+    "bearerRejectStatus": 401,
+    "csrfMissingStatus": 403,
+    "csrfInvalidStatus": 403,
+    "refreshStatus": 200,
+    "refreshHasNoRawJwt": true,
+    "logoutStatus": 200,
+    "postLogoutMeStatus": 401,
+    "accountDeletionStatus": 200
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "timestamp": "2026-11-25T14:48:43.952Z",
+  "apiBase": "http://localhost:8001/api/v1",
+  "checks": {
+    "csrfBootstrapStatus": 200,
+    "registerNoCsrfStatus": 403,
+    "registerValidCsrfStatus": 201,
+    "registerCsrfSecretRotated": true,
+    "registerOldCsrfRejectedStatus": 403,
+    "loginNoCsrfStatus": 403,
+    "uiLoginStatus": 200,
+    "loginCsrfSecretRotated": true,
+    "accessCookieHttpOnly": true,
+    "refreshCookieHttpOnly": true,
+    "jsExposure": {
+      "hasAccessLS": false,
+      "hasRefreshLS": false,
+      "hasAccessDocCookie": false,
+      "hasRefreshDocCookie": false
+    },
+    "passwordChangeUiStatus": 200,
+    "stolenAccessAfterPwChangeStatus": 401,
+    "stolenRefreshAfterPwChangeStatus": 401,
+    "userBMeAfterUserAPwChangeStatus": 200,
+    "userBRefreshAfterUserAPwChangeStatus": 200,
+    "oldPasswordLoginStatus": 401,
+    "postReauthCalcStatus": 200,
+    "accountDeletionStatus": 200
+  }
+}

@@ -95,10 +95,10 @@ describe('Phase 13 — Solar Calculator Engineering Flow & Canonical Shell', () 
     expect(screen.getByText('4 مورد')).toBeInTheDocument();
 
     // Add a new appliance
-    const nameInput = screen.getByPlaceholderText('نام وسیله برقی');
+    const nameInput = screen.getByLabelText('نام مصرف‌کننده');
     const powerInput = screen.getByPlaceholderText('توان (وات)');
     const hoursInput = screen.getByPlaceholderText('ساعت/روز');
-    const addButton = screen.getByRole('button', { name: '' });
+    const addButton = screen.getByRole('button', { name: 'افزودن سریع مصرف‌کننده' });
 
     fireEvent.change(nameInput, { target: { value: 'کامپیوتر اداری' } });
     fireEvent.change(powerInput, { target: { value: '250' } });

@@ -35,8 +35,8 @@ export default function LoginPage() {
     setLoading(true);
     try {
       const res = await axiosInstance.post('/auth/login/', data);
-      const { access, refresh, user } = res.data;
-      setAuth(user, { access, refresh });
+      const { user } = res.data;
+      setAuth(user);
       toast.success(t('auth.login_success') || 'Welcome back!');
       if (canAccessAdminShell(user.role)) router.push('/admin');
       else router.push('/dashboard');
@@ -88,12 +88,13 @@ export default function LoginPage() {
               <FormItem>
                 <div className="flex items-center justify-between gap-2">
                   <FormLabel>{t('auth.password_label')}</FormLabel>
-                  <Link
-                    href="/forgot-password"
-                    className="text-xs font-medium text-primary hover:underline"
+                  <span
+                    aria-disabled="true"
+                    className="text-xs text-muted-foreground/80"
+                    title={t('auth.forgot_unavailable_title')}
                   >
-                    {t('auth.forgot_title')}
-                  </Link>
+                    {t('auth.forgot_title')} ({t('common.unavailable') || 'Unavailable'})
+                  </span>
                 </div>
                 <div className="relative" dir="ltr">
                   <FormControl>

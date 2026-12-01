@@ -11,20 +11,19 @@ vi.mock('@/api/axios', () => {
   };
 });
 
-describe('useAuthStore — Comprehensive Authentication & Session Lifecycle', () => {
+describe('useAuthStore — Comprehensive Authentication & HttpOnly Cookie Session Lifecycle', () => {
   beforeEach(() => {
     localStorage.clear();
     vi.clearAllMocks();
     useAuthStore.setState({
       user: null,
-      tokens: null,
       isAuthenticated: false,
       isInitializing: true,
       status: 'idle',
     });
   });
 
-  it('initializes cleanly to unauthenticated when localStorage has no token', async () => {
+  it('initializes cleanly to unauthenticated when no session hint exists', async () => {
     await useAuthStore.getState().initialize();
     const state = useAuthStore.getState();
     expect(state.isAuthenticated).toBe(false);
@@ -33,7 +32,7 @@ describe('useAuthStore — Comprehensive Authentication & Session Lifecycle', ()
     expect(state.user).toBeNull();
   });
 
-  it('authenticates user and persists tokens via setAuth', () => {
+  it('authenticates user via setAuth without storing JWTs in localStorage', () => {
     const mockUser: User = {
       id: 'u-1',
       email: 'admin@abrenv.com',
@@ -46,20 +45,19 @@ describe('useAuthStore — Comprehensive Authentication & Session Lifecycle', ()
       created_at: '2026-01-01',
       updated_at: '2026-01-01',
     };
-    const mockTokens = { access: 'access-123', refresh: 'refresh-456' };
-
-    useAuthStore.getState().setAuth(mockUser, mockTokens);
+    useAuthStore.getState().setAuth(mockUser);
 
     const state = useAuthStore.getState();
     expect(state.isAuthenticated).toBe(true);
     expect(state.isInitializing).toBe(false);
     expect(state.status).toBe('authenticated');
     expect(state.user).toEqual(mockUser);
-    expect(localStorage.getItem('access_token')).toBe('access-123');
-    expect(localStorage.getItem('refresh_token')).toBe('refresh-456');
+    expect(localStorage.getItem('access_token')).toBeNull();
+    expect(localStorage.getItem('refresh_token')).toBeNull();
+    expect(localStorage.getItem('abarenergy_has_session')).toBe('1');
   });
 
-  it('restores session when access token exists and /users/me/ succeeds', async () => {
+  it('restores session via HttpOnly cookie when session hint exists and /users/me/ succeeds', async () => {
     const { default: ax } = await import('@/api/axios');
     const mockUser: User = {
       id: 'u-2',
@@ -75,8 +73,7 @@ describe('useAuthStore — Comprehensive Authentication & Session Lifecycle', ()
     };
     (ax.get as ReturnType<typeof vi.fn>).mockResolvedValueOnce({ data: mockUser });
 
-    localStorage.setItem('access_token', 'valid-token');
-    localStorage.setItem('refresh_token', 'valid-refresh');
+    localStorage.setItem('abarenergy_has_session', '1');
 
     await useAuthStore.getState().initialize();
 
@@ -88,12 +85,11 @@ describe('useAuthStore — Comprehensive Authentication & Session Lifecycle', ()
     expect(state.user?.email).toBe('manager@abrenv.com');
   });
 
-  it('handles invalid token by clearing localStorage and transitioning to unauthenticated', async () => {
+  it('handles expired cookie session by clearing session hint and transitioning to unauthenticated', async () => {
     const { default: ax } = await import('@/api/axios');
     (ax.get as ReturnType<typeof vi.fn>).mockRejectedValueOnce(new Error('Unauthorized'));
 
-    localStorage.setItem('access_token', 'invalid-token');
-    localStorage.setItem('refresh_token', 'invalid-refresh');
+    localStorage.setItem('abarenergy_has_session', '1');
 
     await useAuthStore.getState().initialize();
 
@@ -102,8 +98,7 @@ describe('useAuthStore — Comprehensive Authentication & Session Lifecycle', ()
     expect(state.isInitializing).toBe(false);
     expect(state.status).toBe('unauthenticated');
     expect(state.user).toBeNull();
-    expect(localStorage.getItem('access_token')).toBeNull();
-    expect(localStorage.getItem('refresh_token')).toBeNull();
+    expect(localStorage.getItem('abarenergy_has_session')).toBeNull();
   });
 
   it('coalesces multiple concurrent initialize calls into a single in-flight request', async () => {
@@ -121,7 +116,7 @@ describe('useAuthStore — Comprehensive Authentication & Session Lifecycle', ()
       updated_at: '2026-01-01',
     };
     (ax.get as ReturnType<typeof vi.fn>).mockResolvedValue({ data: mockUser });
-    localStorage.setItem('access_token', 'token-concurrent');
+    localStorage.setItem('abarenergy_has_session', '1');
 
     const p1 = useAuthStore.getState().initialize();
     const p2 = useAuthStore.getState().initialize();
@@ -137,11 +132,9 @@ describe('useAuthStore — Comprehensive Authentication & Session Lifecycle', ()
     const { default: ax } = await import('@/api/axios');
     (ax.post as ReturnType<typeof vi.fn>).mockResolvedValueOnce({ data: { detail: 'Logged out' } });
 
-    localStorage.setItem('access_token', 'tok-to-remove');
-    localStorage.setItem('refresh_token', 'ref-to-blacklist');
+    localStorage.setItem('abarenergy_has_session', '1');
     useAuthStore.setState({
       user: { id: 'u-1', email: 'a@a.com', full_name: 'A', role: 'super_admin' } as User,
-      tokens: { access: 'tok-to-remove', refresh: 'ref-to-blacklist' },
       isAuthenticated: true,
       isInitializing: false,
       status: 'authenticated',
@@ -154,8 +147,55 @@ describe('useAuthStore — Comprehensive Authentication & Session Lifecycle', ()
     expect(state.isInitializing).toBe(false);
     expect(state.status).toBe('unauthenticated');
     expect(state.user).toBeNull();
-    expect(state.tokens).toBeNull();
+    expect(localStorage.getItem('abarenergy_has_session')).toBeNull();
     expect(localStorage.getItem('access_token')).toBeNull();
     expect(localStorage.getItem('refresh_token')).toBeNull();
+  });
+
+  it('transitions to unauthenticated via clearAuth without calling logout endpoint', async () => {
+    const { default: ax } = await import('@/api/axios');
+    localStorage.setItem('abarenergy_has_session', '1');
+    useAuthStore.setState({
+      user: { id: 'u-1', email: 'a@a.com', full_name: 'A', role: 'customer' } as User,
+      isAuthenticated: true,
+      isInitializing: false,
+      status: 'authenticated',
+    });
+
+    useAuthStore.getState().clearAuth();
+
+    const state = useAuthStore.getState();
+    expect(state.isAuthenticated).toBe(false);
+    expect(state.isInitializing).toBe(false);
+    expect(state.status).toBe('unauthenticated');
+    expect(state.user).toBeNull();
+    expect(localStorage.getItem('abarenergy_has_session')).toBeNull();
+    expect(ax.post).not.toHaveBeenCalled();
+  });
+
+  it('authApi.changePassword posts to /auth/password-change/ and clears auth state', async () => {
+    const { default: ax } = await import('@/api/axios');
+    const { authApi } = await import('@/api');
+    (ax.post as ReturnType<typeof vi.fn>).mockResolvedValueOnce({ data: { detail: 'Password changed successfully' } });
+
+    localStorage.setItem('abarenergy_has_session', '1');
+    useAuthStore.setState({
+      user: { id: 'u-1', email: 'a@a.com', full_name: 'A', role: 'customer' } as User,
+      isAuthenticated: true,
+      isInitializing: false,
+      status: 'authenticated',
+    });
+
+    await authApi.changePassword('OldPassword123!', 'NewPassword456!');
+
+    expect(ax.post).toHaveBeenCalledWith('/auth/password-change/', {
+      old_password: 'OldPassword123!',
+      new_password: 'NewPassword456!',
+    });
+    const state = useAuthStore.getState();
+    expect(state.isAuthenticated).toBe(false);
+    expect(state.status).toBe('unauthenticated');
+    expect(state.user).toBeNull();
+    expect(localStorage.getItem('abarenergy_has_session')).toBeNull();
   });
 });

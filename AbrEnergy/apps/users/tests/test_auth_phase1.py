@@ -20,17 +20,35 @@ class AuthPhase1Test(TestCase):
             "email": "user@test.com", "password": "testpass123",
         })
         assert res.status_code == 200
-        assert "access" in res.data
-        assert "refresh" in res.data
+        assert "access" not in res.data
+        assert "refresh" not in res.data
+        assert "abarenergy_access_token" in res.cookies
+        assert "abarenergy_refresh_token" in res.cookies
+
+        bearer_res = self.client.post("/api/v1/auth/token/", {
+            "email": "user@test.com", "password": "testpass123",
+        })
+        assert bearer_res.status_code == 404
 
     def test_refresh(self):
-        refresh = str(RefreshToken.for_user(self.user))
-        res = self.client.post("/api/v1/auth/refresh/", {"refresh": refresh})
+        login_res = self.client.post("/api/v1/auth/login/", {
+            "email": "user@test.com", "password": "testpass123",
+        })
+        assert login_res.status_code == 200
+        res = self.client.post("/api/v1/auth/refresh/", {}, format="json")
         assert res.status_code == 200
-        assert "access" in res.data
+        assert "access" not in res.data
+        assert "refresh" not in res.data
+        assert "abarenergy_access_token" in res.cookies
+
+        # Body-mode refresh is rejected
+        refresh = str(RefreshToken.for_user(self.user))
+        body_res = self.client.post("/api/v1/auth/refresh/", {"refresh": refresh}, format="json")
+        assert body_res.status_code == 400
 
     def test_invalid_refresh(self):
-        res = self.client.post("/api/v1/auth/refresh/", {"refresh": "invalid"})
+        self.client.cookies["abarenergy_refresh_token"] = "invalid"
+        res = self.client.post("/api/v1/auth/refresh/", {}, format="json")
         assert res.status_code in (400, 401)
 
     def test_expired_access_then_refresh(self):
@@ -38,14 +56,22 @@ class AuthPhase1Test(TestCase):
         from rest_framework_simplejwt.tokens import AccessToken
         token = AccessToken.for_user(self.user)
         token.set_exp(lifetime=timedelta(seconds=-1))
-        res = self.client.get(
+        self.client.cookies["abarenergy_access_token"] = str(token)
+        res = self.client.get("/api/v1/users/me/")
+        assert res.status_code == 401
+
+        # Bearer header is also rejected
+        bearer_res = self.client.get(
             "/api/v1/users/me/",
             HTTP_AUTHORIZATION=f"Bearer {token}",
         )
-        assert res.status_code == 401
+        assert bearer_res.status_code == 401
+
         refresh = str(RefreshToken.for_user(self.user))
-        res2 = self.client.post("/api/v1/auth/refresh/", {"refresh": refresh})
+        self.client.cookies["abarenergy_refresh_token"] = refresh
+        res2 = self.client.post("/api/v1/auth/refresh/", {}, format="json")
         assert res2.status_code == 200
+        assert "access" not in res2.data
 
     def test_role_self_escalation_blocked(self):
         self.client.force_authenticate(user=self.user)

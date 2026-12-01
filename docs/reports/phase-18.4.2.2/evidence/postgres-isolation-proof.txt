@@ -1,0 +1,11 @@
+﻿66 objects imported automatically (use -v 2 for details).
+
+SETTINGS_MODULE: config.settings.test
+DEBUG: False
+TESTING: True
+CONFIGURED_DB_NAME: abrenv_e2e_test
+PG_CURRENT_DATABASE: abrenv_e2e_test
+PG_SERVER_PORT: 5432
+USER_COUNT_IN_TEST_DB: 0
+HISTORY_COUNT_IN_TEST_DB: 1
+SOLAR_PANEL_COUNT_IN_TEST_DB: 2

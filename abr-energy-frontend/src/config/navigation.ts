@@ -103,6 +103,11 @@ export const adminNavSections: AdminNavSection[] = [
           'analyst',
         ],
       },
+      {
+        href: '/admin/analytics',
+        labelKey: 'admin.nav_analytics',
+        roles: ['super_admin', 'website_admin', 'analyst', 'engineer'],
+      },
     ],
   },
   {
@@ -118,6 +123,8 @@ export const adminNavSections: AdminNavSection[] = [
     items: [
       { href: '/admin/appliances', labelKey: 'admin.nav_appliances', roles: ['super_admin', 'website_admin', 'engineer', 'product_manager'] },
       { href: '/admin/zones', labelKey: 'admin.nav_zones_cities', roles: ['super_admin', 'website_admin', 'engineer'] },
+      { href: '/admin/panels', labelKey: 'admin.nav_solar_panels', roles: ['super_admin', 'website_admin', 'engineer', 'product_manager'] },
+      { href: '/admin/achievements', labelKey: 'admin.nav_achievements', roles: ['super_admin', 'website_admin', 'engineer', 'product_manager'] },
     ],
   },
   {
@@ -152,6 +159,11 @@ export const adminNavSections: AdminNavSection[] = [
           'engineer',
           'analyst',
         ],
+      },
+      {
+        href: '/admin/analytics',
+        labelKey: 'admin.nav_analytics',
+        roles: ['super_admin', 'website_admin', 'analyst', 'engineer'],
       },
     ],
   },

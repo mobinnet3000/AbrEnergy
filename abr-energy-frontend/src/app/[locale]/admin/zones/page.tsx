@@ -9,6 +9,7 @@ import {
   ProvinceItem,
   CityImportStats,
 } from '@/api/calculator';
+import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -58,6 +59,7 @@ export default function AdminZonesPage() {
 
   // Cities Filters & State
   const [searchCity, setSearchCity] = useState('');
+  const debouncedSearchCity = useDebouncedValue(searchCity, 300);
   const [provinceFilter, setProvinceFilter] = useState('ALL');
   const [zoneFilter, setZoneFilter] = useState('ALL');
   const [page, setPage] = useState(1);
@@ -106,12 +108,34 @@ export default function AdminZonesPage() {
 
   const { data: zonesData } = useQuery({
     queryKey: ['admin-zones'],
-    queryFn: () => adminCalculatorApi.listZones(),
+    queryFn: () => adminCalculatorApi.listZones({ page_size: 100 }),
   });
 
-  const { data: citiesData, isLoading: citiesLoading } = useQuery({
-    queryKey: ['admin-cities'],
-    queryFn: () => adminCalculatorApi.listCities(),
+  const citiesQueryParams = useMemo(() => {
+    const params: Record<string, string | number | boolean> = {
+      page,
+      page_size: pageSize,
+    };
+    const q = debouncedSearchCity.trim();
+    if (q) params.search = q;
+    if (provinceFilter !== 'ALL') params.province = provinceFilter;
+    if (zoneFilter === 'UNASSIGNED') {
+      params.unassigned_zone = 'true';
+    } else if (zoneFilter !== 'ALL') {
+      params.zone = zoneFilter;
+    }
+    return params;
+  }, [page, pageSize, debouncedSearchCity, provinceFilter, zoneFilter]);
+
+  const {
+    data: citiesData,
+    isLoading: citiesLoading,
+    isFetching: citiesFetching,
+    isError: citiesIsError,
+    refetch: refetchCities,
+  } = useQuery({
+    queryKey: ['admin-cities', citiesQueryParams],
+    queryFn: () => adminCalculatorApi.listCities(citiesQueryParams),
   });
 
   const provinces: ProvinceItem[] = useMemo(() => {
@@ -130,6 +154,10 @@ export default function AdminZonesPage() {
     return [];
   }, [zonesData]);
 
+  const isServerPaginated = Boolean(
+    citiesData && !Array.isArray(citiesData) && typeof (citiesData as { count?: unknown }).count === 'number'
+  );
+
   const rawCities: CityItem[] = useMemo(() => {
     if (!citiesData) return [];
     if (Array.isArray(citiesData)) return citiesData;
@@ -138,14 +166,16 @@ export default function AdminZonesPage() {
     return [];
   }, [citiesData]);
 
-  // Filtered Cities
+  // Filtered Cities (server-driven when DRF paginated envelope is returned; client fallback for raw arrays)
   const filteredCities = useMemo(() => {
+    if (isServerPaginated) return rawCities;
     return rawCities.filter((city) => {
       const q = searchCity.trim().toLowerCase();
       if (q) {
         const matchesName = city.name.toLowerCase().includes(q);
+        const matchesNameEn = city.name_en?.toLowerCase().includes(q);
         const matchesProv = city.province_name?.toLowerCase().includes(q);
-        if (!matchesName && !matchesProv) return false;
+        if (!matchesName && !matchesNameEn && !matchesProv) return false;
       }
       if (provinceFilter !== 'ALL' && city.province !== provinceFilter) {
         return false;
@@ -157,15 +187,28 @@ export default function AdminZonesPage() {
       }
       return true;
     });
-  }, [rawCities, searchCity, provinceFilter, zoneFilter]);
+  }, [isServerPaginated, rawCities, searchCity, provinceFilter, zoneFilter]);
+
+  const totalCitiesCount = useMemo(() => {
+    if (isServerPaginated) {
+      return Number((citiesData as { count: number }).count) || 0;
+    }
+    return filteredCities.length;
+  }, [isServerPaginated, citiesData, filteredCities.length]);
+
+  const totalAllCitiesCount = useMemo(() => {
+    const provTotal = provinces.reduce((sum, p) => sum + (Number(p.cities_count) || 0), 0);
+    return provTotal > 0 ? provTotal : totalCitiesCount;
+  }, [provinces, totalCitiesCount]);
 
   // Paginated Cities
   const paginatedCities = useMemo(() => {
+    if (isServerPaginated) return filteredCities;
     const start = (page - 1) * pageSize;
     return filteredCities.slice(start, start + pageSize);
-  }, [filteredCities, page]);
+  }, [isServerPaginated, filteredCities, page, pageSize]);
 
-  const totalPages = Math.ceil(filteredCities.length / pageSize) || 1;
+  const totalPages = Math.max(1, Math.ceil(totalCitiesCount / pageSize));
 
   // Mutations
   const saveZoneMutation = useMutation({
@@ -346,7 +389,7 @@ export default function AdminZonesPage() {
           }`}
         >
           <MapPin className="h-4 w-4" />
-          <span>فهرست شهرهای ایران ({rawCities.length})</span>
+          <span>فهرست شهرهای ایران ({totalAllCitiesCount})</span>
         </button>
 
         <button
@@ -438,7 +481,9 @@ export default function AdminZonesPage() {
                 </Select>
 
                 <div className="flex items-center justify-between text-xs text-muted-foreground">
-                  <span>نمایش: {filteredCities.length} شهر</span>
+                  <span>
+                    نمایش: {paginatedCities.length} از {totalCitiesCount} شهر
+                  </span>
                   {selectedCityIds.length > 0 && (
                     <Badge variant="outline" className="border-primary text-primary">
                       {selectedCityIds.length} شهر انتخاب‌شده
@@ -486,6 +531,18 @@ export default function AdminZonesPage() {
               )}
             </CardContent>
           </Card>
+
+          {/* Error Banner */}
+          {citiesIsError && (
+            <Card className="border-destructive/40 bg-destructive/5">
+              <CardContent className="flex items-center justify-between gap-3 py-4 text-xs text-destructive">
+                <span>خطا در دریافت فهرست شهرها از سرور.</span>
+                <Button size="sm" variant="outline" onClick={() => refetchCities()}>
+                  تلاش مجدد
+                </Button>
+              </CardContent>
+            </Card>
+          )}
 
           {/* Cities Table */}
           <Card>
@@ -602,15 +659,15 @@ export default function AdminZonesPage() {
 
             {/* Pagination Controls */}
             {totalPages > 1 && (
-              <div className="flex items-center justify-between border-t border-border p-4 text-xs">
+              <div className="flex items-center justify-between border-t border-border p-4 text-xs" data-testid="cities-pagination">
                 <span className="text-muted-foreground">
-                  صفحه {page} از {totalPages} (مجموع {filteredCities.length} شهر)
+                  صفحه {page} از {totalPages} (مجموع {totalCitiesCount} شهر)
                 </span>
                 <div className="flex items-center gap-2">
                   <Button
                     size="sm"
                     variant="outline"
-                    disabled={page <= 1}
+                    disabled={page <= 1 || citiesFetching}
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
                   >
                     قبلی
@@ -618,7 +675,7 @@ export default function AdminZonesPage() {
                   <Button
                     size="sm"
                     variant="outline"
-                    disabled={page >= totalPages}
+                    disabled={page >= totalPages || citiesFetching}
                     onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                   >
                     بعدی

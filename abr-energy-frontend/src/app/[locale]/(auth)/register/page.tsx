@@ -41,7 +41,7 @@ export default function RegisterPage() {
     setLoading(true);
     try {
       const res = await axiosInstance.post('/auth/register/', data);
-      setAuth(res.data.user, res.data.tokens);
+      setAuth(res.data.user);
       toast.success(t('auth.register_success'));
       router.push('/dashboard');
     } catch {

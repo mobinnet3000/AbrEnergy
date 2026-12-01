@@ -1,10 +1,21 @@
+from django.conf import settings
 from django.db import transaction
+from django.middleware.csrf import get_token, rotate_token
+from django.views.decorators.csrf import ensure_csrf_cookie
 from rest_framework import generics, permissions, status, serializers as drf_serializers
-from rest_framework.decorators import api_view, permission_classes
+from rest_framework.decorators import api_view, authentication_classes, permission_classes, throttle_classes
 from rest_framework.response import Response
+from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
-from rest_framework_simplejwt.views import TokenObtainPairView
+from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 from drf_spectacular.utils import extend_schema
+from apps.users.authentication import (
+    ACCESS_COOKIE_NAME,
+    REFRESH_COOKIE_NAME,
+    enforce_csrf,
+    is_token_version_valid,
+    revoke_all_user_tokens,
+)
 from apps.users.models import User
 from apps.users.choices import UserRole
 from apps.users.api.v1.serializers.auth import (
@@ -20,7 +31,7 @@ from apps.users.api.v1.serializers.user import (
 )
 from apps.users.api.v1.permissions import IsSuperAdmin
 from apps.core.services import log_activity
-from apps.core.throttles import AuthAnonRateThrottle
+from apps.core.throttles import AuthAnonRateThrottle, AuthUserRateThrottle
 
 
 def check_last_super_admin_violation(target_user, new_role=None, new_is_active=None, is_deletion=False):
@@ -51,41 +62,133 @@ def check_last_super_admin_violation(target_user, new_role=None, new_is_active=N
     return False, None
 
 
+def _set_auth_cookies(response: Response, access_token: str | None = None, refresh_token: str | None = None) -> None:
+    secure = not settings.DEBUG
+    domain = getattr(settings, "AUTH_COOKIE_DOMAIN", None) or None
+    if access_token:
+        access_max_age = int(settings.SIMPLE_JWT["ACCESS_TOKEN_LIFETIME"].total_seconds())
+        kwargs = {
+            "key": ACCESS_COOKIE_NAME,
+            "value": access_token,
+            "max_age": access_max_age,
+            "httponly": True,
+            "secure": secure,
+            "samesite": "Lax",
+            "path": "/api/v1/",
+        }
+        if domain:
+            kwargs["domain"] = domain
+        response.set_cookie(**kwargs)
+    if refresh_token:
+        refresh_max_age = int(settings.SIMPLE_JWT["REFRESH_TOKEN_LIFETIME"].total_seconds())
+        kwargs = {
+            "key": REFRESH_COOKIE_NAME,
+            "value": refresh_token,
+            "max_age": refresh_max_age,
+            "httponly": True,
+            "secure": secure,
+            "samesite": "Lax",
+            "path": "/api/v1/auth/",
+        }
+        if domain:
+            kwargs["domain"] = domain
+        response.set_cookie(**kwargs)
+
+
+def _clear_auth_cookies(response: Response) -> None:
+    domain = getattr(settings, "AUTH_COOKIE_DOMAIN", None) or None
+    access_kwargs = {"path": "/api/v1/", "samesite": "Lax"}
+    refresh_kwargs = {"path": "/api/v1/auth/", "samesite": "Lax"}
+    if domain:
+        access_kwargs["domain"] = domain
+        refresh_kwargs["domain"] = domain
+    response.delete_cookie(ACCESS_COOKIE_NAME, **access_kwargs)
+    response.delete_cookie(REFRESH_COOKIE_NAME, **refresh_kwargs)
+
+
+def _cleanup_pre_auth_sessions(request, response: Response) -> None:
+    """
+    Prevent session fixation across anonymous -> authenticated transitions:
+    - Revoke any pre-existing server-side AnonymousSession and clear its cookie
+      without merging anonymous records into the authenticated account.
+    - Flush any pre-existing Django session if a session_key is present.
+    """
+    from apps.calculator.session import (
+        ANON_SESSION_COOKIE_NAME,
+        clear_anonymous_session_cookie,
+        get_valid_anonymous_session,
+        revoke_anonymous_session,
+    )
+
+    if ANON_SESSION_COOKIE_NAME in request.COOKIES:
+        anon_session = get_valid_anonymous_session(request, enforce_csrf_on_unsafe=False)
+        if anon_session is not None:
+            revoke_anonymous_session(anon_session, response)
+        else:
+            clear_anonymous_session_cookie(response)
+
+    if getattr(request, "session", None) is not None and request.session.session_key:
+        request.session.flush()
+
+
+@extend_schema(request=None, responses={200: None})
+@api_view(["GET"])
+@authentication_classes([])
+@permission_classes([permissions.AllowAny])
+@ensure_csrf_cookie
+def csrf_token_view(request):
+    """Issue/refresh Django CSRF cookie and return token for SPA unsafe requests."""
+    return Response({"csrfToken": get_token(request)}, status=status.HTTP_200_OK)
+
+
 class RegisterView(generics.CreateAPIView):
     serializer_class = RegisterSerializer
     permission_classes = [permissions.AllowAny]
     throttle_classes = [AuthAnonRateThrottle]
 
     def create(self, request, *args, **kwargs):
+        enforce_csrf(request)
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
+        phone_number = (serializer.validated_data.get("phone_number") or "").strip() or None
         user = User.objects.create_user(
             email=serializer.validated_data["email"],
             password=serializer.validated_data["password"],
             full_name=serializer.validated_data["full_name"],
-            phone_number=serializer.validated_data.get("phone_number", ""),
+            phone_number=phone_number,
             role=UserRole.CUSTOMER,
         )
-        refresh = RefreshToken.for_user(user)
-        return Response(
+        refresh = CustomTokenObtainPairSerializer.get_token(user)
+        access_str = str(refresh.access_token)
+        refresh_str = str(refresh)
+        response = Response(
             {
                 "user": UserSerializer(user).data,
-                "tokens": {
-                    "access": str(refresh.access_token),
-                    "refresh": str(refresh),
-                },
             },
             status=status.HTTP_201_CREATED,
         )
+        _set_auth_cookies(response, access_token=access_str, refresh_token=refresh_str)
+        _cleanup_pre_auth_sessions(request, response)
+        rotate_token(request)
+        get_token(request)
+        return response
 
 
 class CustomTokenObtainPairView(TokenObtainPairView):
+    """Browser login endpoint: issues Secure HttpOnly JWT cookies without exposing raw JWTs in JSON."""
     serializer_class = CustomTokenObtainPairSerializer
     throttle_classes = [AuthAnonRateThrottle]
 
     def post(self, request, *args, **kwargs):
+        enforce_csrf(request)
         response = super().post(request, *args, **kwargs)
         if response.status_code == 200:
+            access_str = response.data.pop("access", None)
+            refresh_str = response.data.pop("refresh", None)
+            _set_auth_cookies(response, access_token=access_str, refresh_token=refresh_str)
+            _cleanup_pre_auth_sessions(request, response)
+            rotate_token(request)
+            get_token(request)
             email = request.data.get("email")
             if email:
                 try:
@@ -96,42 +199,155 @@ class CustomTokenObtainPairView(TokenObtainPairView):
         return response
 
 
+class CookieTokenRefreshView(TokenRefreshView):
+    """
+    Browser-only cookie refresh endpoint.
+    Requires the HttpOnly refresh cookie and a valid CSRF token; rejects raw JSON
+    refresh tokens and never returns raw JWTs in the response body.
+    """
+    throttle_classes = [AuthAnonRateThrottle]
+
+    def post(self, request, *args, **kwargs):
+        enforce_csrf(request)
+        if isinstance(request.data, dict) and request.data.get("refresh"):
+            return Response(
+                {"detail": "JSON refresh tokens are not accepted; use HttpOnly cookie authentication."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        cookie_refresh = request.COOKIES.get(REFRESH_COOKIE_NAME)
+        if not cookie_refresh:
+            return Response(
+                {"detail": "Refresh cookie was not provided."},
+                status=status.HTTP_401_UNAUTHORIZED,
+            )
+
+        try:
+            unverified_refresh = RefreshToken(cookie_refresh)
+        except TokenError as exc:
+            raise InvalidToken(exc.args[0])
+
+        user_id = unverified_refresh.get("user_id")
+        if not user_id:
+            raise InvalidToken("Token contained no recognizable user identification.")
+
+        with transaction.atomic():
+            user = User.objects.select_for_update().filter(pk=user_id, is_active=True).first()
+            if user is None or not is_token_version_valid(user, unverified_refresh):
+                raise InvalidToken("Token has been revoked.")
+
+            serializer = self.get_serializer(data={"refresh": cookie_refresh})
+            try:
+                serializer.is_valid(raise_exception=True)
+            except TokenError as exc:
+                raise InvalidToken(exc.args[0])
+            validated = serializer.validated_data
+
+        response = Response({"detail": "Token refreshed"}, status=status.HTTP_200_OK)
+        _set_auth_cookies(
+            response,
+            access_token=validated.get("access"),
+            refresh_token=validated.get("refresh"),
+        )
+        return response
+
+
 class LogoutView(generics.GenericAPIView):
-    permission_classes = [permissions.IsAuthenticated]
+    """
+    Browser-only logout endpoint.
+    Enforces CSRF, blacklists the HttpOnly refresh cookie if present, and clears
+    authentication cookies. Rejects raw JSON refresh tokens.
+    """
+    permission_classes = [permissions.AllowAny]
 
     def post(self, request):
+        enforce_csrf(request)
+        if isinstance(request.data, dict) and request.data.get("refresh"):
+            return Response(
+                {"detail": "JSON refresh tokens are not accepted; use HttpOnly cookie authentication."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        cookie_refresh = request.COOKIES.get(REFRESH_COOKIE_NAME)
+        if not cookie_refresh and not (request.user and request.user.is_authenticated):
+            return Response({"detail": "Authentication credentials were not provided."}, status=status.HTTP_401_UNAUTHORIZED)
+
         try:
-            refresh_token = request.data.get("refresh")
-            if refresh_token:
-                token = RefreshToken(refresh_token)
+            if cookie_refresh:
+                token = RefreshToken(cookie_refresh)
                 token.blacklist()
-            return Response({"detail": "Successfully logged out"}, status=status.HTTP_200_OK)
+            response = Response({"detail": "Successfully logged out"}, status=status.HTTP_200_OK)
+            _clear_auth_cookies(response)
+            return response
         except Exception:
-            return Response({"detail": "Invalid token"}, status=status.HTTP_400_BAD_REQUEST)
+            response = Response({"detail": "Invalid token"}, status=status.HTTP_400_BAD_REQUEST)
+            _clear_auth_cookies(response)
+            return response
 
 
 class ChangePasswordView(generics.UpdateAPIView):
     serializer_class = ChangePasswordSerializer
     permission_classes = [permissions.IsAuthenticated]
+    throttle_classes = [AuthUserRateThrottle]
 
     def get_object(self):
         return self.request.user
+
+    def post(self, request, *args, **kwargs):
+        return self.update(request, *args, **kwargs)
 
     def update(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        user = self.get_object()
-        user.set_password(serializer.validated_data["new_password"])
-        user.save()
-        return Response({"detail": "Password changed successfully"}, status=status.HTTP_200_OK)
+        with transaction.atomic():
+            user = User.objects.select_for_update().get(pk=request.user.pk)
+            user.set_password(serializer.validated_data["new_password"])
+            user.token_version = (user.token_version or 1) + 1
+            user.save(update_fields=["password", "token_version", "updated_at"])
+            revoke_all_user_tokens(user)
+
+        log_activity(
+            user=user,
+            action="password_change",
+            model_name="User",
+            object_id=str(user.id),
+            object_repr=f"User:{user.id}",
+        )
+        response = Response({"detail": "Password changed successfully"}, status=status.HTTP_200_OK)
+        _clear_auth_cookies(response)
+        return response
 
 
-class ProfileView(generics.RetrieveUpdateAPIView):
+class ProfileView(generics.RetrieveUpdateDestroyAPIView):
     serializer_class = UserSerializer
     permission_classes = [permissions.IsAuthenticated]
+    throttle_classes = [AuthUserRateThrottle]
 
     def get_object(self):
         return self.request.user
+
+    def destroy(self, request, *args, **kwargs):
+        user = self.get_object()
+        password = request.data.get("password") if isinstance(request.data, dict) else None
+        if user.has_usable_password():
+            if not password or not user.check_password(password):
+                return Response(
+                    {"detail": "Valid password confirmation is required to delete your account."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+        with transaction.atomic():
+            violation, message = check_last_super_admin_violation(user, is_deletion=True)
+            if violation:
+                return Response({"detail": message}, status=status.HTTP_400_BAD_REQUEST)
+            from apps.users.privacy import delete_user_account_and_anonymize
+            delete_user_account_and_anonymize(user)
+
+        response = Response({"detail": "Account deleted and personal data anonymized."}, status=status.HTTP_200_OK)
+        _clear_auth_cookies(response)
+        from apps.calculator.session import clear_anonymous_session_cookie
+        clear_anonymous_session_cookie(response)
+        return response
 
 
 class UserListView(generics.ListCreateAPIView):
@@ -155,8 +371,8 @@ class UserListView(generics.ListCreateAPIView):
             action="create",
             model_name="User",
             object_id=str(instance.id),
-            object_repr=instance.full_name or instance.email,
-            changes={"email": instance.email, "role": instance.role},
+            object_repr=f"User:{instance.id}",
+            changes={"role": instance.role},
         )
 
 
@@ -188,8 +404,8 @@ class UserDetailView(generics.RetrieveUpdateDestroyAPIView):
             action="update",
             model_name="User",
             object_id=str(instance.id),
-            object_repr=instance.full_name or instance.email,
-            changes=serializer.validated_data,
+            object_repr=f"User:{instance.id}",
+            changes={k: v for k, v in serializer.validated_data.items() if k in {"role", "is_active"}},
         )
 
     def perform_destroy(self, instance):
@@ -197,14 +413,16 @@ class UserDetailView(generics.RetrieveUpdateDestroyAPIView):
             violation, message = check_last_super_admin_violation(instance, is_deletion=True)
             if violation:
                 raise drf_serializers.ValidationError({"detail": message})
-            instance.delete()
+            target_id = str(instance.id)
+            from apps.users.privacy import delete_user_account_and_anonymize
+            delete_user_account_and_anonymize(instance)
 
         log_activity(
             user=self.request.user,
             action="delete",
             model_name="User",
-            object_id=str(instance.id),
-            object_repr=instance.full_name or instance.email,
+            object_id=target_id,
+            object_repr="[deleted-user]",
         )
 
 
@@ -233,21 +451,26 @@ def change_user_role(request, pk):
         action="update_role",
         model_name="User",
         object_id=str(user.id),
-        object_repr=user.full_name or user.email,
+        object_repr=f"User:{user.id}",
         changes={"role": role},
     )
     return Response({"detail": f"Role changed to {role}", "role": role}, status=status.HTTP_200_OK)
 
 
-@extend_schema(request=None, responses={200: None})
+@extend_schema(request=None, responses={501: None})
 @api_view(["POST"])
 @permission_classes([permissions.AllowAny])
+@throttle_classes([AuthAnonRateThrottle])
 def password_reset_request(request):
-    email = request.data.get("email")
-    if not email:
-        return Response({"detail": "Email is required"}, status=status.HTTP_400_BAD_REQUEST)
+    """Explicitly unavailable stub: password reset is not implemented in this phase."""
     log_activity(
         user=None, action="password_reset_request",
-        model_name="User", object_id=email, changes={"email": email},
+        model_name="User", object_id="redacted", changes={"requested": False, "status": "not_implemented"},
     )
-    return Response({"detail": "If account exists, reset link sent"}, status=status.HTTP_200_OK)
+    return Response(
+        {
+            "detail": "Password reset is not implemented and is currently unavailable.",
+            "code": "not_implemented",
+        },
+        status=status.HTTP_501_NOT_IMPLEMENTED,
+    )
