@@ -24,7 +24,8 @@ def assert_production_secret(secret_key):
 
 DEBUG = config("DEBUG", default=False, cast=bool)
 
-ALLOWED_HOSTS = config("ALLOWED_HOSTS", default="localhost,127.0.0.1", cast=Csv())
+# ALLOWED_HOSTS = config("ALLOWED_HOSTS", default="localhost,127.0.0.1", cast=Csv())
+ALLOWED_HOSTS = config("ALLOWED_HOSTS", default="p8110pz2-8000.use2.devtunnels.ms,localhost,127.0.0.1", cast=Csv())
 
 INSTALLED_APPS = [
     # Django
@@ -212,7 +213,8 @@ SPECTACULAR_SETTINGS = {
 # CORS: environment-driven. Comma-separated origins.
 CORS_ALLOWED_ORIGINS = config(
     "CORS_ALLOWED_ORIGINS",
-    default="http://localhost:3000,http://localhost:3001",
+    # default="http://localhost:3000,http://localhost:3001",
+    default="https://p8110pz2-3000.use2.devtunnels.ms",
     cast=Csv(),
 )
 from corsheaders.defaults import default_headers
@@ -230,7 +232,8 @@ CSRF_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_DOMAIN = config("CSRF_COOKIE_DOMAIN", default=None)
 CSRF_TRUSTED_ORIGINS = config(
     "CSRF_TRUSTED_ORIGINS",
-    default="http://localhost:3000,http://localhost:3001",
+    # default="http://localhost:3000,http://localhost:3001",
+    default="https://p8110pz2-3000.use2.devtunnels.ms,https://p8110pz2-8000.use2.devtunnels.ms",
     cast=Csv(),
 )
 # Sessions & Auth Cookies
@@ -269,7 +272,8 @@ VERSATILEIMAGEFIELD_SETTINGS = {
 }
 
 # Site Settings
-SITE_URL = config("SITE_URL", default="http://localhost:8000")
+# SITE_URL = config("SITE_URL", default="http://localhost:8000")
+SITE_URL = config("SITE_URL", default="https://p8110pz2-8000.use2.devtunnels.ms")
 SITE_NAME = config("SITE_NAME", default="AbarEnergy")
 
 # Pagination defaults

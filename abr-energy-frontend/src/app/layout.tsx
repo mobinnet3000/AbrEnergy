@@ -3,7 +3,8 @@ import "./globals.css";
 import { buildIconsMetadata, fetchSiteConfig, DEFAULT_BRAND_ICONS } from '@/lib/site-metadata';
 
 function siteUrl(): string {
-  return (process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000').replace(/\/+$/, '');
+  // return (process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000').replace(/\/+$/, '');
+  return (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://p8110pz2-3000.use2.devtunnels.ms').replace(/\/+$/, '');
 }
 
 // Phase 12.30 — metadata is generated so the brand favicon is guaranteed

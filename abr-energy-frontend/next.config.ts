@@ -6,8 +6,9 @@ import type { NextConfig } from "next";
 // production CDN/domain is hardcoded, no broad wildcards are opened).
 function mediaRemotePatterns(): NonNullable<NonNullable<NextConfig["images"]>["remotePatterns"]> {
   const patterns: NonNullable<NonNullable<NextConfig["images"]>["remotePatterns"]> = [
-    { protocol: "http", hostname: "localhost", port: "8000", pathname: "/media/**" },
-    { protocol: "http", hostname: "127.0.0.1", port: "8000", pathname: "/media/**" },
+    // { protocol: "http", hostname: "localhost", port: "8000", pathname: "/media/**" },
+    // { protocol: "http", hostname: "127.0.0.1", port: "8000", pathname: "/media/**" },
+    { protocol: "https", hostname: "p8110pz2-8000.use2.devtunnels.ms", pathname: "/media/**" },
   ];
   try {
     const raw = process.env.NEXT_PUBLIC_API_URL ?? "";

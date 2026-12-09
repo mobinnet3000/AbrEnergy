@@ -9,11 +9,13 @@
  */
 
 function apiOrigin(): string {
-  const raw = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8000/api/v1';
+  // const raw = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8000/api/v1';
+  const raw = process.env.NEXT_PUBLIC_API_URL ?? 'https://p8110pz2-8000.use2.devtunnels.ms/api/v1';
   try {
     return new URL(raw).origin;
   } catch {
-    return 'http://localhost:8000';
+    // return 'http://localhost:8000';
+    return 'https://p8110pz2-8000.use2.devtunnels.ms';
   }
 }
 
@@ -33,12 +35,14 @@ export function resolveMediaUrl(url: string | null | undefined): string {
 
 /** Absolute site URL for sitemap/robots/canonical generation (env-driven). */
 export function siteUrl(): string {
-  const raw = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
+  // const raw = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
+  const raw = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://p8110pz2-3000.use2.devtunnels.ms';
   return raw.replace(/\/+$/, '');
 }
 
 /** Backend API base (`.../api/v1`), env-driven with localhost fallback. */
 export function apiBaseUrl(): string {
-  const raw = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8000/api/v1';
+  // const raw = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8000/api/v1';
+  const raw = process.env.NEXT_PUBLIC_API_URL ?? 'https://p8110pz2-8000.use2.devtunnels.ms/api/v1';
   return raw.replace(/\/+$/, '');
 }
