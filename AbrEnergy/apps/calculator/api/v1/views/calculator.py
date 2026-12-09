@@ -17,14 +17,18 @@ from apps.calculator.session import (
 )
 from apps.calculator.gamification import (
     evaluate_calculation_achievements,
+    get_or_create_progress,
     get_progress_summary,
+    handle_level_up_notification,
 )
+from apps.calculator.environmental import get_documented_environmental_impact
 from apps.calculator.pdf_service import generate_calculation_pdf
 from apps.calculator.api.v1.serializers.calculator import (
     SolarEngineeringCalculateSerializer,
     CalculatorInputSerializer,
     CalculatorResultSerializer,
     CalculationHistoryListSerializer,
+    CalculationHistoryDetailSerializer,
 )
 from apps.users.api.v1.permissions import IsAdminUser
 
@@ -115,6 +119,9 @@ def solar_calculate(request):
         )
         history_id = str(calculation.id)
 
+    prev_progress = get_or_create_progress(user=auth_user, session_id=session_id, lock=False)
+    prev_level = prev_progress.level if prev_progress else 1
+
     newly_unlocked = evaluate_calculation_achievements(
         user=auth_user,
         session_id=session_id,
@@ -123,12 +130,23 @@ def solar_calculate(request):
     )
     gamification = get_progress_summary(user=auth_user, session_id=session_id)
     gamification["newly_unlocked"] = newly_unlocked
+    gamification["level_up"] = handle_level_up_notification(
+        user=auth_user,
+        session_id=session_id,
+        previous_level=prev_level,
+        progress_summary=gamification,
+    )
+
+    environmental_impact = get_documented_environmental_impact(
+        result.get("energy", {}).get("total_energy_kwh")
+    )
 
     response_data = {
         "success": True,
         **result,
         "history_id": history_id,
         "gamification": gamification,
+        "environmental_impact": environmental_impact,
     }
     response = Response(response_data, status=status.HTTP_200_OK)
     if new_anon_cookie:
@@ -263,6 +281,22 @@ class CalculationHistoryView(generics.ListAPIView):
         if session_id:
             return base_qs.filter(user__isnull=True, session_id=session_id)
         return CalculationHistory.objects.none()
+
+
+@api_view(["GET"])
+@permission_classes([permissions.AllowAny])
+def calculation_history_detail(request, pk):
+    """Retrieve a single CalculationHistory record enforcing user or AnonymousSession ownership."""
+    try:
+        hist = CalculationHistory.objects.prefetch_related("energy_cards").get(id=pk)
+    except (CalculationHistory.DoesNotExist, ValueError, DjangoValidationError):
+        return Response({"error": "Calculation history record not found."}, status=status.HTTP_404_NOT_FOUND)
+
+    if not check_history_ownership(request, hist):
+        return Response({"error": "Calculation history record not found."}, status=status.HTTP_404_NOT_FOUND)
+
+    serializer = CalculationHistoryDetailSerializer(hist)
+    return Response(serializer.data, status=status.HTTP_200_OK)
 
 
 class AdminCalculationHistoryView(generics.ListAPIView):

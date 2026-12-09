@@ -1,7 +1,11 @@
+import tempfile
+
 from .base import *
 
 DEBUG = False
 TESTING = True
+
+MEDIA_ROOT = Path(tempfile.mkdtemp(prefix="abrenv_test_media_"))
 
 DATABASES = {
     "default": {

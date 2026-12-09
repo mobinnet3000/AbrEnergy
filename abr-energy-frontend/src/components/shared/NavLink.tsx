@@ -9,14 +9,25 @@ interface NavLinkProps {
   children: React.ReactNode;
   className?: string;
   scrolled?: boolean;
-  onClick?: () => void;
+  onClick?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
   external?: boolean;
+  'data-home-nav-link'?: string;
 }
 
-export function NavLinkDesktop({ href, isActive, children, className, scrolled }: NavLinkProps) {
+export function NavLinkDesktop({
+  href,
+  isActive,
+  children,
+  className,
+  scrolled,
+  onClick,
+  'data-home-nav-link': dataHomeNavLink,
+}: NavLinkProps) {
   return (
     <Link
       href={href}
+      onClick={onClick}
+      data-home-nav-link={dataHomeNavLink}
       className={cn(
         'relative whitespace-nowrap px-3.5 py-2 text-sm font-medium rounded-lg transition-colors duration-200',
         isActive
@@ -44,11 +55,19 @@ export function NavLinkDesktop({ href, isActive, children, className, scrolled }
   );
 }
 
-export function NavLinkMobile({ href, isActive, children, onClick, className }: NavLinkProps) {
+export function NavLinkMobile({
+  href,
+  isActive,
+  children,
+  onClick,
+  className,
+  'data-home-nav-link': dataHomeNavLink,
+}: NavLinkProps) {
   return (
     <Link
       href={href}
       onClick={onClick}
+      data-home-nav-link={dataHomeNavLink}
       className={cn(
         'block px-4 py-3 rounded-xl text-sm font-medium transition-colors',
         isActive

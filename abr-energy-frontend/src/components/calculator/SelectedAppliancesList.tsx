@@ -217,6 +217,11 @@ export function SelectedAppliancesList({
                           {app.variantName}
                         </span>
                       )}
+                      {app.isLegacySnapshot && (
+                        <span className="rounded bg-amber-500/10 px-1.5 py-0.2 text-[10px] font-medium text-amber-700 dark:text-amber-300 border border-amber-500/30">
+                          {t('calculator.legacy_snapshot_badge')}
+                        </span>
+                      )}
                       {!isItemActive && (
                         <span className="rounded bg-amber-500/15 px-1.5 py-0.2 text-[10px] font-semibold text-amber-700 dark:text-amber-300">
                           {t('calculator.inactive_badge')}

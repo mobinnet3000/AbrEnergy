@@ -454,3 +454,45 @@ def get_progress_summary(user=None, session_id: Optional[str] = None) -> Dict[st
         "achievements": achievements,
         "environmental_metrics": get_environmental_metrics(),
     }
+
+
+def handle_level_up_notification(
+    *,
+    user=None,
+    session_id: Optional[str] = None,
+    previous_level: int,
+    progress_summary: Dict[str, Any],
+) -> Dict[str, Any]:
+    """
+    Detect level-up transition and persist a deduplicated Notification for authenticated users.
+    Returns level_up metadata dict to attach to gamification payload.
+    """
+    new_level = int(progress_summary.get("level") or 1)
+    level_key = str(progress_summary.get("level_key") or "solar_explorer")
+    leveled_up = new_level > int(previous_level or 1)
+
+    if leveled_up and user is not None:
+        from apps.notifications.models import Notification
+        from apps.notifications.services import create_notification
+
+        dedup_link = f"/dashboard?level={new_level}"
+        already_sent = Notification.objects.filter(
+            recipient=user,
+            notification_type="system",
+            link=dedup_link,
+        ).exists()
+        if not already_sent:
+            create_notification(
+                recipient=user,
+                title=f"ارتقای سطح به سطح {new_level}",
+                message="تبریک! سطح شما در AbarEnergy ارتقا پیدا کرد. دستاوردهای خود را در حساب کاربری مشاهده کنید.",
+                notification_type="system",
+                link=dedup_link,
+            )
+
+    return {
+        "leveled_up": leveled_up,
+        "previous_level": int(previous_level or 1),
+        "new_level": new_level,
+        "level_key": level_key,
+    }

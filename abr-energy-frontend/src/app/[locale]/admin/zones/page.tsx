@@ -10,6 +10,12 @@ import {
   CityImportStats,
 } from '@/api/calculator';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
+import { useLocale } from '@/i18n';
+import {
+  OFFICIAL_PSH_ZONES,
+  getLocalizedZoneName,
+  getOfficialZoneColor,
+} from '@/lib/psh-zones';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -50,6 +56,14 @@ import { useAuthStore } from '@/stores/auth-store';
 import { canManageZoning } from '@/lib/admin-permissions';
 
 export default function AdminZonesPage() {
+  const { t, locale, dir, isRTL } = useLocale();
+  const tf = (key: string, params: Record<string, string | number> = {}) => {
+    let text = t(key);
+    for (const [k, v] of Object.entries(params)) {
+      text = text.replace(`{${k}}`, String(v));
+    }
+    return text;
+  };
   const queryClient = useQueryClient();
   const user = useAuthStore((s) => s.user);
   const canEdit = canManageZoning(user?.role);
@@ -79,7 +93,7 @@ export default function AdminZonesPage() {
   const [zName, setZName] = useState('');
   const [zDisplayName, setZDisplayName] = useState('');
   const [zPsh, setZPsh] = useState('6.00');
-  const [zColor, setZColor] = useState('#10B981');
+  const [zColor, setZColor] = useState(OFFICIAL_PSH_ZONES.zone_1.color);
   const [zMinPsh, setZMinPsh] = useState('');
   const [zMaxPsh, setZMaxPsh] = useState('');
   const [zDesc, setZDesc] = useState('');
@@ -234,14 +248,20 @@ export default function AdminZonesPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-zones'] });
       queryClient.invalidateQueries({ queryKey: ['admin-cities'] });
-      toast.success(editingZone ? 'زون تابش با موفقیت ویرایش شد.' : 'زون تابش جدید ایجاد شد.');
+      toast.success(
+        editingZone ? t('admin_zones.toast_zone_updated') : t('admin_zones.toast_zone_created')
+      );
       setZoneDialogOpen(false);
       resetZoneForm();
     },
     onError: (err: unknown) => {
       const axiosError = err as { response?: { data?: { errors?: unknown } } & { data?: unknown }; message?: string };
       const detail = axiosError?.response?.data?.errors || axiosError?.response?.data || axiosError?.message || 'Error';
-      toast.error(`خطا در ذخیره زون: ${typeof detail === 'object' ? JSON.stringify(detail) : String(detail)}`);
+      toast.error(
+        tf('admin_zones.toast_zone_save_error', {
+          detail: typeof detail === 'object' ? JSON.stringify(detail) : String(detail),
+        })
+      );
     },
   });
 
@@ -250,10 +270,10 @@ export default function AdminZonesPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-zones'] });
       queryClient.invalidateQueries({ queryKey: ['admin-cities'] });
-      toast.success('زون تابش حذف شد.');
+      toast.success(t('admin_zones.toast_zone_deleted'));
       setDeleteZoneTarget(null);
     },
-    onError: () => toast.error('خطا در حذف زون.'),
+    onError: () => toast.error(t('admin_zones.toast_zone_delete_error')),
   });
 
   const updateCityMutation = useMutation({
@@ -271,14 +291,18 @@ export default function AdminZonesPage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-cities'] });
-      toast.success('اطلاعات شهر با موفقیت به‌روزرسانی شد.');
+      toast.success(t('admin_zones.toast_city_updated'));
       setCityDialogOpen(false);
       setEditingCity(null);
     },
     onError: (err: unknown) => {
       const axiosError = err as { response?: { data?: { errors?: unknown } } & { data?: unknown }; message?: string };
       const detail = axiosError?.response?.data?.errors || axiosError?.response?.data || axiosError?.message || 'Error';
-      toast.error(`خطا در ویرایش شهر: ${typeof detail === 'object' ? JSON.stringify(detail) : String(detail)}`);
+      toast.error(
+        tf('admin_zones.toast_city_save_error', {
+          detail: typeof detail === 'object' ? JSON.stringify(detail) : String(detail),
+        })
+      );
     },
   });
 
@@ -293,7 +317,7 @@ export default function AdminZonesPage() {
       toast.success(res.message);
       setSelectedCityIds([]);
     },
-    onError: () => toast.error('خطا در تخصیص دسته‌جمعی زون.'),
+    onError: () => toast.error(t('admin_zones.toast_bulk_assign_error')),
   });
 
   const runImportMutation = useMutation({
@@ -308,7 +332,11 @@ export default function AdminZonesPage() {
     onError: (err: unknown) => {
       const axiosError = err as { response?: { data?: { detail?: unknown } } & { data?: unknown }; message?: string };
       const detail = axiosError?.response?.data?.detail || axiosError?.response?.data || axiosError?.message || 'Error';
-      toast.error(`خطا در اجرای ایمپورت: ${typeof detail === 'object' ? JSON.stringify(detail) : String(detail)}`);
+      toast.error(
+        tf('admin_zones.toast_import_error', {
+          detail: typeof detail === 'object' ? JSON.stringify(detail) : String(detail),
+        })
+      );
     },
   });
 
@@ -318,7 +346,7 @@ export default function AdminZonesPage() {
     setZName('');
     setZDisplayName('');
     setZPsh('6.00');
-    setZColor('#10B981');
+    setZColor(OFFICIAL_PSH_ZONES.zone_1.color);
     setZMinPsh('');
     setZMaxPsh('');
     setZDesc('');
@@ -371,10 +399,10 @@ export default function AdminZonesPage() {
   if (citiesLoading) return <PageLoading />;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6" dir={dir}>
       <PageHeader
-        title="شهرها و زون‌های تابش خورشیدی (PSH)"
-        description="سامانه پایگاه داده ۱۱۲۳ شهر ایران، ساعات اوج تابش روزانه (PSH) و زون‌بندی تخصصی محاسبات نیروگاه خورشیدی."
+        title={t('admin_zones.page_title')}
+        description={t('admin_zones.page_description')}
       />
 
       {/* Navigation Tabs */}
@@ -389,7 +417,7 @@ export default function AdminZonesPage() {
           }`}
         >
           <MapPin className="h-4 w-4" />
-          <span>فهرست شهرهای ایران ({totalAllCitiesCount})</span>
+          <span>{tf('admin_zones.tab_cities', { count: totalAllCitiesCount })}</span>
         </button>
 
         <button
@@ -402,7 +430,7 @@ export default function AdminZonesPage() {
           }`}
         >
           <Sun className="h-4 w-4" />
-          <span>زون‌های تابش خورشیدی ({zones.length})</span>
+          <span>{tf('admin_zones.tab_zones', { count: zones.length })}</span>
         </button>
 
         <button
@@ -415,7 +443,7 @@ export default function AdminZonesPage() {
           }`}
         >
           <FileSpreadsheet className="h-4 w-4" />
-          <span>همگام‌سازی و ایمپورت اکسل</span>
+          <span>{t('admin_zones.tab_import')}</span>
         </button>
       </div>
 
@@ -427,15 +455,19 @@ export default function AdminZonesPage() {
             <CardContent className="pt-6">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <div className="relative">
-                  <Search className="absolute right-3 top-2.5 h-4 w-4 text-muted-foreground" />
+                  <Search
+                    className={`absolute top-2.5 h-4 w-4 text-muted-foreground ${
+                      isRTL ? 'right-3' : 'left-3'
+                    }`}
+                  />
                   <Input
-                    placeholder="جستجوی نام شهر یا استان..."
+                    placeholder={t('admin_zones.search_placeholder')}
                     value={searchCity}
                     onChange={(e) => {
                       setSearchCity(e.target.value);
                       setPage(1);
                     }}
-                    className="pr-9"
+                    className={isRTL ? 'pr-9' : 'pl-9'}
                   />
                 </div>
 
@@ -447,13 +479,13 @@ export default function AdminZonesPage() {
                   }}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="استان" />
+                    <SelectValue placeholder={t('admin_zones.province_placeholder')} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="ALL">همه استان‌ها (۳۱ استان)</SelectItem>
+                    <SelectItem value="ALL">{t('admin_zones.all_provinces')}</SelectItem>
                     {provinces.map((p) => (
                       <SelectItem key={p.id} value={p.id}>
-                        {p.name} ({p.cities_count || 0})
+                        {locale === 'en' && p.name_en ? p.name_en : p.name} ({p.cities_count || 0})
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -467,14 +499,14 @@ export default function AdminZonesPage() {
                   }}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="زون تابش" />
+                    <SelectValue placeholder={t('admin_zones.zone_placeholder')} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="ALL">همه زون‌ها</SelectItem>
-                    <SelectItem value="UNASSIGNED">بدون زون (تخصیص‌نیافته)</SelectItem>
+                    <SelectItem value="ALL">{t('admin_zones.all_zones')}</SelectItem>
+                    <SelectItem value="UNASSIGNED">{t('admin_zones.unassigned_zone')}</SelectItem>
                     {zones.map((z) => (
                       <SelectItem key={z.id} value={z.id}>
-                        {z.name} - {z.psh_value} PSH
+                        {getLocalizedZoneName(z, locale) || z.name} - {z.psh_value} PSH
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -482,11 +514,14 @@ export default function AdminZonesPage() {
 
                 <div className="flex items-center justify-between text-xs text-muted-foreground">
                   <span>
-                    نمایش: {paginatedCities.length} از {totalCitiesCount} شهر
+                    {tf('admin_zones.showing_cities', {
+                      shown: paginatedCities.length,
+                      total: totalCitiesCount,
+                    })}
                   </span>
                   {selectedCityIds.length > 0 && (
                     <Badge variant="outline" className="border-primary text-primary">
-                      {selectedCityIds.length} شهر انتخاب‌شده
+                      {tf('admin_zones.selected_cities_badge', { count: selectedCityIds.length })}
                     </Badge>
                   )}
                 </div>
@@ -496,17 +531,17 @@ export default function AdminZonesPage() {
               {canEdit && selectedCityIds.length > 0 && (
                 <div className="mt-4 flex flex-wrap items-center gap-3 rounded-lg border border-primary/30 bg-primary/5 p-3 text-xs">
                   <span className="font-semibold text-foreground">
-                    تخصیص زون به {selectedCityIds.length} شهر انتخاب‌شده:
+                    {tf('admin_zones.bulk_assign_label', { count: selectedCityIds.length })}
                   </span>
                   <Select value={bulkZoneId} onValueChange={(val) => setBulkZoneId(val || 'NONE')}>
                     <SelectTrigger className="h-8 w-48 text-xs bg-background">
-                      <SelectValue placeholder="انتخاب زون" />
+                      <SelectValue placeholder={t('admin_zones.select_zone_placeholder')} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="NONE">بدون زون (لغو تخصیص)</SelectItem>
+                      <SelectItem value="NONE">{t('admin_zones.clear_zone_option')}</SelectItem>
                       {zones.map((z) => (
                         <SelectItem key={z.id} value={z.id}>
-                          {z.name} ({z.psh_value} PSH)
+                          {getLocalizedZoneName(z, locale) || z.name} ({z.psh_value} PSH)
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -517,7 +552,7 @@ export default function AdminZonesPage() {
                     disabled={bulkAssignMutation.isPending}
                     className="h-8 text-xs"
                   >
-                    اعمال تخصیص
+                    {t('admin_zones.apply_assignment')}
                   </Button>
                   <Button
                     size="sm"
@@ -525,7 +560,7 @@ export default function AdminZonesPage() {
                     onClick={() => setSelectedCityIds([])}
                     className="h-8 text-xs text-muted-foreground"
                   >
-                    لغو انتخاب
+                    {t('admin_zones.clear_selection')}
                   </Button>
                 </div>
               )}
@@ -536,9 +571,9 @@ export default function AdminZonesPage() {
           {citiesIsError && (
             <Card className="border-destructive/40 bg-destructive/5">
               <CardContent className="flex items-center justify-between gap-3 py-4 text-xs text-destructive">
-                <span>خطا در دریافت فهرست شهرها از سرور.</span>
+                <span>{t('admin_zones.cities_fetch_error')}</span>
                 <Button size="sm" variant="outline" onClick={() => refetchCities()}>
-                  تلاش مجدد
+                  {t('admin_zones.retry')}
                 </Button>
               </CardContent>
             </Card>
@@ -547,7 +582,7 @@ export default function AdminZonesPage() {
           {/* Cities Table */}
           <Card>
             <div className="overflow-x-auto">
-              <table className="w-full text-right text-xs">
+              <table className={`w-full text-xs ${isRTL ? 'text-right' : 'text-left'}`}>
                 <thead className="border-b border-border bg-muted/40 font-semibold text-muted-foreground">
                   <tr>
                     {canEdit && (
@@ -556,7 +591,7 @@ export default function AdminZonesPage() {
                           type="button"
                           onClick={toggleSelectAllVisible}
                           className="text-muted-foreground hover:text-foreground"
-                          title="انتخاب همه سطرهای صفحه"
+                          title={t('admin_zones.select_all_rows')}
                         >
                           {paginatedCities.length > 0 &&
                           paginatedCities.every((c) => selectedCityIds.includes(c.id)) ? (
@@ -567,21 +602,25 @@ export default function AdminZonesPage() {
                         </button>
                       </th>
                     )}
-                    <th className="p-3">نام شهر</th>
-                    <th className="p-3">استان</th>
-                    <th className="p-3 text-center">PSH مستند</th>
-                    <th className="p-3 text-center">زاویه شیب بهینه</th>
-                    <th className="p-3 text-center">دمای میانگین</th>
-                    <th className="p-3">زون خورشیدی</th>
-                    <th className="p-3 font-mono" dir="ltr">مختصات</th>
-                    {canEdit && <th className="p-3 text-left">عملیات</th>}
+                    <th className="p-3">{t('admin_zones.col_city')}</th>
+                    <th className="p-3">{t('admin_zones.col_province')}</th>
+                    <th className="p-3 text-center">{t('admin_zones.col_psh')}</th>
+                    <th className="p-3 text-center">{t('admin_zones.col_tilt')}</th>
+                    <th className="p-3 text-center">{t('admin_zones.col_temp')}</th>
+                    <th className="p-3">{t('admin_zones.col_zone')}</th>
+                    <th className="p-3 font-mono" dir="ltr">{t('admin_zones.col_coords')}</th>
+                    {canEdit && (
+                      <th className={`p-3 ${isRTL ? 'text-left' : 'text-right'}`}>
+                        {t('admin_zones.col_actions')}
+                      </th>
+                    )}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
                   {paginatedCities.length === 0 ? (
                     <tr>
                       <td colSpan={canEdit ? 9 : 8} className="p-8 text-center text-muted-foreground">
-                        هیچ شهری مطابق فیلترهای جاری یافت نشد.
+                        {t('admin_zones.empty_cities')}
                       </td>
                     </tr>
                   ) : (
@@ -603,8 +642,8 @@ export default function AdminZonesPage() {
                           </td>
                         )}
                         <td className="p-3 font-bold text-foreground">
-                          {city.name}
-                          {city.name_en && (
+                          {locale === 'en' && city.name_en ? city.name_en : city.name}
+                          {city.name_en && locale !== 'en' && (
                             <span className="block font-mono text-[10px] text-muted-foreground" dir="ltr">
                               {city.name_en}
                             </span>
@@ -625,13 +664,15 @@ export default function AdminZonesPage() {
                             <div className="flex items-center gap-1.5">
                               <span
                                 className="h-2.5 w-2.5 rounded-full"
-                                style={{ backgroundColor: city.zone_color || '#10B981' }}
+                                style={{ backgroundColor: getOfficialZoneColor(city.zone_code, city.zone_color) }}
                               />
-                              <span className="font-medium text-foreground">{city.zone_name}</span>
+                              <span className="font-medium text-foreground">
+                                {getLocalizedZoneName(city, locale) || city.zone_name}
+                              </span>
                             </div>
                           ) : (
                             <Badge variant="outline" className="border-dashed text-[10px] text-muted-foreground">
-                              تخصیص‌نیافته
+                              {t('admin_zones.unassigned_badge')}
                             </Badge>
                           )}
                         </td>
@@ -639,7 +680,7 @@ export default function AdminZonesPage() {
                           {city.latitude ? `${city.latitude}, ${city.longitude}` : '-'}
                         </td>
                         {canEdit && (
-                          <td className="p-3 text-left">
+                          <td className={`p-3 ${isRTL ? 'text-left' : 'text-right'}`}>
                             <Button
                               size="sm"
                               variant="ghost"
@@ -661,7 +702,11 @@ export default function AdminZonesPage() {
             {totalPages > 1 && (
               <div className="flex items-center justify-between border-t border-border p-4 text-xs" data-testid="cities-pagination">
                 <span className="text-muted-foreground">
-                  صفحه {page} از {totalPages} (مجموع {totalCitiesCount} شهر)
+                  {tf('admin_zones.pagination_summary', {
+                    page,
+                    totalPages,
+                    total: totalCitiesCount,
+                  })}
                 </span>
                 <div className="flex items-center gap-2">
                   <Button
@@ -670,7 +715,7 @@ export default function AdminZonesPage() {
                     disabled={page <= 1 || citiesFetching}
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
                   >
-                    قبلی
+                    {t('admin_zones.prev')}
                   </Button>
                   <Button
                     size="sm"
@@ -678,7 +723,7 @@ export default function AdminZonesPage() {
                     disabled={page >= totalPages || citiesFetching}
                     onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                   >
-                    بعدی
+                    {t('admin_zones.next')}
                   </Button>
                 </div>
               </div>
@@ -692,88 +737,107 @@ export default function AdminZonesPage() {
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <p className="text-sm text-muted-foreground">
-              زون‌های تابش خورشیدی بر مبنای ساعات اوج تابش (PSH) جهت دسته‌بندی اقلیمی و پیشنهاد فنی.
+              {t('admin_zones.zones_intro')}
             </p>
             {canEdit && (
               <Button onClick={() => { resetZoneForm(); setZoneDialogOpen(true); }} className="gap-2">
                 <Plus className="h-4 w-4" />
-                تعریف زون جدید
+                {t('admin_zones.create_zone')}
               </Button>
             )}
           </div>
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-            {zones.map((zone) => (
-              <Card key={zone.id} className="relative overflow-hidden transition-all hover:border-primary/50">
-                <div
-                  className="h-2 w-full"
-                  style={{ backgroundColor: zone.color }}
-                />
-                <CardHeader className="pb-2">
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <CardTitle className="text-base font-bold text-foreground">
-                        {zone.name}
-                      </CardTitle>
-                      <p className="text-xs text-muted-foreground">{zone.display_name}</p>
-                    </div>
-                    <Badge
-                      className="font-mono text-xs font-bold"
-                      style={{ backgroundColor: `${zone.color}20`, color: zone.color, borderColor: `${zone.color}50` }}
-                    >
-                      {zone.psh_value} PSH
-                    </Badge>
-                  </div>
-                </CardHeader>
-                <CardContent className="space-y-3 text-xs">
-                  <div className="space-y-1">
-                    <div className="flex items-center justify-between text-muted-foreground">
-                      <span>شهرهای متصل:</span>
-                      <span className="font-bold text-foreground">{zone.cities_count || 0} شهر</span>
-                    </div>
-                    <div className="flex items-center justify-between text-muted-foreground">
-                      <span>محدوده PSH:</span>
-                      <span className="font-mono" dir="ltr">
-                        {zone.min_psh || '-'} ~ {zone.max_psh || '-'}
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between text-muted-foreground">
-                      <span>کد رنگ هگز:</span>
-                      <span className="font-mono" dir="ltr">{zone.color}</span>
-                    </div>
-                  </div>
+          {zones.length === 0 ? (
+            <Card>
+              <CardContent className="p-8 text-center text-sm text-muted-foreground">
+                {t('admin_zones.empty_zones')}
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+              {zones.map((zone) => {
+                const zoneColor = getOfficialZoneColor(zone.code, zone.color);
+                const localizedName = getLocalizedZoneName(zone, locale) || zone.name;
+                return (
+                  <Card key={zone.id} className="relative overflow-hidden transition-all hover:border-primary/50">
+                    <div
+                      className="h-2 w-full"
+                      style={{ backgroundColor: zoneColor }}
+                    />
+                    <CardHeader className="pb-2">
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <CardTitle className="text-base font-bold text-foreground">
+                            {localizedName}
+                          </CardTitle>
+                          <p className="text-xs text-muted-foreground">{zone.display_name}</p>
+                        </div>
+                        <Badge
+                          variant="outline"
+                          className="font-mono text-xs font-bold text-foreground gap-1.5"
+                          style={{ backgroundColor: `${zoneColor}18`, borderColor: `${zoneColor}55` }}
+                        >
+                          <span
+                            className="h-2 w-2 rounded-full"
+                            style={{ backgroundColor: zoneColor }}
+                          />
+                          {zone.psh_value} PSH
+                        </Badge>
+                      </div>
+                    </CardHeader>
+                    <CardContent className="space-y-3 text-xs">
+                      <div className="space-y-1">
+                        <div className="flex items-center justify-between text-muted-foreground">
+                          <span>{t('admin_zones.connected_cities')}</span>
+                          <span className="font-bold text-foreground">
+                            {tf('admin_zones.cities_unit', { count: zone.cities_count || 0 })}
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between text-muted-foreground">
+                          <span>{t('admin_zones.psh_range')}</span>
+                          <span className="font-mono" dir="ltr">
+                            {zone.min_psh ?? '-'} ~ {zone.max_psh ?? '-'}
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between text-muted-foreground">
+                          <span>{t('admin_zones.hex_color')}</span>
+                          <span className="font-mono" dir="ltr">{zoneColor}</span>
+                        </div>
+                      </div>
 
-                  {zone.description && (
-                    <p className="rounded bg-muted/40 p-2 text-[11px] text-muted-foreground">
-                      {zone.description}
-                    </p>
-                  )}
+                      {zone.description && (
+                        <p className="rounded bg-muted/40 p-2 text-[11px] text-muted-foreground">
+                          {zone.description}
+                        </p>
+                      )}
 
-                  {canEdit && (
-                    <div className="flex items-center justify-end gap-1.5 border-t border-border/40 pt-3">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => handleOpenEditZone(zone)}
-                        className="text-xs gap-1"
-                      >
-                        <Edit className="h-3.5 w-3.5" />
-                        ویرایش
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => setDeleteZoneTarget(zone)}
-                        className="text-destructive hover:bg-destructive/10"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </Button>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+                      {canEdit && (
+                        <div className="flex items-center justify-end gap-1.5 border-t border-border/40 pt-3">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => handleOpenEditZone(zone)}
+                            className="text-xs gap-1"
+                          >
+                            <Edit className="h-3.5 w-3.5" />
+                            {t('admin_zones.edit')}
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => setDeleteZoneTarget(zone)}
+                            className="text-destructive hover:bg-destructive/10"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </Button>
+                        </div>
+                      )}
+                    </CardContent>
+                  </Card>
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
 
@@ -784,21 +848,21 @@ export default function AdminZonesPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base font-bold">
                 <FileSpreadsheet className="h-5 w-5 text-emerald-500" />
-                <span>ابزار ایمپورت و اعتبارسنجی دادگان شهرهای ایران</span>
+                <span>{t('admin_zones.import_title')}</span>
               </CardTitle>
               <CardDescription>
-                این ابزار دادگان ۱۱۲۳ شهر ایران را مستقیماً از فایل اکسل مرجع (`Iran-Cities - PSH.xlsx`) به صورت تراکنشی و با تضمین عدم تکرار در پایگاه داده ذخیره می‌کند.
+                {t('admin_zones.import_description')}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="rounded-lg border border-border bg-muted/30 p-4 text-xs space-y-2">
-                <p className="font-semibold text-foreground">مسیر فایل مرجع شناسایی‌شده در سرور:</p>
+                <p className="font-semibold text-foreground">{t('admin_zones.import_server_path')}</p>
                 <p className="font-mono text-muted-foreground" dir="ltr">
                   E:\Ilia Jamali\prog\abar\calculator\Iran-Cities - PSH.xlsx
                 </p>
                 <div className="flex items-center gap-2 pt-2">
                   <CheckCircle2 className="h-4 w-4 text-emerald-500" />
-                  <span>تعداد سطرهای معتبر فایل: ۱۱۲۳ ردیف شهری، ۳۱ استان، ۷ ستون اطلاعاتی کامل.</span>
+                  <span>{t('admin_zones.import_file_summary')}</span>
                 </div>
               </div>
 
@@ -811,7 +875,7 @@ export default function AdminZonesPage() {
                   className="h-4 w-4 rounded border-gray-300 text-primary"
                 />
                 <Label htmlFor="auto-assign-check" className="cursor-pointer text-xs">
-                  تخصیص خودکار شهرهای ایمپورت‌شده به زون‌های فعال بر اساس محدوده تابش PSH
+                  {t('admin_zones.auto_assign_label')}
                 </Label>
               </div>
 
@@ -823,12 +887,14 @@ export default function AdminZonesPage() {
                     className="gap-2"
                   >
                     <RotateCcw className={`h-4 w-4 ${runImportMutation.isPending ? 'animate-spin' : ''}`} />
-                    {runImportMutation.isPending ? 'در حال پردازش تراکنش اکسل...' : 'اجرای تراکنش ایمپورت و بازخوانی دادگان'}
+                    {runImportMutation.isPending
+                      ? t('admin_zones.import_running')
+                      : t('admin_zones.import_run_btn')}
                   </Button>
                 </div>
               ) : (
                 <p className="text-xs text-amber-500">
-                  شما مجوز اجرای فرآیند ایمپورت را ندارید. (فقط مدیران ارشد و مهندسان)
+                  {t('admin_zones.import_no_permission')}
                 </p>
               )}
             </CardContent>
@@ -840,25 +906,25 @@ export default function AdminZonesPage() {
               <CardHeader className="pb-3">
                 <CardTitle className="text-sm font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-2">
                   <CheckCircle2 className="h-5 w-5" />
-                  <span>گزارش رسمی اجرای ایمپورت پایگاه داده شهرهای ایران</span>
+                  <span>{t('admin_zones.import_report_title')}</span>
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4 text-xs">
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 font-mono" dir="ltr">
                   <div className="rounded border bg-background p-3 text-center">
-                    <p className="text-[11px] text-muted-foreground">Scanned Rows</p>
+                    <p className="text-[11px] text-muted-foreground">{t('admin_zones.stat_scanned')}</p>
                     <p className="text-lg font-bold text-foreground">{importStats.total_rows_scanned}</p>
                   </div>
                   <div className="rounded border bg-background p-3 text-center">
-                    <p className="text-[11px] text-muted-foreground">Cities Created</p>
+                    <p className="text-[11px] text-muted-foreground">{t('admin_zones.stat_created')}</p>
                     <p className="text-lg font-bold text-emerald-600">{importStats.cities_created}</p>
                   </div>
                   <div className="rounded border bg-background p-3 text-center">
-                    <p className="text-[11px] text-muted-foreground">Cities Updated</p>
+                    <p className="text-[11px] text-muted-foreground">{t('admin_zones.stat_updated')}</p>
                     <p className="text-lg font-bold text-blue-600">{importStats.cities_updated}</p>
                   </div>
                   <div className="rounded border bg-background p-3 text-center">
-                    <p className="text-[11px] text-muted-foreground">Rejected Rows</p>
+                    <p className="text-[11px] text-muted-foreground">{t('admin_zones.stat_rejected')}</p>
                     <p className={`text-lg font-bold ${importStats.rejected_count > 0 ? 'text-destructive' : 'text-emerald-600'}`}>
                       {importStats.rejected_count}
                     </p>
@@ -866,13 +932,13 @@ export default function AdminZonesPage() {
                 </div>
 
                 <div className="flex items-center justify-between text-muted-foreground pt-2">
-                  <span>مجموع رکوردهای شهر در پایگاه داده: {importStats.total_cities} شهر</span>
-                  <span>مجموع استان‌های تحت پوشش: {importStats.total_provinces} استان</span>
+                  <span>{tf('admin_zones.report_total_cities', { count: importStats.total_cities })}</span>
+                  <span>{tf('admin_zones.report_total_provinces', { count: importStats.total_provinces })}</span>
                 </div>
 
                 {importStats.rejected_rows && importStats.rejected_rows.length > 0 && (
                   <div className="mt-4 rounded border border-destructive/30 bg-destructive/10 p-3">
-                    <p className="font-bold text-destructive">سطرهای مردود شده:</p>
+                    <p className="font-bold text-destructive">{t('admin_zones.rejected_rows_title')}</p>
                     <pre className="mt-2 text-[10px] text-destructive overflow-x-auto">
                       {JSON.stringify(importStats.rejected_rows, null, 2)}
                     </pre>
@@ -886,10 +952,14 @@ export default function AdminZonesPage() {
 
       {/* Zone Create / Edit Modal */}
       <Dialog open={zoneDialogOpen} onOpenChange={setZoneDialogOpen}>
-        <DialogContent className="max-w-lg">
+        <DialogContent className="max-w-lg" dir={dir}>
           <DialogHeader>
             <DialogTitle>
-              {editingZone ? `ویرایش زون: ${editingZone.name}` : 'تعریف زون تابش خورشیدی جدید'}
+              {editingZone
+                ? tf('admin_zones.modal_edit_zone', {
+                    name: getLocalizedZoneName(editingZone, locale) || editingZone.name,
+                  })
+                : t('admin_zones.modal_create_zone')}
             </DialogTitle>
           </DialogHeader>
 
@@ -897,12 +967,12 @@ export default function AdminZonesPage() {
             onSubmit={(e) => {
               e.preventDefault();
               if (!zCode.trim() || !zName.trim() || !zDisplayName.trim()) {
-                toast.error('کد شناسه، نام و عنوان نمایشی زون الزامی هستند.');
+                toast.error(t('admin_zones.validation_zone_required'));
                 return;
               }
               const psh = parseFloat(zPsh);
               if (isNaN(psh) || psh <= 0 || psh > 12) {
-                toast.error('مقدار PSH باید بین ۰.۰۱ تا ۱۲ ساعت باشد.');
+                toast.error(t('admin_zones.validation_psh_range'));
                 return;
               }
               saveZoneMutation.mutate();
@@ -911,7 +981,7 @@ export default function AdminZonesPage() {
           >
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <Label>کد شناسه زون (یکتا) *</Label>
+                <Label>{t('admin_zones.zone_code_label')}</Label>
                 <Input
                   value={zCode}
                   onChange={(e) => setZCode(e.target.value)}
@@ -922,29 +992,29 @@ export default function AdminZonesPage() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label>نام کوتاه (فارسی) *</Label>
+                <Label>{t('admin_zones.zone_name_label')}</Label>
                 <Input
                   value={zName}
                   onChange={(e) => setZName(e.target.value)}
-                  placeholder="مثال: زون ۵"
+                  placeholder={t('admin_zones.zone_name_placeholder')}
                   required
                 />
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <Label>عنوان کامل نمایشی *</Label>
+              <Label>{t('admin_zones.zone_display_name_label')}</Label>
               <Input
                 value={zDisplayName}
                 onChange={(e) => setZDisplayName(e.target.value)}
-                placeholder="مثال: زون ۵ - تابش حاشیه کوهستانی"
+                placeholder={t('admin_zones.zone_display_name_placeholder')}
                 required
               />
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <Label>مقدار مبنای PSH (ساعت/روز) *</Label>
+                <Label>{t('admin_zones.zone_psh_label')}</Label>
                 <Input
                   type="number"
                   step="0.05"
@@ -958,7 +1028,7 @@ export default function AdminZonesPage() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label>رنگ شاخص زون (کد هگز) *</Label>
+                <Label>{t('admin_zones.zone_color_label')}</Label>
                 <div className="flex items-center gap-2">
                   <input
                     type="color"
@@ -979,7 +1049,7 @@ export default function AdminZonesPage() {
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <Label>حداقل PSH برای انتساب خودکار</Label>
+                <Label>{t('admin_zones.zone_min_psh_label')}</Label>
                 <Input
                   type="number"
                   step="0.05"
@@ -987,11 +1057,11 @@ export default function AdminZonesPage() {
                   onChange={(e) => setZMinPsh(e.target.value)}
                   className="font-mono text-xs"
                   dir="ltr"
-                  placeholder="مثال: 5.5"
+                  placeholder="5.5"
                 />
               </div>
               <div className="space-y-1.5">
-                <Label>حداکثر PSH برای انتساب خودکار</Label>
+                <Label>{t('admin_zones.zone_max_psh_label')}</Label>
                 <Input
                   type="number"
                   step="0.05"
@@ -999,27 +1069,27 @@ export default function AdminZonesPage() {
                   onChange={(e) => setZMaxPsh(e.target.value)}
                   className="font-mono text-xs"
                   dir="ltr"
-                  placeholder="مثال: 6.2"
+                  placeholder="6.2"
                 />
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <Label>توضیحات زون و مشخصات اقلیمی</Label>
+              <Label>{t('admin_zones.zone_desc_label')}</Label>
               <Textarea
                 value={zDesc}
                 onChange={(e) => setZDesc(e.target.value)}
-                placeholder="شرح اقلیم و ویژگی‌های جغرافیایی زون..."
+                placeholder={t('admin_zones.zone_desc_placeholder')}
                 rows={2}
               />
             </div>
 
             <DialogFooter className="gap-2 pt-4">
               <Button type="button" variant="outline" onClick={() => setZoneDialogOpen(false)}>
-                انصراف
+                {t('admin_zones.cancel')}
               </Button>
               <Button type="submit" disabled={saveZoneMutation.isPending}>
-                {saveZoneMutation.isPending ? 'در حال ثبت...' : 'ذخیره زون'}
+                {saveZoneMutation.isPending ? t('admin_zones.saving') : t('admin_zones.save_zone')}
               </Button>
             </DialogFooter>
           </form>
@@ -1028,10 +1098,13 @@ export default function AdminZonesPage() {
 
       {/* City Edit Modal */}
       <Dialog open={cityDialogOpen} onOpenChange={setCityDialogOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-md" dir={dir}>
           <DialogHeader>
             <DialogTitle>
-              ویرایش مشخصات تابش شهر: {editingCity?.name} ({editingCity?.province_name})
+              {tf('admin_zones.modal_edit_city', {
+                city: editingCity?.name || '',
+                province: editingCity?.province_name || '',
+              })}
             </DialogTitle>
           </DialogHeader>
 
@@ -1039,12 +1112,12 @@ export default function AdminZonesPage() {
             onSubmit={(e) => {
               e.preventDefault();
               if (!cName.trim() || !cPsh.trim()) {
-                toast.error('نام شهر و مقدار PSH الزامی هستند.');
+                toast.error(t('admin_zones.validation_city_required'));
                 return;
               }
               const psh = parseFloat(cPsh);
               if (isNaN(psh) || psh <= 0 || psh > 12) {
-                toast.error('مقدار PSH نامعتبر است.');
+                toast.error(t('admin_zones.validation_psh_invalid'));
                 return;
               }
               updateCityMutation.mutate();
@@ -1052,7 +1125,7 @@ export default function AdminZonesPage() {
             className="space-y-4"
           >
             <div className="space-y-1.5">
-              <Label>نام شهر (فارسی) *</Label>
+              <Label>{t('admin_zones.city_name_label')}</Label>
               <Input
                 value={cName}
                 onChange={(e) => setCName(e.target.value)}
@@ -1061,7 +1134,7 @@ export default function AdminZonesPage() {
             </div>
 
             <div className="space-y-1.5">
-              <Label>ساعت اوج تابش مستند (PSH) *</Label>
+              <Label>{t('admin_zones.city_psh_label')}</Label>
               <Input
                 type="number"
                 step="0.01"
@@ -1076,16 +1149,16 @@ export default function AdminZonesPage() {
             </div>
 
             <div className="space-y-1.5">
-              <Label>تخصیص به زون تابش خورشیدی</Label>
+              <Label>{t('admin_zones.city_zone_label')}</Label>
               <Select value={cZoneId} onValueChange={(val) => setCZoneId(val || 'NONE')}>
                 <SelectTrigger>
-                  <SelectValue placeholder="انتخاب زون" />
+                  <SelectValue placeholder={t('admin_zones.select_zone_placeholder')} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="NONE">بدون زون (تخصیص‌نیافته)</SelectItem>
+                  <SelectItem value="NONE">{t('admin_zones.unassigned_zone')}</SelectItem>
                   {zones.map((z) => (
                     <SelectItem key={z.id} value={z.id}>
-                      {z.name} - {z.display_name} ({z.psh_value} PSH)
+                      {(getLocalizedZoneName(z, locale) || z.name)} - {z.display_name} ({z.psh_value} PSH)
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -1094,7 +1167,7 @@ export default function AdminZonesPage() {
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label>دمای میانگین (°C)</Label>
+                <Label>{t('admin_zones.city_temp_label')}</Label>
                 <Input
                   type="number"
                   step="0.1"
@@ -1105,7 +1178,7 @@ export default function AdminZonesPage() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label>زاویه بهینه شیب پنل (°)</Label>
+                <Label>{t('admin_zones.city_tilt_label')}</Label>
                 <Input
                   type="number"
                   value={cTilt}
@@ -1118,10 +1191,10 @@ export default function AdminZonesPage() {
 
             <DialogFooter className="gap-2 pt-4">
               <Button type="button" variant="outline" onClick={() => setCityDialogOpen(false)}>
-                انصراف
+                {t('admin_zones.cancel')}
               </Button>
               <Button type="submit" disabled={updateCityMutation.isPending}>
-                {updateCityMutation.isPending ? 'در حال ثبت...' : 'ذخیره تغییرات'}
+                {updateCityMutation.isPending ? t('admin_zones.saving') : t('admin_zones.save_changes')}
               </Button>
             </DialogFooter>
           </form>
@@ -1131,10 +1204,12 @@ export default function AdminZonesPage() {
       {/* Delete Zone Confirm Dialog */}
       <ConfirmDialog
         open={!!deleteZoneTarget}
-        title="حذف زون تابش"
-        description={`آیا از حذف زون "${deleteZoneTarget?.name}" اطمینان دارید؟ شهرهای متصل به این زون بدون زون خواهند شد.`}
-        confirmText="حذف قطعی"
-        cancelText="انصراف"
+        title={t('admin_zones.delete_zone_title')}
+        description={tf('admin_zones.delete_zone_confirm', {
+          name: deleteZoneTarget ? getLocalizedZoneName(deleteZoneTarget, locale) || deleteZoneTarget.name : '',
+        })}
+        confirmText={t('admin_zones.delete_zone_btn')}
+        cancelText={t('admin_zones.cancel')}
         variant="destructive"
         onConfirm={() => deleteZoneTarget && deleteZoneMutation.mutate(deleteZoneTarget.id)}
         onOpenChange={(open) => !open && setDeleteZoneTarget(null)}

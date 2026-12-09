@@ -9,6 +9,7 @@ urlpatterns = [
     path("pdf/", calculator.export_calculation_pdf, name="solar-pdf"),
     path("off-grid/", calculator.off_grid_calculate, name="off-grid-calculate"),
     path("history/", calculator.CalculationHistoryView.as_view(), name="calculation-history"),
+    path("history/<uuid:pk>/", calculator.calculation_history_detail, name="calculation-history-detail"),
 
     # Phase 18: Energy Card & Gamification endpoints
     path("cards/", energy_card.create_energy_card, name="energy-card-create"),

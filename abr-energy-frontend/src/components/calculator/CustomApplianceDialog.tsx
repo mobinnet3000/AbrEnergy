@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useLocale } from '@/i18n';
 import type { SelectedAppliance, BuildingZoneKey } from './types';
+import { resolveApplianceRepresentation } from './isometric/applianceRepresentation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -63,16 +64,21 @@ export function CustomApplianceDialog({
       return;
     }
 
+    const rep = resolveApplianceRepresentation({
+      name: name.trim(),
+      preferredZone: zone,
+    });
+
     const customApp: SelectedAppliance = {
       id: createCustomInstanceId(),
       name: name.trim(),
       categorySlug: 'other',
       categoryName: t('calculator.custom_other_category'),
-      icon: 'generic',
+      icon: rep.iconKey,
       power_w: p,
       quantity: q,
       usage_hours: h,
-      zone,
+      zone: rep.zone,
       custom_power_allowed: true,
     };
 

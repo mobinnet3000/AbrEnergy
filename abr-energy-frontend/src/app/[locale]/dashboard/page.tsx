@@ -1,4 +1,5 @@
 'use client';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
   Calculator,
@@ -23,6 +24,8 @@ import {
 import { useAuthStore } from '@/stores/auth-store';
 import { useCalcHistory, useNotifications, useUnreadCount } from '@/hooks/use-api';
 import { useLocale } from '@/i18n';
+import { energyCardApi, type GamificationProgress } from '@/api/calculator';
+import { GamificationPanel } from '@/components/calculator/GamificationPanel';
 import type { CalculationHistory } from '@/types';
 
 const SYSTEM_COLORS = ['#065F46', '#0F172A', '#D97706', '#2563EB', '#64748B'];
@@ -33,6 +36,14 @@ export default function DashboardPage() {
   const historyQuery = useCalcHistory();
   const notificationsQuery = useNotifications();
   const unreadQuery = useUnreadCount();
+  const [gamificationProgress, setGamificationProgress] = useState<GamificationProgress | null>(null);
+
+  useEffect(() => {
+    energyCardApi
+      .getGamificationProgress()
+      .then((res) => setGamificationProgress(res))
+      .catch(() => {});
+  }, []);
 
   const calculations: CalculationHistory[] = Array.isArray(historyQuery.data?.results)
     ? historyQuery.data.results
@@ -104,7 +115,7 @@ export default function DashboardPage() {
       <PageHeader
         title={
           user?.full_name
-            ? `${t('admin.welcome_back')}، ${user.full_name}`
+            ? `${t('admin.welcome_back')}${locale === 'en' ? ', ' : '، '}${user.full_name}`
             : t('dashboard.title')
         }
         description={t('dashboard.welcome_subtitle')}
@@ -122,7 +133,7 @@ export default function DashboardPage() {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <KpiCard
             label={t('dashboard.saved_calculations')}
-            value={calculations.length}
+            value={historyQuery.data?.count ?? calculations.length}
             href="/dashboard/calculations"
             icon={Calculator}
             tone="brand"
@@ -321,6 +332,9 @@ export default function DashboardPage() {
           </Card>
         </div>
       </div>
+
+      {/* Gamification: Level, Points & Achievements in User Account */}
+      {gamificationProgress && <GamificationPanel progress={gamificationProgress} />}
     </div>
   );
 }

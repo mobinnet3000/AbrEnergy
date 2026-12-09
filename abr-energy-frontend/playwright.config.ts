@@ -1,5 +1,8 @@
 import { defineConfig } from '@playwright/test';
 
+const PORT = process.env.PLAYWRIGHT_PORT || '3000';
+const BASE_URL = process.env.PLAYWRIGHT_BASE_URL || `http://localhost:${PORT}`;
+
 export default defineConfig({
   testDir: './e2e',
   timeout: 60000,
@@ -11,7 +14,7 @@ export default defineConfig({
   workers: 1,
   reporter: [['list']],
   use: {
-    baseURL: process.env.PLAYWRIGHT_BASE_URL || 'http://127.0.0.1:3000',
+    baseURL: BASE_URL,
     trace: 'off',
     screenshot: 'off',
     video: 'off',
@@ -49,8 +52,8 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'npx next start -p 3000',
-    url: process.env.PLAYWRIGHT_BASE_URL ? `${process.env.PLAYWRIGHT_BASE_URL}/fa` : 'http://127.0.0.1:3000/fa',
+    command: `npx next start -p ${PORT}`,
+    url: `${BASE_URL}/fa`,
     reuseExistingServer: true,
     timeout: 120000,
   },

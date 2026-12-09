@@ -15,7 +15,7 @@ from apps.calculator.api.v1.serializers.energy_card import (
     EnvironmentalFactorAdminSerializer,
     PublicEnergyCardSerializer,
 )
-from apps.calculator.api.v1.views.catalog import IsCalculatorAdmin
+from apps.calculator.api.v1.views.catalog import IsCalculatorAdmin, IsCalculatorCatalogAdmin
 from apps.calculator.card_image import render_energy_card_png
 from apps.calculator.gamification import (
     ensure_default_achievements,
@@ -394,7 +394,7 @@ def gamification_progress(request):
 
 class AdminAchievementListCreateView(generics.ListCreateAPIView):
     serializer_class = AchievementAdminSerializer
-    permission_classes = [permissions.IsAuthenticated, IsCalculatorAdmin]
+    permission_classes = [permissions.IsAuthenticated, IsCalculatorCatalogAdmin]
 
     def get_queryset(self):
         ensure_default_achievements()
@@ -403,7 +403,7 @@ class AdminAchievementListCreateView(generics.ListCreateAPIView):
 
 class AdminAchievementDetailView(generics.RetrieveUpdateDestroyAPIView):
     serializer_class = AchievementAdminSerializer
-    permission_classes = [permissions.IsAuthenticated, IsCalculatorAdmin]
+    permission_classes = [permissions.IsAuthenticated, IsCalculatorCatalogAdmin]
     queryset = Achievement.objects.all()
 
 

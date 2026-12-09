@@ -1,9 +1,11 @@
 import React from 'react';
-import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen, fireEvent } from '@testing-library/react';
 import AdminSeoDashboardPage from './page';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { LocaleContext } from '@/i18n/locale-context';
+import { useAuthStore } from '@/stores/auth-store';
+import type { UserRole } from '@/types';
 
 vi.mock('@/api/axios', () => ({
   default: {
@@ -110,11 +112,47 @@ function renderSeoDashboard() {
 }
 
 describe('Admin SEO & GEO Dashboard (Phase 12.29)', () => {
+  beforeEach(() => {
+    useAuthStore.setState({ user: null, isAuthenticated: false });
+  });
+
+  const setRole = (role: UserRole) => {
+    useAuthStore.setState({
+      user: { id: 'u1', email: 'test@abarenergy.ir', full_name: 'Test User', role } as never,
+      isAuthenticated: true,
+    });
+  };
+
   it('renders overview metrics and health score banner', async () => {
     renderSeoDashboard();
     expect(await screen.findByText(/داشبورد سئو و هوش مصنوعی/)).toBeInTheDocument();
     expect(await screen.findByText('96')).toBeInTheDocument();
     expect(await screen.findByText('سطح A')).toBeInTheDocument();
     expect(await screen.findByText('58')).toBeInTheDocument();
+  });
+
+  it('hides keyword add/delete controls for read-only analyst role (UX-02)', async () => {
+    setRole('analyst');
+    renderSeoDashboard();
+
+    expect(await screen.findByText(/داشبورد سئو و هوش مصنوعی/)).toBeInTheDocument();
+    expect(screen.getByText('خروجی کلمات (CSV)')).toBeInTheDocument();
+    expect(screen.queryByText('افزودن کلمه کلیدی')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByText('مدیریت کلمات کلیدی'));
+    expect(await screen.findByText('پنل خورشیدی تجاری')).toBeInTheDocument();
+    expect(screen.queryByLabelText('حذف پنل خورشیدی تجاری')).not.toBeInTheDocument();
+  });
+
+  it('shows keyword add/delete controls for seo_manager role', async () => {
+    setRole('seo_manager');
+    renderSeoDashboard();
+
+    expect(await screen.findByText(/داشبورد سئو و هوش مصنوعی/)).toBeInTheDocument();
+    expect(screen.getByText('افزودن کلمه کلیدی')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText('مدیریت کلمات کلیدی'));
+    expect(await screen.findByText('پنل خورشیدی تجاری')).toBeInTheDocument();
+    expect(screen.getByLabelText('حذف پنل خورشیدی تجاری')).toBeInTheDocument();
   });
 });

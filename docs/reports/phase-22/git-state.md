@@ -1,0 +1,25 @@
+# Phase 22 — Git State
+
+- **Branch:** `master...origin/master [ahead 2]`
+- **Git Policy Compliance:** No `git reset`, `clean`, `checkout` (except restoring `tsconfig.json` after temporary `.next-e2e` build), `stash`, `commit`, or `push` was performed.
+- **Phase 22 Modified/Added Code & Test Files:**
+  - Backend:
+    - `AbrEnergy/apps/calculator/environmental.py`
+    - `AbrEnergy/apps/calculator/gamification.py`
+    - `AbrEnergy/apps/calculator/api/v1/serializers/calculator.py`
+    - `AbrEnergy/apps/calculator/api/v1/views/calculator.py`
+    - `AbrEnergy/apps/calculator/api/v1/urls/__init__.py`
+    - `AbrEnergy/apps/calculator/tests/test_phase22_ux_and_env.py` (new)
+  - Frontend:
+    - `abr-energy-frontend/src/api/calculator.ts`
+    - `abr-energy-frontend/src/app/[locale]/(public)/calculator/page.tsx`
+    - `abr-energy-frontend/src/app/[locale]/(public)/calculator/results/[id]/page.tsx` (new)
+    - `abr-energy-frontend/src/components/calculator/ApplianceCatalogGrid.tsx`
+    - `abr-energy-frontend/src/components/calculator/isometric/IsometricBuilding.tsx`
+    - `abr-energy-frontend/src/app/[locale]/dashboard/page.tsx`
+    - `abr-energy-frontend/src/app/[locale]/dashboard/calculations/page.tsx`
+    - `abr-energy-frontend/locales/{fa,en,ar}.json`
+    - `abr-energy-frontend/playwright.config.ts`
+    - `abr-energy-frontend/e2e/phase-19-4-calculator-e2e.spec.ts`
+    - `abr-energy-frontend/e2e/phase-22-calculator-redesign.spec.ts` (new)
+    - Updated Vitest specs: `phase-15-load-builder.test.tsx`, `phase-17-1-payload-integrity.test.tsx`, `phase-19-4-remediation.test.tsx`, `phase-20-5-stale-invalidation.test.tsx`, `calculator-flow.test.tsx`, `phase16-recommendations.test.tsx`, `phase-12-22-unified-template.test.tsx`.

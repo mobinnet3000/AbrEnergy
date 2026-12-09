@@ -10,6 +10,8 @@ export type ApplianceIconKey =
   | 'kettle'
   | 'microwave'
   | 'pump'
+  | 'washing_machine'
+  | 'fan'
   | 'generic';
 
 export type BuildingZoneKey = 'living' | 'kitchen' | 'climate' | 'utility' | 'rooftop';
@@ -31,6 +33,7 @@ export interface SelectedAppliance {
   max_hours?: number;
   isActive?: boolean;
   custom_power_allowed?: boolean;
+  isLegacySnapshot?: boolean;
   zone: BuildingZoneKey;
 }
 

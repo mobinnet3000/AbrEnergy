@@ -28,213 +28,103 @@ vi.mock('@/i18n', () => ({
 
 vi.mock('@/api/axios', () => ({
   default: {
+    get: vi.fn(),
     post: vi.fn(),
   },
 }));
 
+const pushMock = vi.fn();
 vi.mock('next/navigation', () => ({
-  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+  useRouter: () => ({ push: pushMock, replace: vi.fn() }),
   usePathname: () => '/fa/calculator',
+  useSearchParams: () => new URLSearchParams(),
 }));
 
-describe('Phase 13 — Solar Calculator Engineering Flow & Canonical Shell', () => {
+describe('Phase 22 — Solar Calculator Stepped Flow & Canonical Shell', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(axiosInstance.get).mockResolvedValue({ data: { results: [] } } as never);
   });
 
-  it('renders calculator page within InternalPageShell and canonical container-page header', () => {
+  it('renders calculator page within InternalPageShell and canonical container-page header without internal formulas', () => {
     const { container } = render(<CalculatorPage />);
 
-    // Shell check
     const shell = container.querySelector('.internal-page-shell');
     expect(shell).toBeInTheDocument();
     expect(shell).toHaveClass('site-header-offset');
 
-    // Canonical header section with container-page alignment
     const headerSection = container.querySelector('section.relative.overflow-hidden');
     expect(headerSection).toBeInTheDocument();
-    const headerContainer = headerSection?.querySelector('.container-page.relative.z-10');
-    expect(headerContainer).toBeInTheDocument();
 
-    // Single H1 with font-heading
     const h1 = screen.getByRole('heading', { level: 1 });
     expect(h1).toHaveTextContent('محاسبه‌گر نیروگاه خورشیدی آفگرید');
     expect(h1).toHaveClass('font-heading');
 
-    // BreadcrumbTrail check
     const breadcrumbNav = screen.getByRole('navigation', { name: 'breadcrumb' });
     expect(breadcrumbNav).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'بازگشت به خانه' })).toHaveAttribute('href', '/');
-    const leafCrumb = screen.getByText('محاسبه‌گر نیروگاه خورشیدی آفگرید', { selector: 'span[aria-current="page"]' });
-    expect(leafCrumb).toBeInTheDocument();
 
-    // Engineering notice banner present
+    // Phase 22: Engineering formula notice must NOT be shown to end users
     expect(
-      screen.getByText(/محاسبات فوق بر مبنای روابط و ضرایب مصوب ارائه‌شده توسط کارفرما/i)
-    ).toBeInTheDocument();
+      screen.queryByText(/محاسبات فوق بر مبنای روابط و ضرایب مصوب ارائه‌شده توسط کارفرما/i),
+    ).not.toBeInTheDocument();
   });
 
-  it('renders placeholder hint before any calculation is executed', () => {
+  it('renders the 3 guided steps and default appliances', () => {
     render(<CalculatorPage />);
-    expect(screen.getByText('پارامترها را وارد کنید')).toBeInTheDocument();
+    expect(screen.getByText('موقعیت پروژه')).toBeInTheDocument();
+    expect(screen.getByText('انتخاب تجهیزات برقی')).toBeInTheDocument();
+    expect(screen.getByText('تنظیمات ضروری سیستم')).toBeInTheDocument();
+    expect(screen.getByText(faLocale.calculator.selected_list_title)).toBeInTheDocument();
   });
 
-  it('renders appliance table with default entries and real-time total energy', () => {
-    render(<CalculatorPage />);
-
-    expect(screen.getByText('تجهیزات مصرف‌کننده و جدول بار الکتریکی')).toBeInTheDocument();
-    expect(screen.getByText('ساعت اوج تابش روزانه (PSH)')).toBeInTheDocument();
-    expect(screen.getByText('شیمی باتری')).toBeInTheDocument();
-    expect(screen.getByText('مجموع انرژی مصرفی روزانه:')).toBeInTheDocument();
-  });
-
-  it('allows adding and removing appliance entries', () => {
+  it('allows adding a custom appliance and removing entries', () => {
     render(<CalculatorPage />);
 
-    // Initially 4 appliances
-    expect(screen.getByText('4 مورد')).toBeInTheDocument();
+    const initialBadge = faLocale.calculator.active_of_total
+      .replace('{active}', '4')
+      .replace('{total}', '4');
+    expect(screen.getByText(initialBadge)).toBeInTheDocument();
 
-    // Add a new appliance
-    const nameInput = screen.getByLabelText('نام مصرف‌کننده');
-    const powerInput = screen.getByPlaceholderText('توان (وات)');
-    const hoursInput = screen.getByPlaceholderText('ساعت/روز');
-    const addButton = screen.getByRole('button', { name: 'افزودن سریع مصرف‌کننده' });
+    const customBtn = screen.getByRole('button', { name: /افزودن بار دلخواه دستی/i });
+    fireEvent.click(customBtn);
 
-    fireEvent.change(nameInput, { target: { value: 'کامپیوتر اداری' } });
-    fireEvent.change(powerInput, { target: { value: '250' } });
-    fireEvent.change(hoursInput, { target: { value: '8' } });
-    fireEvent.click(addButton);
-
-    // Now 5 appliances
-    expect(screen.getByText('5 مورد')).toBeInTheDocument();
-  });
-
-  it('submits calculation payload to backend and displays engineering results', async () => {
-    const mockApiResponse = {
-      success: true,
-      energy: {
-        total_energy_wh: 4800.0,
-        total_energy_kwh: 4.8,
-        unit: 'Wh/day',
-        appliances: [],
-      },
-      solar: {
-        formula: 'P = E / (PSH × 0.76)',
-        coefficient: 0.76,
-        psh: 5.0,
-        required_panel_power_w: 1263.16,
-        required_panel_power_kw: 1.26,
-        breakdown: 'P = 4800.00 / (5.00 × 0.76) = 1263.16 W (1.26 kW)',
-      },
-      battery: {
-        formula: 'B(Ah) = (1.25 × E × D) / V',
-        coefficient: 1.25,
-        battery_type: 'lithium',
-        nominal_voltage_v: 48,
-        autonomy_days: 1.0,
-        battery_capacity_ah: 125.0,
-        battery_energy_wh: 6000.0,
-        battery_energy_kwh: 6.0,
-        breakdown: 'B = (1.25 × 4800.00 × 1.00) / 48 = 125.00 Ah',
-      },
-      assumptions: ['Appliance energy in Wh/day', 'Nominal voltage 48V for Lithium'],
-      history_id: 'test-calc-123',
-    };
-
-    vi.mocked(axiosInstance.post).mockResolvedValueOnce({
-      data: mockApiResponse,
+    fireEvent.change(screen.getByPlaceholderText(/دستگاه ساکشن/i), {
+      target: { value: 'کامپیوتر اداری' },
     });
+    fireEvent.change(screen.getByLabelText(/توان الکتریکی/i), { target: { value: '250' } });
+    fireEvent.change(screen.getByLabelText(/ساعات کارکرد/i), { target: { value: '8' } });
+
+    const form = screen.getByRole('dialog').querySelector('form')!;
+    fireEvent.submit(form);
+
+    const updatedBadge = faLocale.calculator.active_of_total
+      .replace('{active}', '5')
+      .replace('{total}', '5');
+    expect(screen.getByText(updatedBadge)).toBeInTheDocument();
+  });
+
+  it('submits calculation payload to backend and navigates to independent results page', async () => {
+    vi.mocked(axiosInstance.post).mockResolvedValueOnce({
+      data: {
+        success: true,
+        history_id: 'hist-calc-flow-1',
+        energy: { total_energy_wh: 4800, total_energy_kwh: 4.8, unit: 'Wh/day', appliances: [] },
+        solar: { psh: 5.0, required_panel_power_w: 1263.16, required_panel_power_kw: 1.26, panel_count: 3, actual_array_capacity_w: 1860, actual_array_capacity_kw: 1.86 },
+        battery: { battery_type: 'lithium', nominal_voltage_v: 48, autonomy_days: 1, battery_capacity_ah: 125, battery_energy_wh: 6000, battery_energy_kwh: 6.0 },
+      },
+    } as never);
 
     render(<CalculatorPage />);
 
-    const calculateButton = screen.getByRole('button', { name: /محاسبه/i });
-    fireEvent.click(calculateButton);
+    fireEvent.click(screen.getByRole('button', { name: /محاسبه/i }));
 
     await waitFor(() => {
       expect(axiosInstance.post).toHaveBeenCalledWith(
         '/calculator/calculate/',
-        expect.objectContaining({
-          psh: 5,
-          autonomy_days: 1,
-          battery_type: 'lithium',
-          appliances: expect.any(Array),
-        })
+        expect.objectContaining({ save_history: true }),
       );
-    });
-
-    // Results rendered
-    expect(await screen.findByText('نتایج سیستم خورشیدی')).toBeInTheDocument();
-    expect(screen.getByText('1,263.16 W')).toBeInTheDocument();
-    expect(screen.getByText('125 Ah')).toBeInTheDocument();
-    expect(screen.getByText(/P = 4800.00 \/ \(5.00 × 0.76\) = 1263.16 W/i)).toBeInTheDocument();
-    expect(screen.getByText(/B = \(1.25 × 4800.00 × 1.00\) \/ 48 = 125.00 Ah/i)).toBeInTheDocument();
-    expect(screen.getByText('دریافت گزارش فنی مهندسی (PDF)')).toBeInTheDocument();
-    expect(screen.getByText('درخواست مشاوره')).toBeInTheDocument();
-  });
-
-  it('triggers PDF download flow when download button is clicked', async () => {
-    const mockApiResponse = {
-      success: true,
-      energy: {
-        total_energy_wh: 4800.0,
-        total_energy_kwh: 4.8,
-        unit: 'Wh/day',
-        appliances: [],
-      },
-      solar: {
-        formula: 'P = E / (PSH × 0.76)',
-        coefficient: 0.76,
-        psh: 5.0,
-        required_panel_power_w: 1263.16,
-        required_panel_power_kw: 1.26,
-        breakdown: 'P = 1263.16 W',
-      },
-      battery: {
-        formula: 'B = (1.25 × E × D) / V',
-        coefficient: 1.25,
-        battery_type: 'lithium',
-        nominal_voltage_v: 48,
-        autonomy_days: 1.0,
-        battery_capacity_ah: 125.0,
-        battery_energy_wh: 6000.0,
-        battery_energy_kwh: 6.0,
-        breakdown: 'B = 125.00 Ah',
-      },
-      assumptions: [],
-    };
-
-    // First call for calculate
-    vi.mocked(axiosInstance.post).mockResolvedValueOnce({
-      data: mockApiResponse,
-    });
-
-    // Mock createObjectURL
-    window.URL.createObjectURL = vi.fn().mockReturnValue('blob:mock-url');
-    window.URL.revokeObjectURL = vi.fn();
-
-    // Second call for PDF export
-    vi.mocked(axiosInstance.post).mockResolvedValueOnce({
-      data: new Uint8Array([37, 80, 68, 70]), // %PDF
-    });
-
-    render(<CalculatorPage />);
-
-    // Click calculate
-    const calculateButton = screen.getByRole('button', { name: /محاسبه/i });
-    fireEvent.click(calculateButton);
-
-    const pdfButton = await screen.findByRole('button', { name: /دریافت گزارش فنی مهندسی \(PDF\)/i });
-    fireEvent.click(pdfButton);
-
-    await waitFor(() => {
-      expect(axiosInstance.post).toHaveBeenCalledWith(
-        '/calculator/pdf/',
-        expect.objectContaining({
-          psh: 5,
-          battery_type: 'lithium',
-        }),
-        expect.objectContaining({ responseType: 'blob' })
-      );
+      expect(pushMock).toHaveBeenCalledWith('/fa/calculator/results/hist-calc-flow-1');
     });
   });
 });

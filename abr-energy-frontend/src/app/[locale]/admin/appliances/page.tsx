@@ -225,7 +225,10 @@ export default function AdminAppliancesPage() {
       toast.success('دستگاه با موفقیت حذف گردید.');
       setDeleteTarget(null);
     },
-    onError: () => toast.error('خطا در حذف دستگاه.'),
+    onError: (err: unknown) => {
+      const errRes = (err as { response?: { data?: { detail?: string } } })?.response?.data;
+      toast.error(errRes?.detail || 'خطا در حذف دستگاه.');
+    },
   });
 
   // Variant Mutations
@@ -267,7 +270,10 @@ export default function AdminAppliancesPage() {
       toast.success('گونه دستگاه حذف شد.');
       setDeleteVariantTarget(null);
     },
-    onError: () => toast.error('خطا در حذف گونه.'),
+    onError: (err: unknown) => {
+      const errRes = (err as { response?: { data?: { detail?: string } } })?.response?.data;
+      toast.error(errRes?.detail || 'خطا در حذف گونه.');
+    },
   });
 
   const resetApplianceForm = () => {

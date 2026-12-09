@@ -74,11 +74,14 @@ export interface SolarZoneItem {
   id: string;
   code: string;
   name: string;
+  name_en?: string;
+  name_ar?: string;
   display_name: string;
   psh_value: number;
   color: string;
   min_psh?: number | null;
   max_psh?: number | null;
+  classification_rule?: string;
   description?: string;
   source_info?: string;
   is_active: boolean;
@@ -110,7 +113,10 @@ export interface CityItem {
   average_temperature?: number | null;
   optimum_tilt?: number | null;
   zone?: string | null;
+  zone_code?: string | null;
   zone_name?: string | null;
+  zone_name_en?: string | null;
+  zone_name_ar?: string | null;
   zone_display_name?: string | null;
   zone_color?: string | null;
   zone_psh?: number | null;
@@ -381,6 +387,114 @@ export interface EnvironmentalMetricsStatus {
   reason?: string | null;
 }
 
+export interface DocumentedEnvironmentalImpact {
+  available: boolean;
+  daily_energy_kwh?: number;
+  annual_displaced_kwh?: number;
+  annual_co2_avoided_kg?: number;
+  annual_co2_avoided_tonnes?: number;
+  urban_tree_equivalent_annual?: number;
+  grid_factor?: {
+    region: string;
+    value: number;
+    unit: string;
+    reference_year: number;
+    source: string;
+    source_url: string;
+    last_reviewed: string;
+    methodology: string;
+  };
+  tree_factor?: {
+    value_metric_tons: number;
+    unit: string;
+    source: string;
+    source_url: string;
+    last_reviewed: string;
+    methodology: string;
+  };
+}
+
+export interface CalculationHistoryDetail {
+  id: string;
+  city: string;
+  system_type: string;
+  daily_consumption: number | string;
+  daily_consumption_wh?: number | null;
+  irradiation: number | string;
+  battery_type: 'lithium' | 'lead_acid' | string;
+  nominal_voltage_v?: number | null;
+  panel_capacity: number | string;
+  actual_array_capacity_kw?: number | null;
+  actual_array_capacity_w?: number | null;
+  panel_count: number;
+  battery_capacity: number | string;
+  battery_energy_kwh?: number | null;
+  autonomy_days: number | string;
+  appliances: Array<{
+    is_custom?: boolean;
+    appliance_id?: string;
+    variant_id?: string | null;
+    name: string;
+    power_w: number;
+    quantity: number;
+    usage_hours: number;
+    icon?: string;
+    category_slug?: string;
+    category_name?: string;
+    category_name_en?: string;
+    category_name_ar?: string;
+    appliance_name?: string;
+    appliance_name_en?: string;
+    appliance_name_ar?: string;
+    variant_name?: string;
+    variant_name_en?: string;
+    variant_name_ar?: string;
+    catalog_is_active?: boolean;
+    variant_is_active?: boolean;
+    min_daily_hours?: number | null;
+    max_daily_hours?: number | null;
+  }>;
+  has_pdf: boolean;
+  energy_card?: {
+    id: string;
+    is_public: boolean;
+    display_name: string;
+  } | null;
+  calculation_details?: {
+    energy?: {
+      total_energy_wh: number;
+      total_energy_kwh: number;
+      unit: string;
+      appliances: Array<{
+        name: string;
+        power_w: number;
+        quantity: number;
+        usage_hours: number;
+        energy_wh: number;
+        energy_kwh: number;
+      }>;
+    };
+    solar?: {
+      psh: number;
+      required_panel_power_w: number;
+      required_panel_power_kw: number;
+      panel_count: number;
+      actual_array_capacity_w: number;
+      actual_array_capacity_kw: number;
+    };
+    battery?: {
+      battery_type: string;
+      nominal_voltage_v: number;
+      autonomy_days: number;
+      battery_capacity_ah: number;
+      battery_energy_wh: number;
+      battery_energy_kwh: number;
+    };
+  };
+  environmental_impact?: DocumentedEnvironmentalImpact;
+  created_at: string;
+}
+
 export interface GamificationProgress {
   total_points: number;
   level: number;
@@ -395,6 +509,12 @@ export interface GamificationProgress {
   total_achievements: number;
   achievements: AchievementItem[];
   newly_unlocked?: AchievementItem[];
+  level_up?: {
+    leveled_up: boolean;
+    previous_level: number;
+    new_level: number;
+    level_key: string;
+  };
   environmental_metrics: EnvironmentalMetricsStatus;
 }
 
@@ -522,6 +642,11 @@ export const energyCardApi = {
 
   getGamificationProgress: async (): Promise<GamificationProgress> => {
     const res = await axiosInstance.get('/calculator/gamification/progress/');
+    return res.data;
+  },
+
+  getHistoryDetail: async (id: string): Promise<CalculationHistoryDetail> => {
+    const res = await axiosInstance.get(`/calculator/history/${encodeURIComponent(id)}/`);
     return res.data;
   },
 };

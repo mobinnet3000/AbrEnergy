@@ -1,0 +1,161 @@
+{
+  "timestamp": "2026-12-02T11:48:50.442Z",
+  "baseUrl": "http://localhost:3000",
+  "scenarios": [
+    {
+      "name": "01_fa_calculator_load_rtl",
+      "passed": true,
+      "dir": "rtl",
+      "consoleErrorsCount": 0
+    },
+    {
+      "name": "02_fa_server_calculation",
+      "passed": true,
+      "panelCount": 6,
+      "requiredW": 3406.58,
+      "batteryAh": 337.11
+    },
+    {
+      "name": "03_fa_pdf_download",
+      "passed": true,
+      "contentType": "application/pdf"
+    },
+    {
+      "name": "04_fa_energy_card_modal",
+      "passed": true,
+      "modalVisible": true
+    },
+    {
+      "name": "05_stale_result_invalidation",
+      "passed": true,
+      "pdfCountAfterClear": 0,
+      "pdfCountAfterReset": 0
+    },
+    {
+      "name": "06_en_calculator_locale",
+      "passed": true,
+      "dir": "ltr",
+      "expectedDir": "ltr",
+      "h1Text": "Off-grid solar plant calculator",
+      "consoleErrorsCount": 0
+    },
+    {
+      "name": "06_ar_calculator_locale",
+      "passed": true,
+      "dir": "rtl",
+      "expectedDir": "rtl",
+      "h1Text": "حاسبة محطة الطاقة الشمسية خارج الشبكة",
+      "consoleErrorsCount": 0
+    },
+    {
+      "name": "07_customer_login_and_history",
+      "passed": true,
+      "loginStatus": 200,
+      "url": "http://localhost:3000/en/dashboard/calculations"
+    },
+    {
+      "name": "08_admin_page_zones",
+      "passed": true,
+      "url": "http://localhost:3000/en/admin/zones"
+    },
+    {
+      "name": "08_admin_page_appliances",
+      "passed": true,
+      "url": "http://localhost:3000/en/admin/appliances"
+    },
+    {
+      "name": "08_admin_page_panels",
+      "passed": true,
+      "url": "http://localhost:3000/en/admin/panels"
+    }
+  ],
+  "responsive": [
+    {
+      "viewport": "desktop",
+      "width": 1440,
+      "locale": "fa",
+      "passed": true,
+      "sw": 1440,
+      "iw": 1440,
+      "overflow": false,
+      "hasMain": true,
+      "hasH1": true,
+      "dir": "rtl",
+      "buttonsWithoutName": 0
+    },
+    {
+      "viewport": "desktop",
+      "width": 1440,
+      "locale": "en",
+      "passed": true,
+      "sw": 1440,
+      "iw": 1440,
+      "overflow": false,
+      "hasMain": true,
+      "hasH1": true,
+      "dir": "ltr",
+      "buttonsWithoutName": 0
+    },
+    {
+      "viewport": "tablet",
+      "width": 768,
+      "locale": "fa",
+      "passed": true,
+      "sw": 768,
+      "iw": 768,
+      "overflow": false,
+      "hasMain": true,
+      "hasH1": true,
+      "dir": "rtl",
+      "buttonsWithoutName": 0
+    },
+    {
+      "viewport": "tablet",
+      "width": 768,
+      "locale": "en",
+      "passed": true,
+      "sw": 768,
+      "iw": 768,
+      "overflow": false,
+      "hasMain": true,
+      "hasH1": true,
+      "dir": "ltr",
+      "buttonsWithoutName": 0
+    },
+    {
+      "viewport": "mobile",
+      "width": 390,
+      "locale": "fa",
+      "passed": true,
+      "sw": 390,
+      "iw": 390,
+      "overflow": false,
+      "hasMain": true,
+      "hasH1": true,
+      "dir": "rtl",
+      "buttonsWithoutName": 0
+    },
+    {
+      "viewport": "mobile",
+      "width": 390,
+      "locale": "en",
+      "passed": true,
+      "sw": 390,
+      "iw": 390,
+      "overflow": false,
+      "hasMain": true,
+      "hasH1": true,
+      "dir": "ltr",
+      "buttonsWithoutName": 0
+    }
+  ],
+  "errors": [
+    {
+      "scope": "fa_calculator",
+      "consoleErrors": [],
+      "pageErrors": [
+        "SyntaxError: Invalid regular expression: /|$)/: Unmatched ')'"
+      ]
+    }
+  ]
+}

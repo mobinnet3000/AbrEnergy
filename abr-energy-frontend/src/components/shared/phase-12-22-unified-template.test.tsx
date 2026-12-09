@@ -61,6 +61,7 @@ vi.mock('@tanstack/react-query', async () => {
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
   usePathname: () => '/fa',
+  useSearchParams: () => new URLSearchParams(),
 }));
 
 describe('Phase 12.22 — Unified Internal Public Template Contracts', () => {

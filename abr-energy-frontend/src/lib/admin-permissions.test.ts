@@ -12,6 +12,8 @@ import {
   canViewActivityLog,
   isReadOnlyAnalyst,
   canViewAdminItem,
+  canManageCalculatorCatalog,
+  canManageZoning,
 } from '@/lib/admin-permissions';
 import { adminNavSections } from '@/config/navigation';
 
@@ -123,5 +125,21 @@ describe('admin permissions (UI shaping only — backend remains authoritative)'
       expect(canViewAdminItem(entry!.roles, 'product_manager')).toBe(false);
     }
     expect(canAccessAdminShell('content_manager')).toBe(true);
+  });
+
+  it('Batch 03 / Phase 20.8 — separates calculator catalog management from PSH zoning administration', () => {
+    expect(canManageCalculatorCatalog('super_admin')).toBe(true);
+    expect(canManageCalculatorCatalog('website_admin')).toBe(true);
+    expect(canManageCalculatorCatalog('engineer')).toBe(true);
+    expect(canManageCalculatorCatalog('product_manager')).toBe(true);
+    expect(canManageCalculatorCatalog('analyst')).toBe(false);
+    expect(canManageCalculatorCatalog('customer')).toBe(false);
+
+    expect(canManageZoning('super_admin')).toBe(true);
+    expect(canManageZoning('website_admin')).toBe(true);
+    expect(canManageZoning('engineer')).toBe(true);
+    expect(canManageZoning('product_manager')).toBe(false);
+    expect(canManageZoning('analyst')).toBe(false);
+    expect(canManageZoning('customer')).toBe(false);
   });
 });

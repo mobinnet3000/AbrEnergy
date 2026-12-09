@@ -17,6 +17,7 @@ import {
   ChevronLeft,
   ChevronRight,
   RefreshCw,
+  ExternalLink,
 } from 'lucide-react';
 import axiosInstance from '@/api/axios';
 import { energyCardApi, type EnergyCardOwner } from '@/api/calculator';
@@ -307,6 +308,17 @@ export default function CalculationsPage() {
                         </TableCell>
                         <TableCell className="text-end">
                           <div className="inline-flex items-center justify-end gap-1">
+                            <Link href={`/${locale}/calculator/results/${record.id}`}>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                aria-label={t('calculator.view_full_results')}
+                                title={t('calculator.view_full_results')}
+                              >
+                                <ExternalLink className="h-4 w-4 text-primary" />
+                              </Button>
+                            </Link>
                             <Button
                               type="button"
                               variant="ghost"
@@ -401,6 +413,12 @@ export default function CalculationsPage() {
                       </div>
                     </div>
                     <div className="flex flex-wrap gap-2">
+                      <Link href={`/${locale}/calculator/results/${record.id}`} className="flex-1">
+                        <Button type="button" variant="default" size="sm" className="w-full gap-1.5">
+                          <ExternalLink className="h-3.5 w-3.5" />
+                          {t('calculator.view_full_results')}
+                        </Button>
+                      </Link>
                       <Button
                         type="button"
                         variant="outline"

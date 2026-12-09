@@ -61,6 +61,7 @@ vi.mock('@/api/axios', () => ({
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
   usePathname: () => `/${activeLocale}/calculator`,
+  useSearchParams: () => new URLSearchParams(),
 }));
 
 vi.mock('@tanstack/react-query', () => ({
@@ -261,11 +262,12 @@ describe('Phase 19.4 — Solar Calculator Production Readiness Verification', ()
 
     rerender(<IsometricBuilding appliances={SAMPLE_APPLIANCES} panelCount={1} panelRatedPowerW={620} />);
     expect(container.querySelectorAll('[data-testid="rooftop-solar-panel"]').length).toBe(1);
-    expect(screen.getByText('1 panels (620W)')).toBeInTheDocument();
+    expect(screen.getByText('1 panels')).toBeInTheDocument();
+    expect(screen.queryByText(/620W/)).not.toBeInTheDocument();
 
     rerender(<IsometricBuilding appliances={SAMPLE_APPLIANCES} panelCount={15} panelRatedPowerW={550} />);
     expect(container.querySelectorAll('[data-testid="rooftop-solar-panel"]').length).toBe(12);
-    expect(screen.getByText('15 panels (550W)')).toBeInTheDocument();
+    expect(screen.getByText('15 panels')).toBeInTheDocument();
   });
 
   it('supports keyboard Enter/Space activation on isometric SVG appliance groups', () => {
@@ -353,13 +355,21 @@ describe('Phase 19.4 — Solar Calculator Production Readiness Verification', ()
     render(<CalculatorPage />);
 
     await waitFor(() => {
-      expect(screen.getByText(/Reference panel rated power: 580W/)).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Calculate' })).toBeInTheDocument();
     });
+
+    // Phase 22: No internal panel model/wattage or raw formula leakage in public UI
+    expect(screen.queryByText(/Reference panel rated power/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/AE-620M/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/P = E \/ \(PSH/)).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Calculate' }));
 
     await waitFor(() => {
-      expect(screen.getByText('Solar System Results')).toBeInTheDocument();
+      expect(axiosInstance.post).toHaveBeenCalledWith(
+        '/calculator/calculate/',
+        expect.objectContaining({ save_history: true }),
+      );
     });
 
     expect(screen.queryByText(/P = P =/)).not.toBeInTheDocument();

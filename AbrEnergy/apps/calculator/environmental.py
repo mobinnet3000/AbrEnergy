@@ -129,3 +129,95 @@ def get_environmental_metrics(daily_consumption_kwh: Optional[Decimal] = None) -
         "uncertainty": verified.uncertainty or {},
         "reason": None,
     }
+
+
+# Phase 22 — Documented Single-Source-of-Truth Environmental Impact Configuration
+DOCUMENTED_GRID_FACTOR_CONFIG = {
+    "region": "Iran",
+    "value_kg_co2e_per_kwh": Decimal("0.65953"),
+    "unit": "kg CO2e/kWh",
+    "reference_year": 2025,
+    "source": "Ember Yearly Electricity Data (2026), republished by Our World in Data",
+    "source_url": "https://sustainabilityreference.com/emission-factors/factor/owid-ember-electricity-grid-average-ir-2025",
+    "last_reviewed": "2026-12-03",
+    "methodology": (
+        "Average lifecycle electricity grid emission intensity for Iran (2025), "
+        "not a marginal emission factor. Annual displaced electricity = Daily load energy (kWh/day) * 365."
+    ),
+    "is_active": True,
+}
+
+DOCUMENTED_TREE_FACTOR_CONFIG = {
+    "value_metric_tons_per_tree_year": Decimal("0.060"),
+    "value_kg_per_tree_year": Decimal("60.0"),
+    "unit": "metric ton CO2 / urban tree / year",
+    "source": "US EPA — Greenhouse Gas Equivalencies Calculator, Calculations and References",
+    "source_url": "https://www.epa.gov/energy/greenhouse-gas-equivalencies-calculator-calculations-and-references",
+    "last_reviewed": "2026-12-03",
+    "methodology": (
+        "Approximate visual indicator based on US EPA urban tree carbon sequestration average "
+        "(0.060 metric ton CO2 / urban tree / year); not specific to Iranian tree species or climate."
+    ),
+    "is_active": True,
+}
+
+
+def get_documented_environmental_impact(
+    daily_consumption_kwh: Optional[Decimal | float | int | str] = None,
+) -> Dict[str, Any]:
+    """
+    Compute transparent, documented environmental impact estimates (Phase 22)
+    from valid daily load consumption (kWh/day) using the single-source-of-truth
+    Ember/OWID 2025 Iran grid factor and US EPA urban tree equivalency.
+    """
+    if (
+        not DOCUMENTED_GRID_FACTOR_CONFIG["is_active"]
+        or not DOCUMENTED_TREE_FACTOR_CONFIG["is_active"]
+        or daily_consumption_kwh is None
+    ):
+        return {"available": False}
+
+    try:
+        daily_kwh = Decimal(str(daily_consumption_kwh))
+    except Exception:
+        return {"available": False}
+
+    if daily_kwh <= Decimal("0"):
+        return {"available": False}
+
+    grid_factor = DOCUMENTED_GRID_FACTOR_CONFIG["value_kg_co2e_per_kwh"]
+    tree_kg = DOCUMENTED_TREE_FACTOR_CONFIG["value_kg_per_tree_year"]
+
+    annual_displaced_kwh = (daily_kwh * Decimal("365")).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    annual_co2_avoided_kg = (annual_displaced_kwh * grid_factor).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    annual_co2_avoided_tonnes = (annual_co2_avoided_kg / Decimal("1000")).quantize(
+        Decimal("0.001"), rounding=ROUND_HALF_UP
+    )
+    urban_tree_equivalent = (annual_co2_avoided_kg / tree_kg).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)
+
+    return {
+        "available": True,
+        "daily_energy_kwh": float(daily_kwh.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)),
+        "annual_displaced_kwh": float(annual_displaced_kwh),
+        "annual_co2_avoided_kg": float(annual_co2_avoided_kg),
+        "annual_co2_avoided_tonnes": float(annual_co2_avoided_tonnes),
+        "urban_tree_equivalent_annual": float(urban_tree_equivalent),
+        "grid_factor": {
+            "region": DOCUMENTED_GRID_FACTOR_CONFIG["region"],
+            "value": float(grid_factor),
+            "unit": DOCUMENTED_GRID_FACTOR_CONFIG["unit"],
+            "reference_year": DOCUMENTED_GRID_FACTOR_CONFIG["reference_year"],
+            "source": DOCUMENTED_GRID_FACTOR_CONFIG["source"],
+            "source_url": DOCUMENTED_GRID_FACTOR_CONFIG["source_url"],
+            "last_reviewed": DOCUMENTED_GRID_FACTOR_CONFIG["last_reviewed"],
+            "methodology": DOCUMENTED_GRID_FACTOR_CONFIG["methodology"],
+        },
+        "tree_factor": {
+            "value_metric_tons": float(DOCUMENTED_TREE_FACTOR_CONFIG["value_metric_tons_per_tree_year"]),
+            "unit": DOCUMENTED_TREE_FACTOR_CONFIG["unit"],
+            "source": DOCUMENTED_TREE_FACTOR_CONFIG["source"],
+            "source_url": DOCUMENTED_TREE_FACTOR_CONFIG["source_url"],
+            "last_reviewed": DOCUMENTED_TREE_FACTOR_CONFIG["last_reviewed"],
+            "methodology": DOCUMENTED_TREE_FACTOR_CONFIG["methodology"],
+        },
+    }

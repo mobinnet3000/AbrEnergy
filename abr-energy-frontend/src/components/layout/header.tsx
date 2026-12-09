@@ -10,6 +10,8 @@ import { cn } from '@/lib/utils';
 import { BrandLogo } from '@/components/layout/brand-logo';
 import { DesktopNav, MobileNav } from '@/components/layout/header-nav';
 import { LocaleSwitcherMenu, ThemeToggleButton } from '@/components/layout/shell-controls';
+import { canAccessAdminShell } from '@/lib/admin-permissions';
+import { resetHomeNavClicks } from '@/lib/creator-easter-egg';
 
 export function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -35,6 +37,29 @@ export function Header() {
       document.body.style.overflow = '';
     };
   }, [mobileOpen]);
+
+  useEffect(() => {
+    resetHomeNavClicks();
+  }, [locale]);
+
+  useEffect(() => {
+    const onGlobalClick = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (!target) {
+        resetHomeNavClicks();
+        return;
+      }
+      if (
+        target.closest('[data-home-nav-link="true"]') ||
+        target.closest('[data-testid="mobile-menu-toggle"]')
+      ) {
+        return;
+      }
+      resetHomeNavClicks();
+    };
+    document.addEventListener('click', onGlobalClick, true);
+    return () => document.removeEventListener('click', onGlobalClick, true);
+  }, []);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -100,7 +125,7 @@ export function Header() {
             {/* Auth */}
             {isAuthenticated ? (
               <Link
-                href={user?.role === 'super_admin' || user?.role === 'website_admin' ? '/admin' : '/dashboard'}
+                href={canAccessAdminShell(user?.role) ? '/admin' : '/dashboard'}
                 className="inline-flex h-8 sm:h-9 items-center gap-1.5 rounded-lg border border-[#086634]/20 bg-[#F4F8F5] px-2.5 sm:px-3 text-xs font-semibold text-[#080B09] transition-colors hover:bg-[#EAF4EE] dark:border-emerald-500/20 dark:bg-emerald-950/30 dark:text-white dark:hover:bg-emerald-950/50"
               >
                 <User className="h-4 w-4 text-[#086634] dark:text-emerald-400" aria-hidden />

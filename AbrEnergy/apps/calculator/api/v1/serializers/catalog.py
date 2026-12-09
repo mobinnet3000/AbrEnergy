@@ -1,6 +1,7 @@
 from decimal import Decimal
 from rest_framework import serializers
 from apps.calculator.catalog_i18n import resolve_localized_name, resolve_request_locale
+from apps.calculator.psh_zones import OFFICIAL_PSH_ZONES_BY_CODE, validate_psh_value
 from apps.calculator.models import (
     ApplianceCategory,
     Appliance,
@@ -48,6 +49,9 @@ class ApplianceCategorySerializer(LocalizedCatalogSerializerMixin, serializers.M
         read_only_fields = ["id", "created_at", "updated_at"]
 
     def get_appliances_count(self, obj):
+        annotated = getattr(obj, "annotated_appliances_count", None)
+        if annotated is not None:
+            return annotated
         return obj.appliances.count()
 
 
@@ -157,12 +161,15 @@ class ApplianceSerializer(LocalizedCatalogSerializerMixin, serializers.ModelSeri
 
 class SolarZoneSerializer(serializers.ModelSerializer):
     cities_count = serializers.SerializerMethodField()
+    name_en = serializers.SerializerMethodField()
+    name_ar = serializers.SerializerMethodField()
+    classification_rule = serializers.SerializerMethodField()
 
     class Meta:
         model = SolarZone
         fields = [
-            "id", "code", "name", "display_name", "psh_value", "color",
-            "min_psh", "max_psh", "description", "source_info",
+            "id", "code", "name", "name_en", "name_ar", "display_name", "psh_value", "color",
+            "min_psh", "max_psh", "classification_rule", "description", "source_info",
             "is_active", "display_order", "cities_count",
             "created_at", "updated_at",
         ]
@@ -170,6 +177,18 @@ class SolarZoneSerializer(serializers.ModelSerializer):
 
     def get_cities_count(self, obj):
         return obj.cities.count()
+
+    def get_name_en(self, obj):
+        spec = OFFICIAL_PSH_ZONES_BY_CODE.get(obj.code)
+        return spec.name_en if spec else obj.name
+
+    def get_name_ar(self, obj):
+        spec = OFFICIAL_PSH_ZONES_BY_CODE.get(obj.code)
+        return spec.name_ar if spec else obj.name
+
+    def get_classification_rule(self, obj):
+        spec = OFFICIAL_PSH_ZONES_BY_CODE.get(obj.code)
+        return spec.classification_rule if spec else ""
 
     def validate_code(self, value):
         if not value or not value.strip():
@@ -203,7 +222,10 @@ class ProvinceSerializer(serializers.ModelSerializer):
 
 class CitySerializer(serializers.ModelSerializer):
     province_name = serializers.ReadOnlyField(source="province.name")
+    zone_code = serializers.ReadOnlyField(source="zone.code")
     zone_name = serializers.ReadOnlyField(source="zone.name")
+    zone_name_en = serializers.SerializerMethodField()
+    zone_name_ar = serializers.SerializerMethodField()
     zone_display_name = serializers.ReadOnlyField(source="zone.display_name")
     zone_color = serializers.ReadOnlyField(source="zone.color")
     zone_psh = serializers.ReadOnlyField(source="zone.psh_value")
@@ -213,10 +235,23 @@ class CitySerializer(serializers.ModelSerializer):
         fields = [
             "id", "province", "province_name", "name", "name_en", "slug",
             "latitude", "longitude", "psh", "average_temperature", "optimum_tilt",
-            "zone", "zone_name", "zone_display_name", "zone_color", "zone_psh",
+            "zone", "zone_code", "zone_name", "zone_name_en", "zone_name_ar",
+            "zone_display_name", "zone_color", "zone_psh",
             "source_info", "is_active", "created_at", "updated_at",
         ]
         read_only_fields = ["id", "created_at", "updated_at"]
+
+    def get_zone_name_en(self, obj):
+        if not obj.zone:
+            return None
+        spec = OFFICIAL_PSH_ZONES_BY_CODE.get(obj.zone.code)
+        return spec.name_en if spec else obj.zone.name
+
+    def get_zone_name_ar(self, obj):
+        if not obj.zone:
+            return None
+        spec = OFFICIAL_PSH_ZONES_BY_CODE.get(obj.zone.code)
+        return spec.name_ar if spec else obj.zone.name
 
     def validate_name(self, value):
         if not value or not value.strip():
@@ -224,11 +259,10 @@ class CitySerializer(serializers.ModelSerializer):
         return value.strip()
 
     def validate_psh(self, value):
-        if value is None or value <= Decimal("0"):
-            raise serializers.ValidationError("مقدار PSH باید بزرگتر از صفر باشد.")
-        if value > Decimal("12.00"):
-            raise serializers.ValidationError("مقدار PSH نامعتبر است.")
-        return value
+        try:
+            return validate_psh_value(value)
+        except ValueError as err:
+            raise serializers.ValidationError(str(err))
 
 
 class CityImportSerializer(serializers.Serializer):

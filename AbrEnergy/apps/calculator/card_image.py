@@ -8,8 +8,10 @@ Never renders private fields (phone number, email, internal IDs).
 """
 
 import io
+import logging
 import os
-from typing import Optional
+import re
+from typing import Any, Dict, Optional
 
 import arabic_reshaper
 from bidi.algorithm import get_display
@@ -17,41 +19,64 @@ import jdatetime
 from PIL import Image, ImageDraw, ImageFont
 
 from apps.calculator.models import EnergyCard
+from apps.calculator.pdf_service import get_font_family_candidates
+
+logger = logging.getLogger(__name__)
+
+
+def _resolve_card_font_path(bold: bool = False) -> tuple[str, Optional[str]]:
+    """Resolve the font family name and path using the shared PDF font-selection policy."""
+    for name, reg_path, bold_path in get_font_family_candidates():
+        candidate_path = bold_path if (bold and bold_path) else reg_path
+        if candidate_path and os.path.exists(candidate_path):
+            return name, candidate_path
+        if bold and reg_path and os.path.exists(reg_path):
+            return name, reg_path
+    return "Default", None
+
+
+def get_card_font_status() -> Dict[str, Any]:
+    """Return resolved Energy Card font paths for diagnostics and consistency checks."""
+    reg_name, reg_path = _resolve_card_font_path(bold=False)
+    bold_name, bold_path = _resolve_card_font_path(bold=True)
+    return {
+        "regular_family": reg_name,
+        "regular_path": reg_path,
+        "bold_family": bold_name,
+        "bold_path": bold_path,
+    }
 
 
 def _find_font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
-    from pathlib import Path
-
-    app_dir = Path(__file__).resolve().parent
-    base_dir = app_dir.parent.parent
-    windir = Path(os.environ.get("WINDIR", r"C:\Windows"))
-
-    candidates = [
-        os.environ.get("ABAR_PDF_FONT_PATH", "").strip(),
-        str(app_dir / "fonts" / ("Vazirmatn-Bold.ttf" if bold else "Vazirmatn-Regular.ttf")),
-        str(base_dir / "static" / "fonts" / ("Vazirmatn-Bold.ttf" if bold else "Vazirmatn-Regular.ttf")),
-        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-        "/usr/share/fonts/truetype/noto/NotoSansArabic-Bold.ttf" if bold else "/usr/share/fonts/truetype/noto/NotoSansArabic-Regular.ttf",
-        "/usr/share/fonts/truetype/freefont/FreeSansBold.ttf" if bold else "/usr/share/fonts/truetype/freefont/FreeSans.ttf",
-        str(windir / "Fonts" / ("tahomabd.ttf" if bold else "tahoma.ttf")),
-        str(windir / "Fonts" / ("arialbd.ttf" if bold else "arial.ttf")),
-    ]
-    for path in candidates:
-        if path and os.path.exists(path):
-            try:
-                return ImageFont.truetype(path, size=size)
-            except Exception:
-                continue
+    for name, reg_path, bold_path in get_font_family_candidates():
+        paths_to_try = [bold_path, reg_path] if bold else [reg_path]
+        for path in paths_to_try:
+            if path and os.path.exists(path):
+                try:
+                    return ImageFont.truetype(path, size=size)
+                except Exception as exc:
+                    logger.warning("Failed to load Energy Card font %s (%s): %s", name, path, exc)
+                    continue
+    logger.warning("No TTF font found for Energy Card rendering; falling back to Pillow default font.")
     return ImageFont.load_default()
 
 
-def _rtl(text: str) -> str:
+_ARABIC_SCRIPT_RE = re.compile(r"[\u0600-\u06FF]")
+
+
+def _rtl(text: str, base_dir: Optional[str] = None) -> str:
     if not text:
         return ""
+    s = str(text)
+    if not _ARABIC_SCRIPT_RE.search(s):
+        return s
     try:
-        return get_display(arabic_reshaper.reshape(str(text)))
+        reshaped = arabic_reshaper.reshape(s)
+        if base_dir in ("L", "R"):
+            return get_display(reshaped, base_dir=base_dir)
+        return get_display(reshaped)
     except Exception:
-        return str(text)
+        return s
 
 
 def _format_date(card: EnergyCard, lang: str) -> str:
@@ -97,7 +122,7 @@ def render_energy_card_png(card: EnergyCard, lang: str = "fa", public_url: Optio
     font_small = _find_font(16, bold=False)
 
     def txt(s: str) -> str:
-        return _rtl(s) if is_rtl else str(s)
+        return _rtl(s, base_dir="R" if is_rtl else "L")
 
     # Header bar
     brand_text = "AbarEnergy | کارت هویت انرژی خورشیدی" if lang == "fa" else (
@@ -128,8 +153,8 @@ def render_energy_card_png(card: EnergyCard, lang: str = "fa", public_url: Optio
         draw.text((width - 72, 130), txt(owner_name), fill=text_white, font=font_title, anchor="ra")
         draw.text((width - 72, 182), txt(location_str), fill=text_muted, font=font_sub, anchor="ra")
     else:
-        draw.text((72, 130), owner_name, fill=text_white, font=font_title, anchor="la")
-        draw.text((72, 182), location_str, fill=text_muted, font=font_sub, anchor="la")
+        draw.text((72, 130), txt(owner_name), fill=text_white, font=font_title, anchor="la")
+        draw.text((72, 182), txt(location_str), fill=text_muted, font=font_sub, anchor="la")
 
     # 4 KPI Tiles
     battery_label = (

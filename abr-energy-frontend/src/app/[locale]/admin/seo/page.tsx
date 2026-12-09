@@ -26,10 +26,14 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { useLocale } from '@/i18n';
+import { useAuthStore } from '@/stores/auth-store';
+import { canManageSeo } from '@/lib/admin-permissions';
 import type { SeoOverviewData, SeoKeyword } from '@/types';
 
 export default function AdminSeoDashboardPage() {
   const { locale } = useLocale();
+  const user = useAuthStore((s) => s.user);
+  const canWriteSeo = canManageSeo(user?.role);
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState<'overview' | 'keywords' | 'integrations' | 'geo' | 'health'>('overview');
 
@@ -142,10 +146,12 @@ export default function AdminSeoDashboardPage() {
             <Download className="h-4 w-4" />
             <span>خروجی کلمات (CSV)</span>
           </Button>
-          <Button size="sm" onClick={() => setShowAddModal(true)} className="gap-1.5">
-            <Plus className="h-4 w-4" />
-            <span>افزودن کلمه کلیدی</span>
-          </Button>
+          {canWriteSeo && (
+            <Button size="sm" onClick={() => setShowAddModal(true)} className="gap-1.5">
+              <Plus className="h-4 w-4" />
+              <span>افزودن کلمه کلیدی</span>
+            </Button>
+          )}
         </div>
       </div>
 
@@ -398,10 +404,12 @@ export default function AdminSeoDashboardPage() {
               ) : !keywordsData?.results.length ? (
                 <div className="text-center py-12 text-muted-foreground">
                   <p>هیچ کلمه کلیدی با این فیلترها یافت نشد.</p>
-                  <Button variant="outline" size="sm" onClick={() => setShowAddModal(true)} className="mt-4 gap-1.5">
-                    <Plus className="h-4 w-4" />
-                    <span>افزودن اولین کلمه کلیدی</span>
-                  </Button>
+                  {canWriteSeo && (
+                    <Button variant="outline" size="sm" onClick={() => setShowAddModal(true)} className="mt-4 gap-1.5">
+                      <Plus className="h-4 w-4" />
+                      <span>افزودن اولین کلمه کلیدی</span>
+                    </Button>
+                  )}
                 </div>
               ) : (
                 <div className="overflow-x-auto">
@@ -416,7 +424,7 @@ export default function AdminSeoDashboardPage() {
                         <th className="pb-3 text-start font-medium">رتبه</th>
                         <th className="pb-3 text-start font-medium">میانگین</th>
                         <th className="pb-3 text-start font-medium">کلیک</th>
-                        <th className="pb-3 text-start font-medium">عملیات</th>
+                        {canWriteSeo && <th className="pb-3 text-start font-medium">عملیات</th>}
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border/60">
@@ -451,16 +459,19 @@ export default function AdminSeoDashboardPage() {
                             {kw.average_position ? kw.average_position.toFixed(1) : '—'}
                           </td>
                           <td className="py-3 font-mono text-xs">{kw.clicks}</td>
-                          <td className="py-3">
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => deleteMutation.mutate(kw.id)}
-                              className="text-muted-foreground hover:text-rose-600 h-8 w-8 p-0"
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
-                          </td>
+                          {canWriteSeo && (
+                            <td className="py-3">
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                aria-label={`حذف ${kw.keyword}`}
+                                onClick={() => deleteMutation.mutate(kw.id)}
+                                className="text-muted-foreground hover:text-rose-600 h-8 w-8 p-0"
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            </td>
+                          )}
                         </tr>
                       ))}
                     </tbody>
@@ -655,7 +666,7 @@ export default function AdminSeoDashboardPage() {
       )}
 
       {/* Add Keyword Modal */}
-      {showAddModal && (
+      {showAddModal && canWriteSeo && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
           onClick={() => setShowAddModal(false)}

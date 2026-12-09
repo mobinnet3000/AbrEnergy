@@ -493,30 +493,30 @@ export default function AdminAnalyticsPage() {
 
       {/* 12 KPI Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        <BiKpiCard label={t('analytics.kpi_total_calcs')} entry={kpis?.total_calculations} icon={Activity} isLoading={overviewQuery.isLoading} locale={locale} tooltip="Total persisted calculations matching active filters" />
-        <BiKpiCard label={t('analytics.kpi_success_calcs')} entry={kpis?.successful_calculations} icon={CheckCircle2} isLoading={overviewQuery.isLoading} locale={locale} tooltip="Completed calculations saved in CalculationHistory" />
-        <BiKpiCard label={t('analytics.kpi_failed_calcs')} entry={kpis?.failed_calculations} icon={XCircle} isLoading={overviewQuery.isLoading} locale={locale} tooltip="Failed attempts are not persisted in DB" />
-        <BiKpiCard label={t('analytics.kpi_completion_rate')} entry={kpis?.completion_rate} icon={ShieldAlert} isLoading={overviewQuery.isLoading} locale={locale} tooltip="Requires failed/started denominator" />
-        <BiKpiCard label={t('analytics.kpi_registered_users')} entry={kpis?.registered_calculator_users} icon={Users} isLoading={overviewQuery.isLoading} locale={locale} tooltip="Distinct registered users with calculations" />
+        <BiKpiCard label={t('analytics.kpi_total_calcs')} entry={kpis?.total_calculations} icon={Activity} isLoading={overviewQuery.isLoading} locale={locale} tooltip={t('analytics.tooltip_total_calcs')} />
+        <BiKpiCard label={t('analytics.kpi_success_calcs')} entry={kpis?.successful_calculations} icon={CheckCircle2} isLoading={overviewQuery.isLoading} locale={locale} tooltip={t('analytics.tooltip_success_calcs')} />
+        <BiKpiCard label={t('analytics.kpi_failed_calcs')} entry={kpis?.failed_calculations} icon={XCircle} isLoading={overviewQuery.isLoading} locale={locale} tooltip={t('analytics.tooltip_failed_calcs')} />
+        <BiKpiCard label={t('analytics.kpi_completion_rate')} entry={kpis?.completion_rate} icon={ShieldAlert} isLoading={overviewQuery.isLoading} locale={locale} tooltip={t('analytics.tooltip_completion_rate')} />
+        <BiKpiCard label={t('analytics.kpi_registered_users')} entry={kpis?.registered_calculator_users} icon={Users} isLoading={overviewQuery.isLoading} locale={locale} tooltip={t('analytics.tooltip_registered_users')} />
         <BiKpiCard
           label={t('analytics.kpi_active_users')}
           entry={kpis?.active_calculator_users}
           icon={Users}
           isLoading={overviewQuery.isLoading}
           locale={locale}
-          tooltip="Distinct active registered users in selected period"
+          tooltip={t('analytics.tooltip_active_users')}
           extraSubtitle={
             kpis?.active_calculator_users?.anonymous_sessions_count != null
               ? `${nf.format(kpis.active_calculator_users.anonymous_sessions_count)} ${t('analytics.anon_sessions')}`
               : undefined
           }
         />
-        <BiKpiCard label={t('analytics.kpi_avg_consumption')} entry={kpis?.avg_daily_consumption_wh} icon={Zap} isLoading={overviewQuery.isLoading} locale={locale} tooltip="Mean daily load in Wh/day" />
-        <BiKpiCard label={t('analytics.kpi_avg_pv')} entry={kpis?.avg_pv_capacity_kw} icon={Sun} isLoading={overviewQuery.isLoading} locale={locale} tooltip="Mean recommended PV array capacity in kW" />
-        <BiKpiCard label={t('analytics.kpi_avg_panels')} entry={kpis?.avg_panel_count} icon={Layers} isLoading={overviewQuery.isLoading} locale={locale} tooltip="Mean recommended solar panel count" />
-        <BiKpiCard label={t('analytics.kpi_avg_battery')} entry={kpis?.avg_battery_capacity_ah} icon={Battery} isLoading={overviewQuery.isLoading} locale={locale} tooltip="Mean recommended battery bank capacity in Ah" />
-        <BiKpiCard label={t('analytics.kpi_cards_created')} entry={kpis?.energy_cards_created} icon={Award} isLoading={overviewQuery.isLoading} locale={locale} tooltip="Total Energy Cards created in range" />
-        <BiKpiCard label={t('analytics.kpi_cards_public')} entry={kpis?.energy_cards_public} icon={Globe2} isLoading={overviewQuery.isLoading} locale={locale} tooltip="Publicly shared Energy Cards" />
+        <BiKpiCard label={t('analytics.kpi_avg_consumption')} entry={kpis?.avg_daily_consumption_wh} icon={Zap} isLoading={overviewQuery.isLoading} locale={locale} tooltip={t('analytics.tooltip_avg_consumption')} />
+        <BiKpiCard label={t('analytics.kpi_avg_pv')} entry={kpis?.avg_pv_capacity_kw} icon={Sun} isLoading={overviewQuery.isLoading} locale={locale} tooltip={t('analytics.tooltip_avg_pv')} />
+        <BiKpiCard label={t('analytics.kpi_avg_panels')} entry={kpis?.avg_panel_count} icon={Layers} isLoading={overviewQuery.isLoading} locale={locale} tooltip={t('analytics.tooltip_avg_panels')} />
+        <BiKpiCard label={t('analytics.kpi_avg_battery')} entry={kpis?.avg_battery_capacity_ah} icon={Battery} isLoading={overviewQuery.isLoading} locale={locale} tooltip={t('analytics.tooltip_avg_battery')} />
+        <BiKpiCard label={t('analytics.kpi_cards_created')} entry={kpis?.energy_cards_created} icon={Award} isLoading={overviewQuery.isLoading} locale={locale} tooltip={t('analytics.tooltip_cards_created')} />
+        <BiKpiCard label={t('analytics.kpi_cards_public')} entry={kpis?.energy_cards_public} icon={Globe2} isLoading={overviewQuery.isLoading} locale={locale} tooltip={t('analytics.tooltip_cards_public')} />
       </div>
 
       {/* Trends Chart */}
@@ -547,7 +547,7 @@ export default function AdminAnalyticsPage() {
         }
       >
         <div className="h-[280px] w-full" dir="ltr">
-          <ResponsiveContainer width="100%" height={280}>
+          <ResponsiveContainer width="100%" height={280} minWidth={0} initialDimension={{ width: 520, height: 280 }}>
             <AreaChart data={trendSeries} margin={{ top: 10, right: 16, left: 0, bottom: 8 }}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" />
               <XAxis dataKey="label" tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }} reversed={isRTL} />
@@ -577,10 +577,10 @@ export default function AdminAnalyticsPage() {
           emptyMessage={t('analytics.no_data')}
         >
           <div className="h-[260px] w-full" dir="ltr">
-            <ResponsiveContainer width="100%" height={260}>
+            <ResponsiveContainer width="100%" height={260} minWidth={0} initialDimension={{ width: 460, height: 260 }}>
               <BarChart data={(appliancesQuery.data?.top_appliances || []).slice(0, 8)} margin={{ top: 8, right: 16, left: 0, bottom: 20 }}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" />
-                <XAxis dataKey="name" tick={{ fontSize: 10, fill: 'var(--muted-foreground)' }} />
+                <XAxis dataKey="name" tick={{ fontSize: 10, fill: 'var(--muted-foreground)' }} reversed={isRTL} />
                 <YAxis tickFormatter={(v: number) => nf.format(v)} tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }} width={40} />
                 <Tooltip content={<ChartTooltip />} />
                 <Bar dataKey="usage_count" name={t('analytics.series_calculations')} fill="#065F46" radius={[4, 4, 0, 0]} isAnimationActive={false} />
@@ -600,7 +600,7 @@ export default function AdminAnalyticsPage() {
         >
           <div className="flex flex-col items-center gap-4 sm:flex-row">
             <div className="h-[240px] w-full sm:w-1/2" dir="ltr">
-              <ResponsiveContainer width="100%" height={240}>
+              <ResponsiveContainer width="100%" height={240} minWidth={0} initialDimension={{ width: 240, height: 240 }}>
                 <PieChart>
                   <Pie
                     data={appliancesQuery.data?.category_share || []}
@@ -614,7 +614,7 @@ export default function AdminAnalyticsPage() {
                       <Cell key={idx} fill={CHART_COLORS[idx % CHART_COLORS.length]} />
                     ))}
                   </Pie>
-                  <Tooltip content={<ChartTooltip />} />
+                  <Tooltip content={<ChartTooltip unitSuffix="Wh" />} />
                 </PieChart>
               </ResponsiveContainer>
             </div>
@@ -692,10 +692,10 @@ export default function AdminAnalyticsPage() {
         >
           <div className="space-y-4">
             <div className="h-[200px] w-full" dir="ltr">
-              <ResponsiveContainer width="100%" height={200}>
+              <ResponsiveContainer width="100%" height={200} minWidth={0} initialDimension={{ width: 460, height: 200 }}>
                 <BarChart data={capacityQuery.data?.pv_capacity_distribution || []} margin={{ top: 8, right: 16, left: 0, bottom: 8 }}>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" />
-                  <XAxis dataKey="label" tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }} />
+                  <XAxis dataKey="label" tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }} reversed={isRTL} />
                   <YAxis tickFormatter={(v: number) => nf.format(v)} tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }} width={36} />
                   <Tooltip content={<ChartTooltip />} />
                   <Bar dataKey="count" name={t('analytics.series_calculations')} fill="#10B981" radius={[4, 4, 0, 0]} isAnimationActive={false} />

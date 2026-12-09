@@ -1,0 +1,9 @@
+# Remaining Blockers (Batch 01 Closure Review)
+
+| ID | Blocker | Status | Scope / Impact | Owner / Next Action |
+|---|---|---|---|---|
+| **B-01** | **PSH Zone HEX Colors & Names Not Present in `1.jpg`–`7.jpg`** | **OWNER DECISION REQUIRED** | Blocks final Batch 01 visual sign-off | Owner must explicitly approve `#2EC4B6` (پرتو/Ray), `#3AB6FF` (شعله/Flare), `#FF006E` (تابان/Taban), `#FB5607` (خورشیدی/Khorshidi) or provide replacements. |
+| **B-02** | **Arabic (`ar`) Localization Policy & Hardcoded Persian Admin Zones UI** | **OWNER DECISION REQUIRED** | Affects `ar` locale UX (does not block Batch 02 backend work if fallback is approved) | Owner must confirm whether Persian proper names (`پرتو`, `شعله`, `تابان`, `خورشیدی`) remain the official `ar` fallback and whether `admin/zones/page.tsx` i18n is deferred to a later phase. |
+| **B-03** | **Linux / Docker Build & Smoke Execution** | **BLOCKED / NOT VERIFIED** | Blocks final production release (Docker & WSL unavailable on Windows host) | Run `docker build` + PDF/Card smoke tests on a Linux/Docker CI runner. |
+| **B-04** | **Dependency Reproducibility (`Pillow`, `python-magic`, `openpyxl`)** | **BLOCKED / NOT VERIFIED** (for `python:3.12-slim` runtime) | Local Windows (`Python 3.14.6`) runs `Pillow 12.3.0` (outside `>=10.3,<10.4`), `pip check` fails on missing `python-magic`, and `openpyxl` is missing from `requirements/base.txt` & `production.txt` | Verify `Pillow>=10.3,<10.4` inside `python:3.12-slim` Docker build; add `openpyxl` to `requirements/base.txt`/`production.txt` if Excel import runs in production. |
+| **B-05** | **Staging & Production Database Seeding** | **DEFERRED TO FINAL RELEASE** | Local SQLite DB is empty; staging/production DBs were not modified | Follow the Staging-Only Deployment Checklist in `closure-review-fa.md` with explicit owner approval. |

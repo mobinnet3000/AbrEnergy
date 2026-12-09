@@ -375,3 +375,37 @@ class TestPhase181SecurityHardening:
         assert pub2.status_code == status.HTTP_200_OK
         assert pub2.data["newly_unlocked"] == []
         assert pub2.data["gamification"]["total_points"] == pts
+
+    def test_english_energy_card_shapes_persian_fallback_text(self):
+        """Phase 21 regression: English PNG cards with Persian display_name/city must shape RTL runs."""
+        from types import SimpleNamespace
+        from decimal import Decimal
+        from django.utils import timezone
+        from apps.calculator.card_image import _rtl, render_energy_card_png
+
+        shaped = _rtl("تهران", base_dir="L")
+        assert shaped != "تهران"  # Must be reshaped/reordered rather than raw unshaped glyphs
+
+        mock_card = SimpleNamespace(
+            card_number="ABR-TEST-EN",
+            display_name="تست سیستم خورشیدی",
+            city="تهران",
+            province="تهران",
+            psh=Decimal("5.00"),
+            panel_count=2,
+            panel_model_name="AE-620M",
+            panel_rated_power_w=Decimal("620"),
+            actual_array_capacity_kw=Decimal("1.24"),
+            actual_array_capacity_w=Decimal("1240"),
+            battery_capacity_ah=Decimal("112.50"),
+            battery_type="lithium",
+            battery_energy_kwh=Decimal("5.40"),
+            daily_consumption_kwh=Decimal("4.32"),
+            daily_consumption_wh=Decimal("4320"),
+            calculated_at=timezone.now(),
+            created_at=timezone.now(),
+            unlocked_achievement_codes=[],
+        )
+        png_bytes = render_energy_card_png(mock_card, lang="en")
+        assert png_bytes[:8] == b"\x89PNG\r\n\x1a\n"
+

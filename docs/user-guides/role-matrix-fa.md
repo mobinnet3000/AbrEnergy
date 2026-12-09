@@ -1,94 +1,210 @@
-# ماتریس جامع نقش‌ها و سطوح دسترسی سامانه ابر انرژی (AbrEnergy)
+# مرجع جامع نقش‌ها، مجوزها و سطوح دسترسی سامانه ابر انرژی (AbarEnergy)
 
 > [!IMPORTANT]
-> این سند بر اساس بازرسی مستقیم کد منبع بک‌اند ([permissions.py](file:///e:/Ilia%20Jamali/prog/abar/AbrEnergy/AbrEnergy/apps/users/api/v1/permissions.py)، [choices.py](file:///e:/Ilia%20Jamali/prog/abar/AbrEnergy/AbrEnergy/apps/users/choices.py)، [api_v1.py](file:///e:/Ilia%20Jamali/prog/abar/AbrEnergy/AbrEnergy/config/api_v1.py)) و فرانت‌اند ([admin-permissions.ts](file:///e:/Ilia%20Jamali/prog/abar/AbrEnergy/abr-energy-frontend/src/lib/admin-permissions.ts)، [navigation.ts](file:///e:/Ilia%20Jamali/prog/abar/AbrEnergy/abr-energy-frontend/src/config/navigation.ts)) تدوین شده است.
+> این سند بر اساس بازرسی مستقیم کد منبع واقعی بک‌اند (`AbrEnergy/apps/users/choices.py`, `permissions.py`, `views/auth.py`, `apps/calculator/api/v1/views/catalog.py`, `analytics.py`, `apps/core/api/v1/views/site.py`, `seo.py`, `config/api_v1.py`) و فرانت‌اند (`abr-energy-frontend/src/lib/admin-permissions.ts`, `src/config/navigation.ts`, `src/components/layout/header.tsx`) در **فاز ۲۳.۳** بازسازی و به‌روزرسانی شده است.
 
 ---
 
-## ۱. کشف نقش‌های واقعی سامانه (Role Discovery)
+## الف) معرفی سیستم دسترسی و مفاهیم پایه
 
-در مدل کاربر بک‌اند (`AbrEnergy/apps/users/choices.py` — کلاس `UserRole`) دقیقاً **۹ نقش ثبت‌شده** تعریف شده است. علاوه بر این ۹ نقش، وضعیت **بازدیدکننده مهمان (Anonymous)** نیز برای مسیرهای عمومی وجود دارد.
+### ۱. مفهوم Role (نقش) و Permission (مجوز)
+- **Role (نقش):** برچسب شغلی/عملیاتی کاربر در مدل `User` (`apps/users/choices.py` — `UserRole`) است. هر کاربر در هر لحظه دقیقاً **یک نقش** دارد (پیش‌فرض ثبت‌نام عمومی: `customer`).
+- **Permission (مجوز):** قانون سرورمحور در Django REST Framework (`permissions.py` و کلاس‌های تخصصی اپلیکیشن‌ها) است که پیش از اجرای هر API بررسی می‌کند آیا کاربر احرازهویت‌شده نقش مجاز برای آن عملیات و متد HTTP (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`) را دارد یا خیر.
 
-> [!NOTE]
-> **تطبیق با گزارش‌های پیشین:** نقش فرضی `corporate_customer` در هیچ‌کجا از کد منبع بک‌اند یا فرانت‌اند تعریف نشده است و تنها نقش مشتری در سیستم `customer` است.
+### ۲. تفاوت احراز هویت (Authentication) و مجوز دسترسی (Authorization)
+- **احراز هویت (۴۰۱ Unauthorized):** پاسخ به پرسش «شما چه کسی هستید؟» — از طریق `CookieJWTAuthentication` (کوکی `HttpOnly` + محافظت `CSRF` و بررسی `token_version`) انجام می‌شود.
+- **مجوز دسترسی (۴۰۳ Forbidden):** پاسخ به پرسش «آیا مجاز به انجام این کار هستید؟» — پس از احراز هویت موفق، کلاس‌های `BasePermission` بررسی می‌کنند که نقش کاربر اجازه دسترسی به آن منبع را دارد یا خیر.
 
-| ردیف | شناسه فنی (`UserRole`) | عنوان فارسی | عنوان انگلیسی | پوسته ورود پیش‌فرض (Landing Shell) |
-|:---:|---|---|---|:---:|
-| ۰ | *(احراز هویت‌نشده)* | بازدیدکننده مهمان | Anonymous Visitor | صفحات عمومی (`/fa/...`) |
-| ۱ | `super_admin` | مدیر ارشد سیستم | Super Admin | پنل مدیریت (`/fa/admin`) |
-| ۲ | `website_admin` | مدیر وب‌سایت | Website Admin | پنل مدیریت (`/fa/admin`) |
-| ۳ | `content_manager` | مدیر محتوا | Content Manager | پنل مدیریت (`/fa/admin`) |
-| ۴ | `product_manager` | مدیر محصولات | Product Manager | پنل مدیریت (`/fa/admin`) |
-| ۵ | `support_manager` | مدیر پشتیبانی و ارتباطات | Support Manager | پنل مدیریت (`/fa/admin`) |
-| ۶ | `seo_manager` | مدیر سئو و بازاریابی | SEO Manager | پنل مدیریت (`/fa/admin`) |
-| ۷ | `engineer` | مهندس فنی | Engineer | پنل مدیریت (`/fa/admin`) |
-| ۸ | `analyst` | تحلیل‌گر داده (فقط‌خواندنی) | Analyst (Read-Only) | پنل مدیریت (`/fa/admin`) |
-| ۹ | `customer` | مشتری / کاربر ثبت‌نامی | Customer | پورتال کاربری (`/fa/dashboard`) |
+### ۳. تفاوت نقش کاربر (`role`) و وضعیت `is_staff` / `is_superuser`
+در منطق APIهای AbarEnergy، مجوزهای سامانه به‌جای اتکا به پرچم‌های عمومی Django Admin (`is_staff` / `is_superuser`)، صریحاً بر اساس فیلد `request.user.role` و وضعیت `is_authenticated` کنترل می‌شوند.
+
+### ۴. تفاوت دسترسی به صفحه (Frontend) و دسترسی به API (Backend)
+- **فرانت‌اند (`admin-permissions.ts` و `navigation.ts`):** فقط برای نمایش یا مخفی‌سازی منوها، دکمه‌ها و نمایش پیام راهنما در رابط کاربری استفاده می‌شود.
+- **قاعده امنیتی حیاتی:** مخفی بودن یک دکمه یا لینک در رابط کاربری **هرگز** به معنای مجوز امنیتی نیست؛ مرجع نهایی امنیت همیشه Backend Permission Class است.
 
 ---
 
-## ۲. خلاصه مسئولیت‌ها، کاربران هدف و وابستگی‌های هر نقش
+## ب) معرفی کامل تک‌تک نقش‌ها (۹ نقش + بازدیدکننده مهمان)
 
-| نقش | هدف و مسئولیت اصلی | کاربران هدف | محدودیت عملیاتی کلیدی | وابستگی به سایر نقش‌ها |
-|---|---|---|---|---|
-| `super_admin` | حاکمیت کامل سامانه، مدیریت کاربران/نقش‌ها، تنظیمات کلان و برندینگ | مدیرعامل فنی / مدیر کل سیستم | محافظت از آخرین سوپرادمین فعال (حذف/تنزل ناممکن) | بدون وابستگی |
-| `website_admin` | مدیریت عملیاتی روزانه محتوا، محصولات، گالری، تیکت‌ها و گزارش‌ها | مدیر عملیات سایت | عدم دسترسی به کاربران، تنظیمات سایت و آمار `dashboard/stats` | نیازمند `super_admin` برای ساخت کاربر و تنظیمات سایت |
-| `content_manager` | تولید و انتشار مقالات، خدمات، پروژه‌ها، استودیو صفحه اصلی، محصولات و رسانه | تیم تولید محتوا و تحریریه | عدم دسترسی نوشتاری به دسته‌بندی مقاله/خدمت، تگ‌ها و گالری؛ عدم دسترسی به حذف رسانه | نیازمند `website_admin`/`super_admin` برای حذف رسانه و مدیریت گالری/تگ‌ها |
-| `product_manager` | مدیریت کامل کاتالوگ محصولات، دسته‌بندی‌ها، مشخصات فنی و مستندات PDF | مدیر محصول / تیم فنی بازرگانی | عدم دسترسی نوشتاری به مقالات، خدمات، پروژه‌ها و `media/upload/` مستقل | نیازمند `content_manager`/`website_admin` برای رسانه عمومی و محتوای متنی |
-| `support_manager` | پیگیری درخواست‌های تماس، استعلام‌های پروژه، تغییر وضعیت و ارجاع کار | تیم فروش، پشتیبانی و CRM | عدم دسترسی به ویرایش محصولات، محتوا، سئو و کاربران | ارجاع استعلام‌های فنی به `engineer` |
-| `seo_manager` | پایش سلامت سئو/GEO، مدیریت کلمات کلیدی و خروجی CSV | متخصص سئو و بازاریابی دیجیتال | عدم دسترسی نوشتاری در استودیو صفحه اصلی، مقالات و محصولات | همکاری با `content_manager` و `product_manager` برای تکمیل متادیتای محتوا |
-| `engineer` | بررسی و به‌روزرسانی وضعیت/یادداشت استعلام‌های پروژه و استفاده از ماشین‌حساب | مهندس طراح سیستم‌های خورشیدی | عدم امکان ارجاع استعلام (`assign_inquiry`)؛ عدم دسترسی به محصولات/محتوا | دریافت استعلام‌های ارجاع‌شده از `support_manager` |
-| `analyst` | مشاهده فقط‌خواندنی لاگ فعالیت‌ها (`activity-log`) و داشبورد سئو (`GET`) | تحلیل‌گر داده / ناظر کیفیت | فاقد هرگونه مجوز نوشتن (`POST/PUT/PATCH/DELETE` -> `403`) | نیازمند `super_admin` یا سایر مدیران برای اقدام |
-| `customer` | استفاده از امکانات عمومی، مدیریت پروفایل، مشاهده اعلان‌ها و سوابق محاسبات خود | مشتریان و کاربران ثبت‌نامی | بدون دسترسی به `/admin` (`403` در API و ریدایرکت به `/dashboard`) | دریافت پاسخ تیکت/استعلام از تیم پشتیبانی |
+### ۰. بازدیدکننده مهمان (`Anonymous`)
+- **نام فارسی:** بازدیدکننده مهمان | **نام فنی:** `Anonymous` (احراز هویت‌نشده)
+- **هدف وجود:** استفاده آزاد از سایت عمومی، کاتالوگ، محتوا و ماشین‌حساب خورشیدی بدون نیاز به ثبت‌نام.
+- **صفحات قابل‌دسترسی:** `/`, `/products/**`, `/services/**`, `/projects/**`, `/articles/**`, `/gallery`, `/downloads`, `/about`, `/contact`, `/calculator`, `/calculator/results/[id]`, `/energy-card/[token]`, `/login`, `/register`.
+- **عملیات مجاز:** مشاهده محتوای منتشرشده، اجرای محاسبه خورشیدی (با `X-Session-ID` سشن مهمان)، مشاهده Energy Card عمومی با توکن، ارسال فرم تماس یا استعلام.
+- **عملیات غیرمجاز:** دسترسی به `/dashboard/**`، `/admin/**`، پیش‌نویس مقالات/محصولات، و تغییر داده‌های سرور (`401 Unauthorized`).
+- **ریسک امنیتی مهم:** سشن مهمان با `X-Session-ID` ایزوله است؛ هر مهمان فقط محاسبات سشن خودش را می‌بیند.
+
+### ۱. مدیر ارشد سیستم (`super_admin`)
+- **نام فارسی:** مدیر ارشد سیستم | **نام فنی:** `super_admin`
+- **هدف وجود:** حاکمیت کامل فنی و امنیتی سامانه، مدیریت کاربران/نقش‌ها و تنظیمات کلان برندینگ.
+- **مسئولیت‌ها:** ایجاد و مدیریت حساب‌های پرسنلی، تغییر نقش‌ها، تنظیمات سراسری سایت (لوگو، فاوآیکون، اطلاعات شرکت)، نظارت بر آمار کلان و تمام بخش‌های عملیاتی.
+- **صفحات قابل‌دسترسی:** تمام صفحات عمومی، پورتال کاربر و **تمام** صفحات `/admin/**` (از جمله `/admin/users` و `/admin/settings`).
+- **عملیات مجاز:** کامل (`CRUD + Publish + Assign + Export`) در تمام ماژول‌ها.
+- **عملیات غیرمجاز:** حذف یا تنزل یا غیرفعال‌سازی **آخرین `super_admin` فعال** سیستم (توسط `check_last_super_admin_violation` مسدود می‌شود).
+- **مثال روزمره:** ایجاد حساب برای مهندس جدید، تخصیص نقش `engineer`، یا تغییر اطلاعات تماس رسمی فوتر در `/admin/settings`.
+- **ریسک امنیتی مهم:** بالاترین سطح دسترسی؛ لو رفتن نشست `super_admin` کل سامانه را در معرض خطر قرار می‌دهد.
+
+### ۲. مدیر وب‌سایت (`website_admin`)
+- **نام فارسی:** مدیر وب‌سایت | **نام فنی:** `website_admin`
+- **هدف وجود:** مدیریت کامل عملیات روزانه وب‌سایت بدون دسترسی به مدیریت کاربران و تنظیمات کلان امنیتی/برندینگ.
+- **مسئولیت‌ها:** مدیریت محتوا، محصولات، کاتالوگ ماشین‌حساب، زون‌ها، گالری، رسانه، درخواست‌های تماس، استعلام‌ها، سئو و بررسی لاگ فعالیت و آنالیتیکس.
+- **صفحات قابل‌دسترسی:** تمام صفحات `/admin/**` **به جز** `/admin/users` و `/admin/settings`.
+- **عملیات مجاز:** مدیریت کامل محصولات، محتوا، گالری، دسته‌بندی‌ها، تگ‌ها، سئو، کاتالوگ ماشین‌حساب، زون‌ها، پشتیبانی، مشاهده آنالیتیکس و لاگ فعالیت.
+- **عملیات غیرمجاز:** مدیریت کاربران (`/api/v1/admin/users/**` -> `403`)، ویرایش تنظیمات کلان سایت (`/api/v1/admin/site-config/` -> `403`)، آمار کلان کاربران (`/api/v1/admin/dashboard/stats/` -> `403`).
+- **مثال روزمره:** بررسی استعلام‌های جدید، تایید و انتشار محصولات جدید و بازبینی گزارش‌های آنالیتیکس.
+- **ریسک امنیتی مهم:** دسترسی گسترده به داده‌های عملیاتی و حذف رسانه؛ نیازمند رمز عبور قوی.
+
+### ۳. مدیر محتوا (`content_manager`)
+- **نام فارسی:** مدیر محتوا | **نام فنی:** `content_manager`
+- **هدف وجود:** تولید، ویرایش، پیش‌نمایش و انتشار محتوای آموزشی، پروژه‌ها، خدمات، استودیو صفحه اصلی و محصولات.
+- **صفحات قابل‌دسترسی:** `/admin`, `/admin/products/**`, `/admin/content/homepage`, `/admin/articles/**`, `/admin/services/**`, `/admin/projects/**`, `/admin/media`, `/admin/seo`, `/admin/notifications`.
+- **عملیات مجاز:** `CRUD + Publish` روی مقالات، خدمات، پروژه‌ها، محصولات و دسته‌بندی محصول؛ مدیریت استودیو صفحه اصلی و تولید توکن پیش‌نمایش؛ آپلود و مشاهده رسانه؛ مدیریت کلمات کلیدی سئو.
+- **عملیات غیرمجاز:** حذف رسانه یا پاکسازی رسانه (`IsAdminUser` -> `403`)، ایجاد/ویرایش گالری، تگ‌ها و دسته‌بندی مقاله/خدمت (`IsAdminUser` -> `403`)، مدیریت کاربران/تنظیمات/پشتیبانی/کاتالوگ ماشین‌حساب (`403`).
+- **مثال روزمره:** نگارش مقاله آموزشی جدید، آپلود تصویر کاور در کتابخانه رسانه و چیدمان سکشن‌های صفحه اصلی در استودیو.
+
+### ۴. مدیر محصولات (`product_manager`)
+- **نام فارسی:** مدیر محصولات | **نام فنی:** `product_manager`
+- **هدف وجود:** مدیریت تخصصی کاتالوگ محصولات تجاری، دسته‌بندی محصول و اقلام کاتالوگ ماشین‌حساب.
+- **صفحات قابل‌دسترسی:** `/admin`, `/admin/products/**`, `/admin/appliances`, `/admin/panels`, `/admin/achievements`, `/admin/notifications`.
+- **عملیات مجاز:** `CRUD + Publish` محصولات و دسته‌بندی‌های محصول؛ `CRUD` لوازم خانگی، واریانت‌ها، پنل‌های خورشیدی و دستاوردها (`IsCalculatorCatalogAdmin`).
+- **عملیات غیرمجاز:** مدیریت شهرها و زون‌های PSH (`IsCalculatorAdmin` -> `403`)، مقالات/خدمات/پروژه‌ها/استودیو صفحه اصلی (`403`)، آپلود مستقل در کتابخانه رسانه (`/api/v1/media/upload/` -> `403`)، آنالیتیکس و کاربران (`403`).
+- **مثال روزمره:** افزودن مدل پنل خورشیدی جدید در `/admin/panels` یا بروزرسانی مشخصات و واریانت‌های یخچال در `/admin/appliances`.
+
+### ۵. مدیر پشتیبانی و ارتباطات (`support_manager`)
+- **نام فارسی:** مدیر پشتیبانی و ارتباطات | **نام فنی:** `support_manager`
+- **هدف وجود:** پاسخگویی به درخواست‌های تماس، دریافت استعلام‌های پروژه و ارجاع فنی به مهندسان.
+- **صفحات قابل‌دسترسی:** `/admin`, `/admin/contacts/**`, `/admin/inquiries/**`, `/admin/notifications`.
+- **عملیات مجاز:** مشاهده و بروزرسانی وضعیت و یادداشت درخواست‌های تماس و استعلام‌های پروژه؛ ارجاع استعلام پروژه به مهندس (`PATCH .../assign/`)؛ مشاهده `dashboard/overview/`.
+- **عملیات غیرمجاز:** تغییر محصولات، کاتالوگ ماشین‌حساب، محتوا، رسانه، سئو، آنالیتیکس و کاربران (`403`).
+- **مثال روزمره:** بررسی فرم‌های تماس روزانه و ارجاع یک استعلام نیروگاه خانگی به مهندس فنی.
+
+### ۶. مدیر سئو و بازاریابی (`seo_manager`)
+- **نام فارسی:** مدیر سئو و بازاریابی | **نام فنی:** `seo_manager`
+- **هدف وجود:** پایش سلامت فنی سئو/GEO، مدیریت کلمات کلیدی و دریافت خروجی CSV سئو.
+- **صفحات قابل‌دسترسی:** `/admin`, `/admin/seo`, `/admin/notifications`.
+- **عملیات مجاز:** مشاهده داشبورد سئو/GEO، ایجاد و حذف کلمات کلیدی، خروجی CSV کلمات کلیدی (`IsSEOManager` / `IsSeoAccess`).
+- **عملیات غیرمجاز:** ویرایش صفحه اصلی، مقالات، محصولات، رسانه، کاربران و آنالیتیکس (`403`).
+- **مثال روزمره:** ثبت کلمات کلیدی هدف جدید برای صفحات محصولات و خروجی‌گیری CSV جهت گزارش ماهانه.
+
+### ۷. مهندس فنی (`engineer`)
+- **نام فارسی:** مهندس فنی | **نام فنی:** `engineer`
+- **هدف وجود:** مدیریت داده‌های مهندسی ماشین‌حساب (شهرها، زون‌های PSH، لوازم، پنل‌ها)، بررسی فنی استعلام‌های پروژه و تحلیل داده‌های محاسبه‌گر.
+- **صفحات قابل‌دسترسی:** `/admin`, `/admin/analytics`, `/admin/appliances`, `/admin/zones`, `/admin/panels`, `/admin/achievements`, `/admin/inquiries/**`, `/admin/notifications`.
+- **عملیات مجاز:** `CRUD` روی شهرها و زون‌های PSH (`IsCalculatorAdmin`)؛ `CRUD` روی لوازم، واریانت‌ها، پنل‌ها و دستاوردها (`IsCalculatorCatalogAdmin`)؛ مشاهده و بروزرسانی وضعیت/یادداشت استعلام‌های پروژه؛ مشاهده فقط‌خواندنی داشبورد تحلیلی BI و خروجی Excel (`IsAnalyticsViewer`).
+- **عملیات غیرمجاز:** ارجاع استعلام (`assign` -> `IsSupportManager` -> `403`)، تغییر محصولات فروشگاه، مقالات، صفحه اصلی، کاربران و تنظیمات سایت (`403`).
+- **مثال روزمره:** تنظیم ضریب PSH یک شهر در `/admin/zones` یا بررسی ظرفیت آرایه در `/admin/analytics`.
+
+### ۸. تحلیل‌گر داده (`analyst`)
+- **نام فارسی:** تحلیل‌گر داده (فقط‌خواندنی) | **نام فنی:** `analyst`
+- **هدف وجود:** نظارت تحلیلی و ممیزی داده‌ها بدون هیچ‌گونه امکان تغییر در داده‌های سامانه.
+- **صفحات قابل‌دسترسی:** `/admin`, `/admin/analytics`, `/admin/activity-log`, `/admin/seo`, `/admin/notifications`.
+- **عملیات مجاز:** مشاهده فقط‌خواندنی (`GET`) داشبورد آنالیتیکس BI و دریافت خروجی Excel (`IsAnalyticsViewer`)؛ مشاهده فقط‌خواندنی لاگ فعالیت‌ها (`IsActivityLogViewer`)؛ مشاهده فقط‌خواندنی داشبورد سئو و خروجی CSV؛ مشاهده فقط‌خواندنی کاتالوگ ماشین‌حساب در API (`SAFE_METHODS`).
+- **عملیات غیرمجاز:** **هرگونه** عملیات نوشتاری (`POST/PUT/PATCH/DELETE` -> `403`) در تمام بخش‌ها.
+- **مثال روزمره:** بررسی روند محاسبات ماهانه کاربران در `/admin/analytics` و بررسی گزارش‌های لاگ فعالیت.
+
+### ۹. مشتری (`customer`)
+- **نام فارسی:** مشتری / کاربر ثبت‌نامی | **نام فنی:** `customer`
+- **هدف وجود:** استفاده شخصی از ماشین‌حساب خورشیدی، ذخیره تاریخچه، دریافت PDF و اشتراک‌گذاری Energy Card.
+- **صفحات قابل‌دسترسی:** صفحات عمومی + پورتال کاربری (`/dashboard`, `/dashboard/calculations`, `/dashboard/notifications`, `/dashboard/profile`).
+- **عملیات مجاز:** مدیریت پروفایل و تغییر رمز خود، مشاهده و حذف و ویرایش محاسبات متعلق به خود، مدیریت اعلان‌های خود، ساخت و اشتراک‌گذاری Energy Card.
+- **عملیات غیرمجاز:** ورود به `/admin/**` (ریدایرکت به `/dashboard` در UI و خطای `403` در تمام APIهای `/api/v1/admin/**`)، مشاهده محاسبات یا پروفایل دیگران.
 
 ---
 
-## ۳. ماتریس مقایسه قابلیت‌ها و مجوزهای واقعی بک‌اند
+## ج) ماتریس کامل دسترسی قابلیت‌ها (برگرفته از کد واقعی Backend)
 
-راهنمای نمادها:
-- **C**: ایجاد (Create / `POST`) | **R**: خواندن (Read / `GET`) | **U**: ویرایش (Update / `PUT`/`PATCH`) | **D**: حذف (Delete / `DELETE`) | **P**: انتشار/آرشیو (Publish/Archive) | **—**: مسدود (`401` بدون ورود / `403` پس از ورود)
+راهنما: **C** ایجاد | **R** مشاهده | **U** ویرایش | **D** حذف | **P** انتشار/آرشیو | **Exp** خروجی | **—** مسدود (`401`/`403`)
 
-| ماژول / منبع | اندپوینت بک‌اند | کلاس مجوز واقعی | `super_admin` | `website_admin` | `content_manager` | `product_manager` | `support_manager` | `seo_manager` | `engineer` | `analyst` | `customer` | مهمان |
-|---|---|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| **ثبت‌نام / ورود** | `/api/v1/auth/register/`, `/login/` | `AllowAny` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| **پروفایل شخصی** | `/api/v1/users/me/` | `IsAuthenticated` (مالک) | RU | RU | RU | RU | RU | RU | RU | RU | RU | ❌ 401 |
-| **مدیریت کاربران** | `/api/v1/admin/users/**` | `IsSuperAdmin` | CRUD | ❌ 403 | ❌ 403 | ❌ 403 | ❌ 403 | ❌ 403 | ❌ 403 | ❌ 403 | ❌ 403 | ❌ 401 |
-| **تنظیمات کلان سایت** | `/api/v1/admin/site-config/` | `IsSuperAdmin` | RU | ❌ 403 | ❌ 403 | ❌ 403 | ❌ 403 | ❌ 403 | ❌ 403 | ❌ 403 | ❌ 403 | ❌ 401 |
-| **آمار کلان داشبورد** | `/api/v1/admin/dashboard/stats/` | `IsSuperAdmin` | R | ❌ 403 | ❌ 403 | ❌ 403 | ❌ 403 | ❌ 403 | ❌ 403 | ❌ 403 | ❌ 403 | ❌ 401 |
-| **داشبورد نمای کلی** | `/api/v1/admin/dashboard/overview/` | `IsContentManager \| IsSupportManager` | R | R | R | ❌ 403 | R | ❌ 403 | ❌ 403 | ❌ 403 | ❌ 403 | ❌ 401 |
-| **لاگ فعالیت‌ها** | `/api/v1/admin/activity-log/` | `IsActivityLogViewer` | R | R | ❌ 403 | ❌ 403 | ❌ 403 | ❌ 403 | ❌ 403 | R | ❌ 403 | ❌ 401 |
-| **محصولات و دسته‌بندی محصول** | `/api/v1/admin/products/**`, `/admin/product-categories/**` | `IsProductManager` | CRUD+P | CRUD+P | CRUD+P | CRUD+P | ❌ 403 | ❌ 403 | ❌ 403 | ❌ 403 | ❌ 403 | ❌ 401 |
-| **مقالات (ادمین و انتشار)** | `/api/v1/admin/articles/**` | `GET`: `AllowAny` / Write: `IsContentManager` | CRUD+P | CRUD+P | CRUD+P | R* | R* | R* | R* | R* | R* | R (منتشر) |
-| **خدمات (ادمین)** | `/api/v1/admin/services/**` | `GET`: `AllowAny` / Write: `IsContentManager` | CRUD | CRUD | CRUD | R* | R* | R* | R* | R* | R* | R (فعال) |
-| **پروژه‌ها (ادمین)** | `/api/v1/admin/projects/**` | `GET`: `AllowAny` / Write: `IsContentManager` | CRUD | CRUD | CRUD | R* | R* | R* | R* | R* | R* | R* |
-| **دسته‌بندی مقاله/خدمت و تگ** | `/api/v1/categories/`, `/service-categories/`, `/tags/` | `GET`: `AllowAny` / Write: `IsAdminUser` | CRUD | CRUD | R | R | R | R | R | R | R | R |
-| **گالری (ادمین و دسته‌ها)** | `/api/v1/admin/gallery/**` | `IsAdminUser` (دسته‌ها `GET`: `AllowAny`) | CRUD | CRUD | ❌ 403 | ❌ 403 | ❌ 403 | ❌ 403 | ❌ 403 | ❌ 403 | ❌ 403 | ❌ 401 |
-| **استودیو صفحه اصلی و پیش‌نمایش** | `/api/v1/admin/homepage/**` | `IsContentManager` | RU+Token | RU+Token | RU+Token | ❌ 403 | ❌ 403 | ❌ 403 | ❌ 403 | ❌ 403 | ❌ 403 | ❌ 401 |
-| **کتابخانه رسانه (آپلود/لیست)** | `/api/v1/media/`, `/media/upload/` | `IsContentManager` | CR | CR | CR | ❌ 403 | ❌ 403 | ❌ 403 | ❌ 403 | ❌ 403 | ❌ 403 | ❌ 401 |
-| **حذف و پاکسازی رسانه** | `DELETE /api/v1/media/{id}/`, `/media/cleanup/` | `IsAdminUser` | D | D | ❌ 403 | ❌ 403 | ❌ 403 | ❌ 403 | ❌ 403 | ❌ 403 | ❌ 403 | ❌ 401 |
-| **درخواست‌های تماس** | `/api/v1/admin/contact-requests/**` | `IsSupportManager` | RU+Assign | RU+Assign | ❌ 403 | ❌ 403 | RU+Assign | ❌ 403 | ❌ 403 | ❌ 403 | ❌ 403 | ❌ 401 |
-| **استعلام‌های پروژه (مشاهده/پاسخ)** | `/api/v1/admin/project-inquiries/` | `IsSupportManager \| IsEngineer` | RU | RU | ❌ 403 | ❌ 403 | RU | ❌ 403 | RU | ❌ 403 | ❌ 403 | ❌ 401 |
-| **ارجاع استعلام پروژه** | `PATCH /api/v1/admin/project-inquiries/{id}/assign/` | `IsSupportManager` | U | U | ❌ 403 | ❌ 403 | U | ❌ 403 | ❌ 403 | ❌ 403 | ❌ 403 | ❌ 401 |
-| **داشبورد و کلمات کلیدی سئو** | `/api/v1/admin/seo/**` | `IsSeoAccess` | CRUD+Exp | CRUD+Exp | CRUD+Exp | ❌ 403 | ❌ 403 | CRUD+Exp | ❌ 403 | R+Exp | ❌ 403 | ❌ 401 |
-| **ماشین‌حساب (اجرای محاسبه)** | `POST /api/v1/calculator/off-grid/` | `AllowAny` | C | C | C | C | C | C | C | C | C | C |
-| **سوابق محاسبات (ادمین)** | `/api/v1/admin/calculator/history/` | `IsAdminUser` | R (همه) | R (همه) | ❌ 403 | ❌ 403 | ❌ 403 | ❌ 403 | ❌ 403 | ❌ 403 | ❌ 403 | ❌ 401 |
-| **سوابق محاسبات (کاربر)** | `/api/v1/calculator/history/` | فیلتر `user` یا `X-Session-ID` | R (خود) | R (خود) | R (خود) | R (خود) | R (خود) | R (خود) | R (خود) | R (خود) | R (خود) | R (سشن) |
-| **اعلان‌های شخصی** | `/api/v1/notifications/**` | `IsAuthenticated` (`recipient=user`) | RUD (خود) | RUD (خود) | RUD (خود) | RUD (خود) | RUD (خود) | RUD (خود) | RUD (خود) | RUD (خود) | RUD (خود) | ❌ 401 |
-
-> [!WARNING]
-> **علامت `R*` در ردیف‌های مقالات، خدمات و پروژه‌ها:** در فایل‌های `article.py`، `service.py` و `project.py` متد `get_permissions()` برای `GET` مقدار `AllowAny()` برمی‌گرداند و فیلتر `status` فقط زمانی اعمال می‌شود که کاربر وارد نشده باشد (`not request.user.is_authenticated`). در نتیجه هر کاربر احرازهویت‌شده (حتی `customer`) در صورت فراخوانی مستقیم `GET /api/v1/articles/` یا `GET /api/v1/admin/articles/` می‌تواند پیش‌نویس‌ها (`draft`) را مشاهده کند.
+| قابلیت / ماژول | `super_admin` | `website_admin` | `content_manager` | `product_manager` | `support_manager` | `seo_manager` | `engineer` | `analyst` | `customer` | مهمان |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| پروفایل شخصی (`/users/me/`) | RU | RU | RU | RU | RU | RU | RU | RU | RU | — |
+| مدیریت کاربران (`/admin/users/**`) | CRUD | — | — | — | — | — | — | — | — | — |
+| تنظیمات کلان سایت (`/admin/site-config/`) | RU | — | — | — | — | — | — | — | — | — |
+| آمار کلان (`/admin/dashboard/stats/`) | R | — | — | — | — | — | — | — | — | — |
+| نمای کلی CMS (`/admin/dashboard/overview/`) | R | R | R | — | R | — | — | — | — | — |
+| آنالیتیکس BI و خروجی Excel (`/admin/analytics/**`) | R+Exp | R+Exp | — | — | — | — | R+Exp | R+Exp | — | — |
+| لاگ فعالیت‌ها (`/admin/activity-log/`) | R | R | — | — | — | — | — | R | — | — |
+| محصولات و دسته‌بندی محصول | CRUD+P | CRUD+P | CRUD+P | CRUD+P | — | — | — | — | R (عمومی) | R (عمومی) |
+| لوازم، پنل‌ها و دستاوردهای ماشین‌حساب | CRUD | CRUD | — | CRUD | — | — | CRUD | R | R (عمومی) | R (عمومی) |
+| شهرها و زون‌های PSH ماشین‌حساب | CRUD | CRUD | — | — | — | — | CRUD | R | R (عمومی) | R (عمومی) |
+| مقالات، خدمات، پروژه‌ها و صفحه اصلی | CRUD+P | CRUD+P | CRUD+P | — | — | — | — | — | R (منتشر) | R (منتشر) |
+| دسته‌بندی مقاله/خدمت و تگ‌ها | CRUD | CRUD | R | R | R | R | R | R | R | R |
+| گالری تصاویر (ادمین) | CRUD | CRUD | — | — | — | — | — | — | R (عمومی) | R (عمومی) |
+| کتابخانه رسانه (آپلود/لیست) | CR | CR | CR | — | — | — | — | — | — | — |
+| کتابخانه رسانه (حذف و پاکسازی) | D | D | — | — | — | — | — | — | — | — |
+| درخواست‌های تماس | RU+Assign | RU+Assign | — | — | RU+Assign | — | — | — | C (فرم) | C (فرم) |
+| استعلام‌های پروژه (مشاهده/پاسخ) | RU | RU | — | — | RU | — | RU | — | C (فرم) | C (فرم) |
+| ارجاع استعلام پروژه (`assign`) | U | U | — | — | U | — | — | — | — | — |
+| داشبورد و کلمات کلیدی سئو/GEO | CRUD+Exp | CRUD+Exp | CRUD+Exp | — | — | CRUD+Exp | — | R+Exp | — | — |
+| ماشین‌حساب، PDF و Energy Card | CR (خود) | CR (خود) | CR (خود) | CR (خود) | CR (خود) | CR (خود) | CR (خود) | CR (خود) | CR (خود) | CR (سشن) |
+| تاریخچه محاسبات (ادمین) | R (همه) | R (همه) | — | — | — | — | — | — | — | — |
+| اعلان‌های شخصی | RUD (خود) | RUD (خود) | RUD (خود) | RUD (خود) | RUD (خود) | RUD (خود) | RUD (خود) | RUD (خود) | RUD (خود) | — |
 
 ---
 
-## ۴. ناهمخوانی‌های کشف‌شده بین فرانت‌اند و بک‌اند (Discrepancy Audit)
+## د) ماتریس صفحه‌ها و Navigation (`adminNavSections` و `header.tsx`)
 
-در ممیزی تطبیقی بین لایه رابط کاربری (`abr-energy-frontend`) و لایه مجوزهای سرور (`AbrEnergy`) موارد زیر شناسایی شد که مستندسازی دقیق آن‌ها ضروری است:
+- در `abr-energy-frontend/src/config/navigation.ts`، تمام آیتم‌های منوی سایدبار `/admin/**` دارای آرایه `roles` متناظر با مجوزهای Backend هستند.
+- در `header.tsx` (اصلاح‌شده در فاز ۲۳.۲)، لینک پروفایل بالای صفحه با تابع `canAccessAdminShell(user?.role)` تمام ۸ نقش پرسنلی را به `/admin` و نقش `customer` را به `/dashboard` هدایت می‌کند.
+- برای `analyst`، در صفحات خواندنی (`/admin/analytics`, `/admin/activity-log`, `/admin/seo`) فقط داده‌های `GET` نمایش داده می‌شوند و هر درخواست نوشتاری در Backend با `403 Forbidden` مسدود می‌شود.
 
-| شناسه | محل مشاهده | رفتار فرانت‌اند (UI) | رفتار واقعی بک‌اند (API) | طبقه‌بندی | توصیه اصلاحی |
-|:---:|---|---|---|---|---|
-| **DISC-01** | منوی کناری ادمین (`navigation.ts`) | بیشتر لینک‌های سایدبار فاقد فیلتر `roles` هستند و برای همه ۸ نقش پرسنلی نمایش داده می‌شوند. | درخواست‌ها با `403 Forbidden` مسدود می‌شوند (به جز `GET` مقالات/خدمات/پروژه‌ها). | طراحی ناقص UX (نه باگ امنیتی بحرانی) | افزودن آرایه `roles` متناظر با بک‌اند به تمام آیتم‌های `adminNavSections`. |
-| **DISC-02** | استودیو صفحه اصلی (`admin/content/homepage/page.tsx`) | تابع `canManageHomepage` به `seo_manager` اجازه ویرایش UI می‌دهد. | `HomepageAdminView` فقط `IsContentManager` دارد و `seo_manager` خطای `403` می‌گیرد. | ناهماهنگی گارد UI/API | حذف `seo_manager` از `CONTENT_MANAGER_ROLES` یا افزودن آن در بک‌اند بر اساس تصمیم محصول. |
-| **DISC-03** | اقدامات سریع داشبورد ادمین (`admin/page.tsx`) | متغیر `canWriteContent` به `canManageProductCategories` متصل شده که شامل `product_manager` است. | `product_manager` اجازه ایجاد مقاله/خدمت/پروژه ندارد (`403`). | باگ جزئی در UI | جداسازی گارد دکمه‌های نوشتن محتوا از گارد محصولات. |
-| **DISC-04** | اندپوینت‌های `GET` مقالات، خدمات و پروژه‌ها | صفحات ادمین برای کاربران عادی قابل ورود نیستند. | `GET /api/v1/admin/articles/` و مسیرهای عمومی با توکن هر کاربر احرازهویت‌شده رکوردهای `draft`/`inactive` را برمی‌گردانند. | **نقص امنیتی متوسط (نشت پیش‌نویس)** | محدود کردن فیلتر وضعیت به نقش‌های دارای مجوز `IsContentManager` در `get_queryset()`. |
-| **DISC-05** | دسته‌بندی مقاله/خدمت، تگ‌ها و گالری | در سایدبار برای `content_manager` نمایش داده می‌شوند. | متدهای نوشتاری با `IsAdminUser` قفل شده‌اند و `content_manager` خطای `403` می‌گیرد. | ناهماهنگی نقش عملیاتی | تصمیم‌گیری مدیر محصول برای اعطای دسترسی `IsContentManager` یا پنهان کردن منو. |
-| **DISC-06** | محاسبه‌گر سوابق (`CalculationHistoryView`) | فقط در داشبورد کاربر احرازهویت‌شده نمایش داده می‌شود. | فاقد `permission_classes` صریح است؛ بدون ورود از روی هدر `X-Session-ID` کوئری می‌گیرد. | طراحی عمدی با ریسک پایین | حفظ در صورت نیاز به سشن مهمان یا محدودسازی به `IsAuthenticated` با `UUID` تصادفی. |
+---
+
+## هـ) ماتریس API و Backend (مسیرها، مجوزها، مالکیت و Throttling)
+
+| متد | مسیر (`/api/v1/...`) | کلاس مجوز Backend | نقش‌های مجاز | مالکیت / Object-Level | مهمان | Throttling |
+|---|---|---|---|---|---|---|
+| `GET` | `/health/` | `AllowAny` | همه | ندارد (فقط DB ping) | مجاز | غیرفعال (`[]`) |
+| `POST` | `/auth/login/`, `/auth/register/` | `AllowAny` | همه | ندارد | مجاز | `AuthAnonRateThrottle` |
+| `GET/PATCH` | `/users/me/` | `IsAuthenticated` | همه احرازهویت‌شدگان | فقط رکورد `request.user` | `401` | پیش‌فرض |
+| `GET/POST/PATCH/DELETE` | `/admin/users/**` | `IsSuperAdmin` | `super_admin` | محافظت آخرین Super Admin | `401` | پیش‌فرض |
+| `GET/PUT/PATCH` | `/admin/site-config/` | `IsSuperAdmin` | `super_admin` | تک‌رکورد تنظیمات | `401` | پیش‌فرض |
+| `GET` | `/admin/dashboard/stats/` | `IsSuperAdmin` | `super_admin` | تجمیعی کلان | `401` | پیش‌فرض |
+| `GET` | `/admin/dashboard/overview/` | `IsContentManager \| IsSupportManager` | `super_admin`, `website_admin`, `content_manager`, `support_manager` | تجمیعی CMS | `401` | پیش‌فرض |
+| `GET` | `/admin/analytics/*` | `IsAnalyticsViewer` | `super_admin`, `website_admin`, `analyst`, `engineer` | بدون PII | `401` | پیش‌فرض |
+| `GET` | `/admin/analytics/export/` | `IsAnalyticsViewer` | `super_admin`, `website_admin`, `analyst`, `engineer` | بدون PII + ActivityLog | `401` | `AnalyticsExportRateThrottle` |
+| `GET` | `/admin/activity-log/` | `IsActivityLogViewer` | `super_admin`, `website_admin`, `analyst` | خواندنی | `401` | پیش‌فرض |
+| `CRUD` | `/admin/products/**`, `/admin/product-categories/**` | `IsProductManager` | `super_admin`, `website_admin`, `content_manager`, `product_manager` | ندارد | `401` | پیش‌فرض |
+| `CRUD` | `/admin/calculator/appliances/**`, `/panels/**`, `/achievements/**` | `IsCalculatorCatalogAdmin` | `super_admin`, `website_admin`, `engineer`, `product_manager` (`analyst` GET) | ندارد | `401` | پیش‌فرض |
+| `CRUD` | `/admin/calculator/zones/**`, `/cities/**` | `IsCalculatorAdmin` | `super_admin`, `website_admin`, `engineer` (`analyst` GET) | ندارد | `401` | پیش‌فرض |
+| `CRUD` | `/admin/articles/**`, `/services/**`, `/projects/**`, `/admin/homepage/**` | `IsContentManager` (GET عمومی فقط `published`/`active`) | `super_admin`, `website_admin`, `content_manager` | فیلتر وضعیت در `get_queryset()` | `401` (ادمین) | پیش‌فرض |
+| `CRUD` | `/admin/contact-requests/**` | `IsSupportManager` | `super_admin`, `website_admin`, `support_manager` | ندارد | `401` | پیش‌فرض |
+| `GET/PATCH` | `/admin/project-inquiries/**` | `IsSupportManager \| IsEngineer` | `super_admin`, `website_admin`, `support_manager`, `engineer` | `assign/` فقط `IsSupportManager` | `401` | پیش‌فرض |
+| `CRUD/GET` | `/admin/seo/**` | `IsSeoAccess` | `super_admin`, `website_admin`, `content_manager`, `seo_manager` (`analyst` GET) | ندارد | `401` | پیش‌فرض |
+| `POST/GET` | `/calculator/**` | `AllowAny` (تاریخچه با فیلتر مالک) | همه | `user=request.user` یا `X-Session-ID` | مجاز (سشن) | پیش‌فرض |
+
+---
+
+## و) راهنمای مدیریت کاربران برای مدیر ارشد (`super_admin`)
+
+1. **ایجاد کاربر جدید:** در مسیر `/admin/users` فقط توسط `super_admin` انجام می‌شود (`POST /api/v1/admin/users/`).
+2. **تخصیص و تغییر نقش:** از طریق `PATCH /api/v1/admin/users/{id}/change-role/` یا ویرایش کاربر؛ تغییر نقش در `ActivityLog` با اکشن `update_role` ثبت می‌شود.
+3. **غیرفعال‌سازی و حذف کاربر:** حذف کاربر از طریق `delete_user_account_and_anonymize()` اطلاعات هویتی را ناشناس‌سازی می‌کند (`[deleted-user]`).
+4. **حفاظت از آخرین `super_admin` فعال:** تابع `check_last_super_admin_violation()` در `transaction.atomic()` مانع تنزل نقش، غیرفعال‌سازی (`is_active=False`) یا حذف آخرین `super_admin` فعال می‌شود.
+5. **تغییر رمز عبور و ابطال توکن‌ها (Token Revocation):** تغییر رمز عبور در `/dashboard/profile` (`POST /api/v1/auth/password-change/`) باعث افزایش `token_version` کاربر شده و تمام کوکی‌ها و توکن‌های JWT قبلی را فوراً باطل می‌کند.
+
+---
+
+## ز) سناریوهای عملی نقش‌ها
+
+- **سناریو ۱ (`engineer`):** ورود ← هدایت خودکار به `/admin` ← ورود به `/admin/zones` ← اصلاح مقدار PSH یک شهر ← بررسی روندها در `/admin/analytics`.
+- **سناریو ۲ (`product_manager`):** ورود ← ورود به `/admin/appliances` ← افزودن واریانت جدید یخچال ← ورود به `/admin/panels` ← تنظیم پنل پیش‌فرض. (در صورت تلاش برای ورود به `/admin/zones` با خطای عدم دسترسی روبه‌رو می‌شود.)
+- **سناریو ۳ (`support_manager`):** ورود ← مشاهده تیکت جدید در `/admin/inquiries` ← ارجاع استعلام به مهندس فنی ← بروزرسانی وضعیت به در حال پیگیری.
+- **سناریو ۴ (`analyst`):** ورود ← مشاهده آمار در `/admin/analytics` و دانلود فایل Excel ← بررسی رخدادها در `/admin/activity-log` بدون امکان تغییر هیچ داده‌ای.
+
+---
+
+## ح) راهنمای تست و امنیت RBAC
+
+1. **تست‌های خودکار بک‌اند:** فایل‌های `test_phase12_27_rbac.py`, `test_phase12_28_rbac_comprehensive.py`, `test_phase12_35_functional_security_audit.py`, `test_phase12_37_security_rbac_remediation.py`, `test_phase18_4_2_2_2_auth_hardening.py`, `test_phase19_analytics.py`, `test_phase20_4_catalog_admin.py` در `pytest` این قوانین را به‌طور کامل پوشش می‌دهند.
+2. **تست دسترسی مستقیم API:** فراخوانی مسیرهای ادمین با کوکی `customer` باید همیشه `403` و بدون کوکی باید `401` برگرداند.
+3. **تست آخرین Super Admin:** تلاش برای حذف یا تغییر نقش آخرین `super_admin` باید `400 Bad Request` برگرداند.
+
+---
+
+## ط) تاریخچه تغییرات کلیدی Role و Permission
+
+- **فاز ۱۲.۲۷ تا ۱۲.۳۷:** استقرار RBAC ۹ نقشه، `IsActivityLogViewer`، حفاظت آخرین `super_admin` و رفع نشت پیش‌نویس مقالات/خدمات/پروژه‌ها.
+- **فاز ۱۸.۴:** سخت‌سازی احراز هویت، `token_version` برای ابطال توکن پس از تغییر رمز عبور، و ایزوله‌سازی سشن مهمان در ماشین‌حساب.
+- **فاز ۱۹ و ۲۰:** افزودن `IsAnalyticsViewer` برای داشبورد BI و کلاس‌های `IsCalculatorAdmin` / `IsCalculatorCatalogAdmin` برای مدیریت شهرها، زون‌های PSH، لوازم، پنل‌ها و دستاوردها.
+- **فاز ۲۳.۲ و ۲۳.۳:** حذف لینک تکراری `/admin/analytics` در سایدبار، اصلاح لینک پروفایل هدر برای کل ۸ نقش پرسنلی، و بازسازی کامل این مستند منطبق بر کد واقعی.

@@ -1,0 +1,6 @@
+# Batch 01 Executive Summary (Phases 20.1, 20.2, 20.3)
+
+- **Phase 20.1 (Linux/Docker & PDF Validation)**: Bundled `Vazirmatn` Regular/Bold + `OFL.txt` SHA-256 checksums, shared PDF/Card font policy, Dockerfiles, and requirements verified (`30/30` PDF/font tests passed on Windows). Real Linux container execution remains **BLOCKED / NOT VERIFIED** because `docker` is not installed on this Windows host.
+- **Phase 20.2 (Official PSH Zones)**: Implemented authoritative Decimal-safe 4-zone classification (`Ray`, `Flare`, `Taban`, `Khorshidi`) with approved colors (`#2EC4B6`, `#3AB6FF`, `#FF006E`, `#FB5607`), fixed duplicate `6.50` representative values in seed data, and integrated `fa`/`en`/`ar` localization in backend serializers and frontend UI.
+- **Phase 20.3 (Iran Cities Audit & Integration)**: Audited `Iran-Cities - PSH.xlsx` (31 provinces, 1,123 cities, 0 duplicates, 0 missing/invalid PSH). Updated `city_import_service.py` to use `classify_psh_zone()` and preserve conflicts, added `sync_iran_city_zones`, verified pagination (`1,123` cities across pages 1–12), and verified end-to-end PV sizing + PDF + Energy Card integration.
+- **Test Totals**: Backend `643 passed` (including `241` calculator tests); Frontend `44 passed` (8 files) + `tsc --noEmit` `0` errors.

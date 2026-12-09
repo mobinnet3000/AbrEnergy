@@ -3,6 +3,10 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import AdminZonesPage from './page';
 import { useAuthStore } from '@/stores/auth-store';
 import type { User } from '@/types';
+import { t as translate } from '@/i18n/translations';
+import type { Locale } from '@/i18n/config';
+
+let mockLocale: Locale = 'fa';
 
 const MOCK_PROVINCES = [
   { id: 'prov-1', name: 'تهران', slug: 'tehran', cities_count: 50 },
@@ -79,16 +83,17 @@ vi.mock('sonner', () => ({
 
 vi.mock('@/i18n', () => ({
   useLocale: () => ({
-    t: (key: string) => key,
-    locale: 'fa' as const,
-    dir: 'rtl' as const,
-    isRTL: true,
+    t: (key: string) => translate(mockLocale, key),
+    locale: mockLocale,
+    dir: mockLocale === 'en' ? ('ltr' as const) : ('rtl' as const),
+    isRTL: mockLocale !== 'en',
   }),
 }));
 
-describe('Admin Zones and Cities Management Suite (Phase 14)', () => {
+describe('Admin Zones and Cities Management Suite (Phase 14 & Phase 20 i18n)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockLocale = 'fa';
     useAuthStore.setState({
       user: { id: 'u-1', email: 'admin@abarenergy.com', role: 'super_admin' } as unknown as User,
       isAuthenticated: true,
@@ -115,10 +120,36 @@ describe('Admin Zones and Cities Management Suite (Phase 14)', () => {
     const zonesTab = screen.getByRole('button', { name: /زون‌های تابش خورشیدی/i });
     fireEvent.click(zonesTab);
 
-    expect(screen.getByText('زون ۱')).toBeInTheDocument();
-    expect(screen.getByText('زون ۲')).toBeInTheDocument();
+    expect(screen.getByText('پرتو')).toBeInTheDocument();
+    expect(screen.getByText('شعله')).toBeInTheDocument();
+    expect(screen.getByText('#2EC4B6')).toBeInTheDocument();
+    expect(screen.getByText('#3AB6FF')).toBeInTheDocument();
     expect(screen.getByText('6.5 PSH')).toBeInTheDocument();
     expect(screen.getByText('6 PSH')).toBeInTheDocument();
+  });
+
+  it('renders localized Admin Zones UI in English (LTR) and Arabic (RTL)', () => {
+    mockLocale = 'en';
+    const { container, rerender } = render(<AdminZonesPage />);
+    expect(container.firstChild).toHaveAttribute('dir', 'ltr');
+    expect(screen.getByText('Cities & Solar Radiation Zones (PSH)')).toBeInTheDocument();
+    expect(screen.getByText('Unassigned')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Solar Radiation Zones/i }));
+    expect(screen.getByText('Ray')).toBeInTheDocument();
+    expect(screen.getByText('Flare')).toBeInTheDocument();
+
+    mockLocale = 'ar';
+    rerender(<AdminZonesPage />);
+    expect(container.firstChild).toHaveAttribute('dir', 'rtl');
+    expect(screen.getByText('المدن ومناطق الإشعاع الشمسي (PSH)')).toBeInTheDocument();
+    expect(screen.getByText('Ray')).toBeInTheDocument();
+    expect(screen.getByText('Flare')).toBeInTheDocument();
+
+    // City names without Arabic translation fall back to Persian name
+    fireEvent.click(screen.getByRole('button', { name: /قائمة المدن الإيرانية/i }));
+    expect(screen.getByText('کاشان')).toBeInTheDocument();
+    expect(screen.getAllByText('تهران').length).toBeGreaterThan(0);
   });
 
   it('switches to import tab and triggers safe excel import', async () => {

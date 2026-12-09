@@ -79,18 +79,6 @@ export function HomepageShowcase({
         className="hp-hero-showcase-aura pointer-events-none absolute -inset-6 rounded-[2.5rem] sm:-inset-8"
       />
 
-      {/* Restrained engineering coordinate frame ticks */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none mb-2.5 flex items-center justify-between px-1 text-[10px] font-mono uppercase tracking-[0.22em] text-[#086634]/75 dark:text-emerald-400/75"
-      >
-        <span className="inline-flex items-center gap-1.5">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#086634] dark:bg-emerald-400" />
-          <span className="normal-case">AbarEnergy • PV / EPC</span>
-        </span>
-        <span className="hidden sm:inline text-muted-foreground/70">SOLAR ARCHITECTURE</span>
-      </div>
-
       {/* Floating wrapper with gentle continuous drift + pointer tilt */}
       <div className="hp-hero-float">
         <div

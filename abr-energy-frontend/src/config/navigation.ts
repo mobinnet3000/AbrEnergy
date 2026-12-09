@@ -160,11 +160,6 @@ export const adminNavSections: AdminNavSection[] = [
           'analyst',
         ],
       },
-      {
-        href: '/admin/analytics',
-        labelKey: 'admin.nav_analytics',
-        roles: ['super_admin', 'website_admin', 'analyst', 'engineer'],
-      },
     ],
   },
   {

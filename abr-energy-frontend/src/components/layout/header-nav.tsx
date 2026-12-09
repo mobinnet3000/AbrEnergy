@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import * as nextNavigation from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
 import { useLocale } from '@/i18n';
@@ -8,6 +9,7 @@ import { cn } from '@/lib/utils';
 import { usePublicProductCategories, useServices, useProjects } from '@/hooks/use-api';
 import { NavLinkDesktop, NavLinkMobile } from '@/components/shared/NavLink';
 import { navigationConfig } from '@/config/navigation';
+import { HIDDEN_PORTFOLIO_PATH, registerHomeNavClick, resetHomeNavClicks } from '@/lib/creator-easter-egg';
 import type { NavItem } from '@/config/navigation';
 import type { ProductCategory, Project, Service } from '@/types';
 
@@ -127,12 +129,23 @@ export function DesktopNav({
   );
 }
 
+function getOptionalRouter() {
+  try {
+    const fn = (nextNavigation as Record<string, unknown>).useRouter;
+    return typeof fn === 'function' ? (fn as () => { push: (href: string) => void })() : null;
+  } catch {
+    return null;
+  }
+}
+
 function DesktopNavItem({ item, isActive }: { item: ResolvedItem; isActive: boolean }) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
+  const router = getOptionalRouter();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const hasGroups = item.groups.length > 0;
   const panelId = `nav-panel-${item.href.replace(/\W+/g, '-') || 'home'}`;
+  const isHomeLink = item.href === '/';
 
   useEffect(() => {
     if (!open) return;
@@ -145,7 +158,24 @@ function DesktopNavItem({ item, isActive }: { item: ResolvedItem; isActive: bool
 
   if (!hasGroups) {
     return (
-      <NavLinkDesktop href={item.href} isActive={isActive} scrolled>
+      <NavLinkDesktop
+        href={item.href}
+        isActive={isActive}
+        scrolled
+        data-home-nav-link={isHomeLink ? 'true' : undefined}
+        onClick={(e) => {
+          e.stopPropagation();
+          if (isHomeLink) {
+            const { unlockedNow } = registerHomeNavClick();
+            if (unlockedNow) {
+              e.preventDefault();
+              router?.push(`/${locale}${HIDDEN_PORTFOLIO_PATH}`);
+            }
+          } else {
+            resetHomeNavClicks();
+          }
+        }}
+      >
         {item.label}
       </NavLinkDesktop>
     );
@@ -307,13 +337,37 @@ function MobileNavItem({
   isActive: boolean;
   onNavigate: () => void;
 }) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
+  const router = getOptionalRouter();
   const [open, setOpen] = useState(false);
   const hasGroups = item.groups.length > 0;
+  const isHomeLink = item.href === '/';
 
   if (!hasGroups) {
     return (
-      <NavLinkMobile href={item.href} isActive={isActive} onClick={onNavigate}>
+      <NavLinkMobile
+        href={item.href}
+        isActive={isActive}
+        data-home-nav-link={isHomeLink ? 'true' : undefined}
+        onClick={(e) => {
+          e.stopPropagation();
+          if (isHomeLink) {
+            const { unlockedNow } = registerHomeNavClick();
+            if (unlockedNow) {
+              e.preventDefault();
+              onNavigate();
+              router?.push(`/${locale}${HIDDEN_PORTFOLIO_PATH}`);
+              return;
+            }
+            if (!isActive) {
+              onNavigate();
+            }
+          } else {
+            resetHomeNavClicks();
+            onNavigate();
+          }
+        }}
+      >
         {item.label}
       </NavLinkMobile>
     );

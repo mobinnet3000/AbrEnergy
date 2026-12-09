@@ -4,71 +4,19 @@ from apps.calculator.models import (
     ApplianceCategory,
     Appliance,
     ApplianceVariant,
-    SolarZone,
     SolarPanel,
 )
+from apps.calculator.psh_zones import ensure_official_solar_zones
 
 
 class Command(BaseCommand):
-    help = "Seed initial reference appliance categories, appliances, variants, and preliminary solar zones."
+    help = "Seed initial reference appliance categories, appliances, variants, and official solar zones."
 
     def handle(self, *args, **options):
-        self.stdout.write("Seeding preliminary solar zones...")
-        zones_data = [
-            {
-                "code": "zone_1",
-                "name": "زون ۱",
-                "display_name": "زون ۱ - تابش خیلی بالا (جنوب و کویر)",
-                "psh_value": Decimal("6.50"),
-                "color": "#10B981",  # Emerald
-                "min_psh": Decimal("6.40"),
-                "max_psh": Decimal("7.00"),
-                "description": "مناطق کویری، استان‌های یزد، کرمان، جنوب فارس و هرمزگان با پتانسیل تابش حداکثری.",
-                "source_info": "Preliminary Handwritten Visual Reference (Requires Owner Confirmation)",
-                "display_order": 1,
-            },
-            {
-                "code": "zone_2",
-                "name": "زون ۲",
-                "display_name": "زون ۲ - تابش بالا (مرکزی و غرب)",
-                "psh_value": Decimal("6.50"),
-                "color": "#3B82F6",  # Blue
-                "min_psh": Decimal("6.10"),
-                "max_psh": Decimal("6.39"),
-                "description": "فلات مرکزی، اصفهان، سمنان، خراسان و دامنه‌های زاگرس.",
-                "source_info": "Preliminary Handwritten Visual Reference (Requires Owner Confirmation)",
-                "display_order": 2,
-            },
-            {
-                "code": "zone_3",
-                "name": "زون ۳",
-                "display_name": "زون ۳ - تابش متوسط (شمال غرب و تهران)",
-                "psh_value": Decimal("6.00"),
-                "color": "#F59E0B",  # Amber
-                "min_psh": Decimal("5.60"),
-                "max_psh": Decimal("6.09"),
-                "description": "تهران، البرز، آذربایجان شرقی و غربی، زنجان و کردستان.",
-                "source_info": "Preliminary Handwritten Visual Reference (Requires Owner Confirmation)",
-                "display_order": 3,
-            },
-            {
-                "code": "zone_4",
-                "name": "زون ۴",
-                "display_name": "زون ۴ - تابش معتدل/کم (حاشیه خزر و کوهستان شمال)",
-                "psh_value": Decimal("5.50"),
-                "color": "#EF4444",  # Red / Coral
-                "min_psh": Decimal("3.50"),
-                "max_psh": Decimal("5.59"),
-                "description": "گیلان، مازندران، گلستان و مناطق متراکم ابری شمال البرز.",
-                "source_info": "Preliminary Handwritten Visual Reference (Requires Owner Confirmation)",
-                "display_order": 4,
-            },
-        ]
-
-        for zd in zones_data:
-            z, created = SolarZone.objects.update_or_create(code=zd["code"], defaults=zd)
-            action = "Created" if created else "Updated"
-            self.stdout.write(f"  {action} zone {z.name} ({z.display_name})")
+        self.stdout.write("Seeding official solar zones (Phase 20.2)...")
+        zones_by_code = ensure_official_solar_zones(overwrite_existing=True)
+        for z in zones_by_code.values():
+            self.stdout.write(f"  Synced zone {z.code}: {z.name} ({z.display_name}) [{z.color}]")
 
         self.stdout.write("\nSeeding appliance categories & catalog items...")
         categories_data = [

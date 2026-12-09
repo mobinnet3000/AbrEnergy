@@ -2,12 +2,14 @@ from rest_framework import generics, permissions, status, filters
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
 from django_filters.rest_framework import DjangoFilterBackend
+from django.db import transaction
 from django.db.models import Count, Prefetch, Q
 
 from apps.calculator.models import (
     ApplianceCategory,
     Appliance,
     ApplianceVariant,
+    CalculationHistory,
     SolarZone,
     Province,
     City,
@@ -29,7 +31,7 @@ from apps.users.api.v1.permissions import IsAdminUser, IsEngineer, IsStaffOrAnal
 
 class IsCalculatorAdmin(permissions.BasePermission):
     """
-    Admins (Super Admin, Website Admin) and Engineers can manage calculator catalog and zones.
+    Admins (Super Admin, Website Admin) and Engineers can manage calculator zones and cities.
     Analysts have read-only access.
     """
     def has_permission(self, request, view):
@@ -42,13 +44,29 @@ class IsCalculatorAdmin(permissions.BasePermission):
         return False
 
 
+class IsCalculatorCatalogAdmin(permissions.BasePermission):
+    """
+    Admins (Super Admin, Website Admin), Engineers, and Product Managers can manage
+    calculator catalog items (appliances, categories, variants, solar panels, achievements).
+    Analysts have read-only access.
+    """
+    def has_permission(self, request, view):
+        if not (request.user and request.user.is_authenticated):
+            return False
+        if request.user.role in ["super_admin", "website_admin", "engineer", "product_manager"]:
+            return True
+        if request.user.role == "analyst":
+            return request.method in permissions.SAFE_METHODS
+        return False
+
+
 # ==============================================================================
 # Admin Appliance Management Views
 # ==============================================================================
 
 class AdminApplianceListCreateView(generics.ListCreateAPIView):
     serializer_class = ApplianceSerializer
-    permission_classes = [permissions.IsAuthenticated, IsCalculatorAdmin]
+    permission_classes = [permissions.IsAuthenticated, IsCalculatorCatalogAdmin]
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_fields = ["category", "is_active"]
     search_fields = ["name", "name_en", "name_ar", "category_name", "subcategory", "model_or_variant"]
@@ -69,11 +87,24 @@ class AdminApplianceListCreateView(generics.ListCreateAPIView):
 class AdminApplianceDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset = Appliance.objects.select_related("category").prefetch_related("variants")
     serializer_class = ApplianceSerializer
-    permission_classes = [permissions.IsAuthenticated, IsCalculatorAdmin]
+    permission_classes = [permissions.IsAuthenticated, IsCalculatorCatalogAdmin]
+
+    def destroy(self, request, *args, **kwargs):
+        with transaction.atomic():
+            instance = self.get_object()
+            q = Q(appliances__icontains=str(instance.id))
+            for variant_id in instance.variants.values_list("id", flat=True):
+                q = q | Q(appliances__icontains=str(variant_id))
+            if CalculationHistory.objects.filter(q).exists():
+                return Response(
+                    {"detail": "این دستگاه در تاریخچه محاسبات استفاده شده است و امکان حذف فیزیکی آن وجود ندارد. می‌توانید آن را غیرفعال کنید."},
+                    status=status.HTTP_409_CONFLICT,
+                )
+            return super().destroy(request, *args, **kwargs)
 
 
 @api_view(["POST"])
-@permission_classes([permissions.IsAuthenticated, IsCalculatorAdmin])
+@permission_classes([permissions.IsAuthenticated, IsCalculatorCatalogAdmin])
 def toggle_appliance_active(request, pk):
     try:
         appliance = Appliance.objects.get(pk=pk)
@@ -90,7 +121,7 @@ def toggle_appliance_active(request, pk):
 
 
 @api_view(["POST"])
-@permission_classes([permissions.IsAuthenticated, IsCalculatorAdmin])
+@permission_classes([permissions.IsAuthenticated, IsCalculatorCatalogAdmin])
 def add_appliance_variant(request, pk):
     try:
         appliance = Appliance.objects.get(pk=pk)
@@ -108,11 +139,21 @@ def add_appliance_variant(request, pk):
 class AdminApplianceVariantDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset = ApplianceVariant.objects.select_related("appliance")
     serializer_class = ApplianceVariantSerializer
-    permission_classes = [permissions.IsAuthenticated, IsCalculatorAdmin]
+    permission_classes = [permissions.IsAuthenticated, IsCalculatorCatalogAdmin]
+
+    def destroy(self, request, *args, **kwargs):
+        with transaction.atomic():
+            instance = self.get_object()
+            if CalculationHistory.objects.filter(appliances__icontains=str(instance.id)).exists():
+                return Response(
+                    {"detail": "این گونه دستگاه در تاریخچه محاسبات استفاده شده است و امکان حذف فیزیکی آن وجود ندارد. می‌توانید آن را غیرفعال کنید."},
+                    status=status.HTTP_409_CONFLICT,
+                )
+            return super().destroy(request, *args, **kwargs)
 
 
 @api_view(["POST"])
-@permission_classes([permissions.IsAuthenticated, IsCalculatorAdmin])
+@permission_classes([permissions.IsAuthenticated, IsCalculatorCatalogAdmin])
 def toggle_variant_active(request, pk):
     try:
         variant = ApplianceVariant.objects.get(pk=pk)
@@ -135,7 +176,7 @@ def toggle_variant_active(request, pk):
 class AdminApplianceCategoryListCreateView(generics.ListCreateAPIView):
     queryset = ApplianceCategory.objects.annotate(annotated_appliances_count=Count("appliances"))
     serializer_class = ApplianceCategorySerializer
-    permission_classes = [permissions.IsAuthenticated, IsCalculatorAdmin]
+    permission_classes = [permissions.IsAuthenticated, IsCalculatorCatalogAdmin]
     filter_backends = [filters.SearchFilter, filters.OrderingFilter]
     search_fields = ["name", "name_en", "name_ar", "slug"]
     ordering = ["display_order", "name"]
@@ -144,7 +185,18 @@ class AdminApplianceCategoryListCreateView(generics.ListCreateAPIView):
 class AdminApplianceCategoryDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset = ApplianceCategory.objects.all()
     serializer_class = ApplianceCategorySerializer
-    permission_classes = [permissions.IsAuthenticated, IsCalculatorAdmin]
+    permission_classes = [permissions.IsAuthenticated, IsCalculatorCatalogAdmin]
+
+    def destroy(self, request, *args, **kwargs):
+        with transaction.atomic():
+            instance = self.get_object()
+            for app_id in instance.appliances.values_list("id", flat=True):
+                if CalculationHistory.objects.filter(appliances__icontains=str(app_id)).exists():
+                    return Response(
+                        {"detail": "تجهیزات این دسته‌بندی در تاریخچه محاسبات استفاده شده‌اند و امکان حذف فیزیکی آن وجود ندارد."},
+                        status=status.HTTP_409_CONFLICT,
+                    )
+            return super().destroy(request, *args, **kwargs)
 
 
 # ==============================================================================
@@ -309,13 +361,24 @@ def public_cities_list(request):
     qs = City.objects.filter(is_active=True).select_related("province", "zone")
     province_id = request.query_params.get("province_id")
     province_name = request.query_params.get("province")
+    zone_id = request.query_params.get("zone_id")
+    zone_code = request.query_params.get("zone_code")
+    search = (request.query_params.get("search") or "").strip()
 
     if province_id:
         qs = qs.filter(province_id=province_id)
     elif province_name:
         qs = qs.filter(province__name=province_name)
 
-    qs = qs.order_by("province__name", "name")
+    if zone_id:
+        qs = qs.filter(zone_id=zone_id)
+    elif zone_code:
+        qs = qs.filter(zone__code=zone_code)
+
+    if search:
+        qs = qs.filter(Q(name__icontains=search) | Q(name_en__icontains=search) | Q(province__name__icontains=search))
+
+    qs = qs.order_by("province__name", "name", "id")
     serializer = CitySerializer(qs, many=True)
     return Response({"count": len(serializer.data), "results": serializer.data})
 
@@ -338,7 +401,7 @@ def public_zones_list(request):
 class AdminSolarPanelListCreateView(generics.ListCreateAPIView):
     queryset = SolarPanel.objects.select_related("product").all()
     serializer_class = SolarPanelSerializer
-    permission_classes = [permissions.IsAuthenticated, IsCalculatorAdmin]
+    permission_classes = [permissions.IsAuthenticated, IsCalculatorCatalogAdmin]
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_fields = ["is_active", "is_default"]
     search_fields = ["name", "name_en", "name_ar", "model_name", "brand", "description"]
@@ -349,11 +412,24 @@ class AdminSolarPanelListCreateView(generics.ListCreateAPIView):
 class AdminSolarPanelDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset = SolarPanel.objects.select_related("product").all()
     serializer_class = SolarPanelSerializer
-    permission_classes = [permissions.IsAuthenticated, IsCalculatorAdmin]
+    permission_classes = [permissions.IsAuthenticated, IsCalculatorCatalogAdmin]
+
+    def destroy(self, request, *args, **kwargs):
+        with transaction.atomic():
+            instance = self.get_object()
+            q = Q(calculation_details__icontains=str(instance.id))
+            if instance.model_name:
+                q = q | Q(calculation_details__icontains=instance.model_name)
+            if CalculationHistory.objects.filter(q).exists():
+                return Response(
+                    {"detail": "این پنل خورشیدی در تاریخچه محاسبات استفاده شده است و امکان حذف فیزیکی آن وجود ندارد. می‌توانید آن را غیرفعال کنید."},
+                    status=status.HTTP_409_CONFLICT,
+                )
+            return super().destroy(request, *args, **kwargs)
 
 
 @api_view(["POST"])
-@permission_classes([permissions.IsAuthenticated, IsCalculatorAdmin])
+@permission_classes([permissions.IsAuthenticated, IsCalculatorCatalogAdmin])
 def toggle_panel_active(request, pk):
     try:
         panel = SolarPanel.objects.get(pk=pk)
@@ -370,7 +446,7 @@ def toggle_panel_active(request, pk):
 
 
 @api_view(["POST"])
-@permission_classes([permissions.IsAuthenticated, IsCalculatorAdmin])
+@permission_classes([permissions.IsAuthenticated, IsCalculatorCatalogAdmin])
 def set_panel_default(request, pk):
     try:
         panel = SolarPanel.objects.get(pk=pk)

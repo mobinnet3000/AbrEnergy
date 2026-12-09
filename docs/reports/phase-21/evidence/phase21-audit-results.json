@@ -1,0 +1,332 @@
+{
+  "calculations": [
+    {
+      "name": "V1_standard_lithium_620w",
+      "matched": true,
+      "expected": {
+        "E": "4320.00",
+        "P": "1136.84",
+        "N": "2",
+        "P_actual": "1240.00",
+        "B": "112.50",
+        "V": "48"
+      },
+      "actual": {
+        "E": "4320.00",
+        "P": "1136.84",
+        "N": "2",
+        "P_actual": "1240.00",
+        "B": "112.50",
+        "V": "48"
+      }
+    },
+    {
+      "name": "V2_lead_acid_2days_550w",
+      "matched": true,
+      "expected": {
+        "E": "4320.00",
+        "P": "1136.84",
+        "N": "3",
+        "P_actual": "1650.00",
+        "B": "900.00",
+        "V": "12"
+      },
+      "actual": {
+        "E": "4320.00",
+        "P": "1136.84",
+        "N": "3",
+        "P_actual": "1650.00",
+        "B": "900.00",
+        "V": "12"
+      }
+    },
+    {
+      "name": "V3_exact_panel_boundary",
+      "matched": true,
+      "expected": {
+        "E": "2356.00",
+        "P": "620.00",
+        "N": "1",
+        "P_actual": "620.00",
+        "B": "61.35",
+        "V": "48"
+      },
+      "actual": {
+        "E": "2356.00",
+        "P": "620.00",
+        "N": "1",
+        "P_actual": "620.00",
+        "B": "61.35",
+        "V": "48"
+      }
+    },
+    {
+      "name": "V4_just_above_panel_boundary",
+      "matched": true,
+      "expected": {
+        "E": "2356.01",
+        "P": "620.00",
+        "N": "2",
+        "P_actual": "1240.00",
+        "B": "61.35",
+        "V": "48"
+      },
+      "actual": {
+        "E": "2356.01",
+        "P": "620.00",
+        "N": "2",
+        "P_actual": "1240.00",
+        "B": "61.35",
+        "V": "48"
+      }
+    },
+    {
+      "name": "V5_large_load_khorshidi",
+      "matched": true,
+      "expected": {
+        "E": "500000.00",
+        "P": "93984.96",
+        "N": "152",
+        "P_actual": "94240.00",
+        "B": "39062.50",
+        "V": "48"
+      },
+      "actual": {
+        "E": "500000.00",
+        "P": "93984.96",
+        "N": "152",
+        "P_actual": "94240.00",
+        "B": "39062.50",
+        "V": "48"
+      }
+    }
+  ],
+  "calculation_errors": [
+    {
+      "case": "zero_power",
+      "raised": true,
+      "msg": "Appliance power must be greater than 0 Watts."
+    },
+    {
+      "case": "negative_power",
+      "raised": true,
+      "msg": "Appliance power must be greater than 0 Watts."
+    },
+    {
+      "case": "zero_qty",
+      "raised": true,
+      "msg": "Appliance quantity must be at least 1."
+    },
+    {
+      "case": "zero_hours",
+      "raised": true,
+      "msg": "Daily usage hours must be between 0 and 24 hours."
+    },
+    {
+      "case": "over_24_hours",
+      "raised": true,
+      "msg": "Daily usage hours must be between 0 and 24 hours."
+    },
+    {
+      "case": "empty_appliances",
+      "raised": true,
+      "msg": "At least one appliance must be provided."
+    },
+    {
+      "case": "zero_psh",
+      "raised": true,
+      "msg": "Peak Sun Hours (PSH) must be greater than 0."
+    },
+    {
+      "case": "negative_psh",
+      "raised": true,
+      "msg": "Peak Sun Hours (PSH) must be greater than 0."
+    },
+    {
+      "case": "zero_days",
+      "raised": true,
+      "msg": "Autonomy duration must be greater than 0 days."
+    },
+    {
+      "case": "invalid_battery",
+      "raised": true,
+      "msg": "Unsupported battery type 'nickel'. Supported: lithium, lead_acid."
+    }
+  ],
+  "psh_boundaries": [
+    {
+      "psh": "5.49",
+      "code": "zone_1",
+      "name_en": "Ray",
+      "name_ar": "Ray",
+      "color": "#2EC4B6",
+      "matched": true
+    },
+    {
+      "psh": "5.50",
+      "code": "zone_2",
+      "name_en": "Flare",
+      "name_ar": "Flare",
+      "color": "#3AB6FF",
+      "matched": true
+    },
+    {
+      "psh": "5.99",
+      "code": "zone_2",
+      "name_en": "Flare",
+      "name_ar": "Flare",
+      "color": "#3AB6FF",
+      "matched": true
+    },
+    {
+      "psh": "6.00",
+      "code": "zone_3",
+      "name_en": "Taban",
+      "name_ar": "Taban",
+      "color": "#FF006E",
+      "matched": true
+    },
+    {
+      "psh": "6.50",
+      "code": "zone_3",
+      "name_en": "Taban",
+      "name_ar": "Taban",
+      "color": "#FF006E",
+      "matched": true
+    },
+    {
+      "psh": "6.51",
+      "code": "zone_4",
+      "name_en": "Khorshidi",
+      "name_ar": "Khorshidi",
+      "color": "#FB5607",
+      "matched": true
+    }
+  ],
+  "excel_audit": {
+    "exists": true,
+    "headers": [
+      "State",
+      "City",
+      "latitude(φ)",
+      "longitude(λ)",
+      "^PSH",
+      "^TEMP",
+      "Optimum tilt"
+    ],
+    "total_data_rows": 1123,
+    "unique_provinces": 31,
+    "unique_province_city_pairs": 1123,
+    "zone_counts": {
+      "zone_1": 164,
+      "zone_2": 183,
+      "zone_3": 511,
+      "zone_4": 265
+    },
+    "min_psh": 3.78,
+    "max_psh": 6.94,
+    "invalid_rows_count": 0,
+    "invalid_rows_sample": []
+  },
+  "pdf": {
+    "font_status": {
+      "font_name": "Vazirmatn",
+      "bold_font_name": "Vazirmatn-Bold",
+      "font_path": "E:\\Ilia Jamali\\prog\\abar\\AbrEnergy\\AbrEnergy\\apps\\calculator\\fonts\\Vazirmatn-Regular.ttf",
+      "bold_font_path": "E:\\Ilia Jamali\\prog\\abar\\AbrEnergy\\AbrEnergy\\apps\\calculator\\fonts\\Vazirmatn-Bold.ttf",
+      "has_real_bold": true,
+      "supports_rtl_unicode": true,
+      "diagnostics": []
+    },
+    "fa": {
+      "file": "E:\\Ilia Jamali\\prog\\abar\\AbrEnergy\\docs\\reports\\phase-21\\evidence\\sample-calc-fa.pdf",
+      "bytes": 36127,
+      "starts_with_pdf": true,
+      "contains_vazirmatn_marker": true
+    },
+    "en": {
+      "file": "E:\\Ilia Jamali\\prog\\abar\\AbrEnergy\\docs\\reports\\phase-21\\evidence\\sample-calc-en.pdf",
+      "bytes": 23587,
+      "starts_with_pdf": true,
+      "contains_vazirmatn_marker": true
+    },
+    "ar": {
+      "file": "E:\\Ilia Jamali\\prog\\abar\\AbrEnergy\\docs\\reports\\phase-21\\evidence\\sample-calc-ar.pdf",
+      "bytes": 35730,
+      "starts_with_pdf": true,
+      "contains_vazirmatn_marker": true
+    }
+  },
+  "energy_card": {
+    "font_status": {
+      "regular_family": "Vazirmatn",
+      "regular_path": "E:\\Ilia Jamali\\prog\\abar\\AbrEnergy\\AbrEnergy\\apps\\calculator\\fonts\\Vazirmatn-Regular.ttf",
+      "bold_family": "Vazirmatn",
+      "bold_path": "E:\\Ilia Jamali\\prog\\abar\\AbrEnergy\\AbrEnergy\\apps\\calculator\\fonts\\Vazirmatn-Bold.ttf"
+    },
+    "fa": {
+      "file": "E:\\Ilia Jamali\\prog\\abar\\AbrEnergy\\docs\\reports\\phase-21\\evidence\\sample-energy-card-fa.png",
+      "bytes": 57644,
+      "size": [
+        1200,
+        675
+      ],
+      "mode": "RGB",
+      "format": "PNG"
+    },
+    "en": {
+      "file": "E:\\Ilia Jamali\\prog\\abar\\AbrEnergy\\docs\\reports\\phase-21\\evidence\\sample-energy-card-en.png",
+      "bytes": 48386,
+      "size": [
+        1200,
+        675
+      ],
+      "mode": "RGB",
+      "format": "PNG"
+    },
+    "ar": {
+      "file": "E:\\Ilia Jamali\\prog\\abar\\AbrEnergy\\docs\\reports\\phase-21\\evidence\\sample-energy-card-ar.png",
+      "bytes": 51814,
+      "size": [
+        1200,
+        675
+      ],
+      "mode": "RGB",
+      "format": "PNG"
+    }
+  },
+  "i18n": {
+    "key_counts": {
+      "fa": 1519,
+      "en": 1539,
+      "ar": 1519
+    },
+    "missing_in_en": [],
+    "missing_in_ar": [],
+    "missing_in_fa_from_en": [
+      "admin.back_to_gallery",
+      "admin.back_to_media",
+      "admin.back_to_notifications",
+      "admin.back_to_tags",
+      "admin.bio",
+      "admin.calculation_history",
+      "admin.daily_consumption",
+      "admin.estimated_cost",
+      "admin.full_name",
+      "admin.go_to_login",
+      "admin.logout",
+      "admin.new_project",
+      "admin.new_service",
+      "admin.not_authenticated",
+      "admin.read",
+      "admin.saved_calculations",
+      "admin.stay_updated",
+      "admin.system_type",
+      "auth.login_success",
+      "home.hero_title_suffix"
+    ],
+    "missing_in_fa_from_ar": [],
+    "en_with_arabic_script": {},
+    "ar_with_persian_chars": {}
+  }
+}

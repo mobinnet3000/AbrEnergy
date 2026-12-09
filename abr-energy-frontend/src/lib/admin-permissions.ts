@@ -140,6 +140,19 @@ export function isReadOnlyAnalyst(role?: UserRole | null): boolean {
   return role === 'analyst';
 }
 
+// SEO & GEO keyword management (matches backend IsSeoAccess write roles)
+export const SEO_MANAGER_ROLES: UserRole[] = [
+  'super_admin',
+  'website_admin',
+  'content_manager',
+  'seo_manager',
+];
+
+export function canManageSeo(role?: UserRole | null): boolean {
+  if (!role) return false;
+  return SEO_MANAGER_ROLES.includes(role);
+}
+
 export function canViewAdminItem(itemRoles: UserRole[] | undefined, role?: UserRole | null): boolean {
   if (!itemRoles) return true;
   if (!role) return false;

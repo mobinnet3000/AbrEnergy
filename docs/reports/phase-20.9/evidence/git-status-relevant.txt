@@ -1,0 +1,40 @@
+﻿ M AbrEnergy/apps/calculator/api/v1/serializers/catalog.py
+ M AbrEnergy/apps/calculator/api/v1/views/catalog.py
+ M AbrEnergy/apps/calculator/api/v1/views/energy_card.py
+ M AbrEnergy/apps/calculator/card_image.py
+ M AbrEnergy/apps/calculator/city_import_service.py
+ M AbrEnergy/apps/calculator/management/commands/import_iran_cities.py
+ M AbrEnergy/apps/calculator/management/commands/seed_calculator_foundation.py
+ M AbrEnergy/apps/calculator/pdf_service.py
+ M AbrEnergy/docker/Dockerfile.dev
+ M AbrEnergy/requirements/base.txt
+ M AbrEnergy/requirements/production.txt
+ M abr-energy-frontend/locales/ar.json
+ M abr-energy-frontend/locales/en.json
+ M abr-energy-frontend/locales/fa.json
+ M abr-energy-frontend/src/api/calculator.ts
+ M abr-energy-frontend/src/app/[locale]/(public)/calculator/page.tsx
+ M abr-energy-frontend/src/app/[locale]/admin/appliances/page.tsx
+ M abr-energy-frontend/src/app/[locale]/admin/zones/page.tsx
+ M abr-energy-frontend/src/app/[locale]/admin/zones/zones-crud.test.tsx
+ M abr-energy-frontend/src/app/[locale]/dashboard/page.tsx
+ M abr-energy-frontend/src/lib/admin-permissions.test.ts
+?? AbrEnergy/apps/calculator/fonts/
+?? AbrEnergy/apps/calculator/management/commands/sync_iran_city_zones.py
+?? AbrEnergy/apps/calculator/psh_zones.py
+?? AbrEnergy/apps/calculator/tests/test_phase19_9_pdf_fonts.py
+?? AbrEnergy/apps/calculator/tests/test_phase20_4_catalog_admin.py
+?? AbrEnergy/apps/calculator/tests/test_phase20_psh_zones_and_cities.py
+?? abr-energy-frontend/src/__tests__/calculator/phase-20-5-stale-invalidation.test.tsx
+?? abr-energy-frontend/src/__tests__/calculator/phase-20-psh-zones-and-cities.test.tsx
+?? abr-energy-frontend/src/lib/psh-zones.ts
+?? docs/reports/phase-20-batch-01/
+?? docs/reports/phase-20-batch-02-final-audit/
+?? docs/reports/phase-20-batch-02/
+?? docs/reports/phase-20.1/
+?? docs/reports/phase-20.2/
+?? docs/reports/phase-20.3/
+?? docs/reports/phase-20.4/
+?? docs/reports/phase-20.5/
+?? docs/reports/phase-20.6/
+?? docs/reports/phase-20.9/

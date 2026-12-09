@@ -196,8 +196,11 @@ describe('Phase 15 — Interactive Load Builder & Isometric Energy Visualization
       />
     );
 
-    // Initial display shows all appliances
+    // Initial display shows first category expanded (لامپ روشنایی)
     expect(screen.getByText('لامپ روشنایی')).toBeInTheDocument();
+    // Second category accordion can be expanded via click
+    const coolingBtns = screen.getAllByRole('button', { name: /سرمایشی و گرمایشی/i });
+    fireEvent.click(coolingBtns[coolingBtns.length - 1]);
     expect(screen.getByText('کولر گازی (اسپلیت)')).toBeInTheDocument();
 
     // Filter by search query

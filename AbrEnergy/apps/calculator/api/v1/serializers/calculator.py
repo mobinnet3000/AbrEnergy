@@ -1,3 +1,4 @@
+import uuid
 from decimal import Decimal
 from rest_framework import serializers
 from apps.calculator.models import Appliance, ApplianceVariant, CalculationHistory
@@ -283,3 +284,104 @@ class CalculationHistoryListSerializer(serializers.ModelSerializer):
             "is_public": bool(card.is_public),
             "display_name": card.display_name or "",
         }
+
+
+def _parse_uuid(value):
+    if not value:
+        return None
+    try:
+        return uuid.UUID(str(value))
+    except (ValueError, TypeError, AttributeError):
+        return None
+
+
+class CalculationHistoryDetailSerializer(CalculationHistoryListSerializer):
+    environmental_impact = serializers.SerializerMethodField()
+    appliances = serializers.SerializerMethodField()
+
+    class Meta(CalculationHistoryListSerializer.Meta):
+        fields = CalculationHistoryListSerializer.Meta.fields + [
+            "calculation_details",
+            "environmental_impact",
+        ]
+
+    def get_appliances(self, obj: CalculationHistory):
+        raw_items = obj.appliances if isinstance(obj.appliances, list) else []
+        if not raw_items:
+            return []
+
+        app_uuids = []
+        for item in raw_items:
+            if isinstance(item, dict):
+                uid = _parse_uuid(item.get("appliance_id"))
+                if uid:
+                    app_uuids.append(uid)
+
+        catalog_map = {}
+        if app_uuids:
+            appliances_qs = (
+                Appliance.objects.filter(id__in=app_uuids)
+                .select_related("category")
+                .prefetch_related("variants")
+            )
+            catalog_map = {str(app.id): app for app in appliances_qs}
+
+        enriched = []
+        for item in raw_items:
+            if not isinstance(item, dict):
+                continue
+            row = dict(item)
+            app_id = str(row.get("appliance_id") or "")
+            app = catalog_map.get(app_id)
+            if app:
+                cat = app.category
+                row["icon"] = app.icon or ""
+                row["category_slug"] = cat.slug if cat else ""
+                row["category_name"] = cat.name if cat else (app.category_name or "")
+                row["category_name_en"] = cat.name_en if cat else ""
+                row["category_name_ar"] = cat.name_ar if cat else ""
+                row["appliance_name"] = app.name
+                row["appliance_name_en"] = app.name_en or ""
+                row["appliance_name_ar"] = app.name_ar or ""
+                row["catalog_is_active"] = bool(app.is_active)
+
+                var_id = str(row.get("variant_id") or "")
+                matched_variant = None
+                if var_id:
+                    for v in app.variants.all():
+                        if str(v.id) == var_id:
+                            matched_variant = v
+                            break
+                if matched_variant:
+                    row["variant_name"] = matched_variant.name
+                    row["variant_name_en"] = matched_variant.name_en or ""
+                    row["variant_name_ar"] = matched_variant.name_ar or ""
+                    row["variant_is_active"] = bool(matched_variant.is_active)
+                    row["min_daily_hours"] = (
+                        float(matched_variant.min_daily_hours)
+                        if matched_variant.min_daily_hours is not None
+                        else (float(app.min_daily_hours) if app.min_daily_hours is not None else None)
+                    )
+                    row["max_daily_hours"] = (
+                        float(matched_variant.max_daily_hours)
+                        if matched_variant.max_daily_hours is not None
+                        else (float(app.max_daily_hours) if app.max_daily_hours is not None else None)
+                    )
+                else:
+                    row["variant_is_active"] = False if var_id else True
+                    row["min_daily_hours"] = float(app.min_daily_hours) if app.min_daily_hours is not None else None
+                    row["max_daily_hours"] = float(app.max_daily_hours) if app.max_daily_hours is not None else None
+            elif app_id:
+                row["catalog_is_active"] = False
+                row["variant_is_active"] = False
+
+            enriched.append(row)
+        return enriched
+
+    def get_environmental_impact(self, obj: CalculationHistory):
+        from apps.calculator.environmental import get_documented_environmental_impact
+
+        details = self._details(obj)
+        energy = details.get("energy") or {}
+        daily_kwh = energy.get("total_energy_kwh") or obj.daily_consumption
+        return get_documented_environmental_impact(daily_kwh)

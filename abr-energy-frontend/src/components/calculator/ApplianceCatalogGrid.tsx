@@ -8,7 +8,8 @@ import {
   getLocalizedCategoryLabel,
   getLocalizedVariantLabel,
 } from './catalog-i18n';
-import type { ApplianceIconKey, SelectedAppliance, BuildingZoneKey } from './types';
+import type { SelectedAppliance } from './types';
+import { resolveCatalogApplianceMeta } from './isometric/applianceRepresentation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -26,6 +27,8 @@ import {
   Coffee,
   Activity,
   Check,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -57,40 +60,8 @@ function getCategoryIcon(slug: string) {
   }
 }
 
-function resolveApplianceMeta(app: ApplianceItem): { iconKey: ApplianceIconKey; zone: BuildingZoneKey } {
-  const iconStr = (app.icon || '').toLowerCase();
-  const catSlug = (app.category_detail?.slug || '').toLowerCase();
-  const name = app.name.toLowerCase();
-
-  if (iconStr === 'lighting' || catSlug.includes('light') || name.includes('لامپ') || name.includes('روشنایی')) {
-    return { iconKey: 'lighting', zone: 'living' };
-  }
-  if (iconStr === 'refrigerator' || catSlug.includes('refrig') || name.includes('یخچال') || name.includes('فریزر')) {
-    return { iconKey: 'refrigerator', zone: 'kitchen' };
-  }
-  if (iconStr === 'tv' || catSlug.includes('display') || name.includes('تلویزیون') || name.includes('صوتی')) {
-    return { iconKey: 'tv', zone: 'living' };
-  }
-  if (iconStr === 'ac' || name.includes('اسپلیت') || name.includes('گازی')) {
-    return { iconKey: 'ac', zone: 'climate' };
-  }
-  if (iconStr === 'cooler' || name.includes('آبی')) {
-    return { iconKey: 'cooler', zone: 'climate' };
-  }
-  if (iconStr === 'computer' || catSlug.includes('computer') || name.includes('رایانه') || name.includes('لپ‌تاپ') || name.includes('مودم')) {
-    return { iconKey: 'computer', zone: 'living' };
-  }
-  if (iconStr === 'kettle' || name.includes('کتری') || name.includes('چای')) {
-    return { iconKey: 'kettle', zone: 'kitchen' };
-  }
-  if (iconStr === 'microwave' || name.includes('مایکروویو') || name.includes('ماکروفر')) {
-    return { iconKey: 'microwave', zone: 'kitchen' };
-  }
-  if (iconStr === 'pump' || catSlug.includes('pump') || name.includes('پمپ')) {
-    return { iconKey: 'pump', zone: 'utility' };
-  }
-
-  return { iconKey: 'generic', zone: 'living' };
+function resolveApplianceMeta(app: ApplianceItem, variant?: ApplianceVariantItem | null) {
+  return resolveCatalogApplianceMeta(app, variant);
 }
 
 let instanceCounter = 0;
@@ -110,6 +81,11 @@ export function ApplianceCatalogGrid({
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedVariants, setSelectedVariants] = useState<Record<string, string>>({});
   const [recentlyAddedId, setRecentlyAddedId] = useState<string | null>(null);
+  const [expandedCategories, setExpandedCategories] = useState<Record<string, boolean>>({});
+
+  const toggleCategory = (slug: string) => {
+    setExpandedCategories((prev) => ({ ...prev, [slug]: !(prev[slug] ?? false) }));
+  };
 
   const getAppName = (app: ApplianceItem) => getLocalizedApplianceName(app, locale);
 
@@ -154,7 +130,7 @@ export function ApplianceCatalogGrid({
       chosenVariant = app.variants[0];
     }
 
-    const { iconKey, zone } = resolveApplianceMeta(app);
+    const { iconKey, zone } = resolveApplianceMeta(app, chosenVariant);
 
     const power =
       chosenVariant && chosenVariant.power_w !== null
@@ -278,143 +254,169 @@ export function ApplianceCatalogGrid({
         )}
       </div>
 
-      {/* Appliances Cards Grid */}
+      {/* Appliances Accordion Grouped by Category */}
       {filteredAppliances.length === 0 ? (
         <div className="rounded-xl border border-dashed border-border bg-surface-subtle/50 p-8 text-center">
           <p className="text-xs text-muted-foreground">{t('calculator.no_catalog_match')}</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 max-h-[500px] overflow-y-auto pe-1">
-          {filteredAppliances.map((app) => {
-            const hasVariants = app.variants && app.variants.length > 0;
-            const chosenVariantId = selectedVariants[app.id] || (hasVariants ? app.variants[0].id : '');
-            const chosenVariant = app.variants?.find((v) => v.id === chosenVariantId);
+        <div className="space-y-2.5 max-h-[520px] overflow-y-auto pe-1">
+          {(() => {
+            const groups = new Map<string, { slug: string; label: string; items: ApplianceItem[] }>();
+            filteredAppliances.forEach((app) => {
+              const slug = app.category_detail?.slug || 'other';
+              const label = getAppCategoryLabel(app);
+              if (!groups.has(slug)) {
+                groups.set(slug, { slug, label, items: [] });
+              }
+              groups.get(slug)!.items.push(app);
+            });
+            const groupList = Array.from(groups.values());
+            const isSearching = Boolean(searchQuery.trim()) || selectedCategorySlug !== 'ALL';
 
-            const displayPower =
-              chosenVariant && chosenVariant.power_w !== null
-                ? chosenVariant.power_w
-                : app.default_power_w !== null
-                  ? app.default_power_w
-                  : '-';
+            return groupList.map((group, idx) => {
+              const Icon = getCategoryIcon(group.slug);
+              const isExpanded = isSearching
+                ? true
+                : expandedCategories[group.slug] ?? idx === 0;
 
-            const displayHours =
-              chosenVariant && chosenVariant.default_daily_hours !== null
-                ? chosenVariant.default_daily_hours
-                : app.default_daily_hours !== null
-                  ? app.default_daily_hours
-                  : '-';
-
-            const isJustAdded = recentlyAddedId === app.id;
-            const inBuildingCount = selectedAppliances
-              .filter((s) => s.catalogId === app.id && s.isActive !== false)
-              .reduce((sum, s) => sum + (s.quantity || 1), 0);
-
-            const rawMin = chosenVariant?.min_daily_hours ?? app.min_daily_hours;
-            const rawMax = chosenVariant?.max_daily_hours ?? app.max_daily_hours;
-            const minH = rawMin !== null && rawMin !== undefined ? Number(rawMin) : 0;
-            const maxH = rawMax !== null && rawMax !== undefined ? Number(rawMax) : 24;
-            const hasCustomHoursRange = minH > 0 || maxH < 24;
-
-            return (
-              <div
-                key={app.id}
-                className="group flex flex-col justify-between rounded-xl border border-border bg-card p-3.5 transition-all hover:border-primary/40 hover:shadow-md"
-              >
-                <div>
-                  <div className="flex items-start justify-between gap-1.5">
-                    <div>
-                      <span className="text-[10px] text-muted-foreground">
-                        {getAppCategoryLabel(app)}
+              return (
+                <div
+                  key={group.slug}
+                  className="rounded-xl border border-border bg-card overflow-hidden"
+                >
+                  <button
+                    type="button"
+                    aria-expanded={isExpanded}
+                    onClick={() => toggleCategory(group.slug)}
+                    className="flex w-full items-center justify-between gap-2 bg-surface-subtle/60 px-3.5 py-2.5 text-start hover:bg-surface-subtle transition-colors"
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <Icon className="h-4 w-4 shrink-0 text-primary" />
+                      <span className="font-heading text-xs font-bold text-foreground truncate">
+                        {group.label}
                       </span>
-                      <h4 className="font-heading text-xs font-bold text-foreground">
-                        {getAppName(app)}
-                      </h4>
-                    </div>
-                    {locale !== 'en' && app.name_en && (
-                      <span className="font-mono text-[10px] text-muted-foreground" dir="ltr">
-                        {app.name_en}
+                      <span className="rounded-full bg-background px-2 py-0.5 font-mono text-[10px] text-muted-foreground border border-border">
+                        {group.items.length}
                       </span>
+                    </div>
+                    {isExpanded ? (
+                      <ChevronUp className="h-4 w-4 shrink-0 text-muted-foreground" />
+                    ) : (
+                      <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />
                     )}
-                  </div>
+                  </button>
 
-                  {hasVariants && (
-                    <div className="mt-2.5">
-                      <Select
-                        value={chosenVariantId}
-                        onValueChange={(val) => {
-                          if (val) {
-                            setSelectedVariants((prev) => ({ ...prev, [app.id]: val }));
-                          }
-                        }}
-                      >
-                        <SelectTrigger className="h-7 text-[11px] bg-background">
-                          <SelectValue placeholder={t('calculator.select_variant_placeholder')} />
-                        </SelectTrigger>
-                        <SelectContent className="max-h-52">
-                          {app.variants.map((v) => (
-                            <SelectItem key={v.id} value={v.id}>
-                              {getVariantLabel(v)} {v.power_w ? `(${v.power_w}W)` : ''}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                  {isExpanded && (
+                    <div className="divide-y divide-border/70">
+                      {group.items.map((app) => {
+                        const hasVariants = app.variants && app.variants.length > 0;
+                        const chosenVariantId =
+                          selectedVariants[app.id] || (hasVariants ? app.variants[0].id : '');
+                        const chosenVariant = app.variants?.find((v) => v.id === chosenVariantId);
+
+                        const displayPower =
+                          chosenVariant && chosenVariant.power_w !== null
+                            ? chosenVariant.power_w
+                            : app.default_power_w !== null
+                              ? app.default_power_w
+                              : '-';
+
+                        const displayHours =
+                          chosenVariant && chosenVariant.default_daily_hours !== null
+                            ? chosenVariant.default_daily_hours
+                            : app.default_daily_hours !== null
+                              ? app.default_daily_hours
+                              : '-';
+
+                        const isJustAdded = recentlyAddedId === app.id;
+                        const inBuildingCount = selectedAppliances
+                          .filter((s) => s.catalogId === app.id && s.isActive !== false)
+                          .reduce((sum, s) => sum + (s.quantity || 1), 0);
+
+                        return (
+                          <div
+                            key={app.id}
+                            className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 px-3.5 py-2.5 hover:bg-surface-subtle/30 transition-colors"
+                          >
+                            <div className="min-w-0 flex-1 space-y-1">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <h4 className="font-heading text-xs font-semibold text-foreground">
+                                  {getAppName(app)}
+                                </h4>
+                                {inBuildingCount > 0 && (
+                                  <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
+                                    ×{inBuildingCount}
+                                  </span>
+                                )}
+                              </div>
+                              <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
+                                <span className="inline-flex items-center gap-1 font-mono text-primary" dir="ltr">
+                                  <Zap className="h-3 w-3 shrink-0" />
+                                  {displayPower} W
+                                </span>
+                                <span className="inline-flex items-center gap-1 font-mono" dir="ltr">
+                                  <Clock className="h-3 w-3 shrink-0" />
+                                  {displayHours} h/d
+                                </span>
+                              </div>
+                            </div>
+
+                            <div className="flex items-center gap-2 shrink-0">
+                              {hasVariants && (
+                                <Select
+                                  value={chosenVariantId}
+                                  onValueChange={(val) => {
+                                    if (val) {
+                                      setSelectedVariants((prev) => ({ ...prev, [app.id]: val }));
+                                    }
+                                  }}
+                                >
+                                  <SelectTrigger className="h-8 w-36 sm:w-44 text-[11px] bg-background">
+                                    <SelectValue placeholder={t('calculator.select_variant_placeholder')} />
+                                  </SelectTrigger>
+                                  <SelectContent className="max-h-52">
+                                    {app.variants.map((v) => (
+                                      <SelectItem key={v.id} value={v.id}>
+                                        {getVariantLabel(v)} {v.power_w ? `(${v.power_w}W)` : ''}
+                                      </SelectItem>
+                                    ))}
+                                  </SelectContent>
+                                </Select>
+                              )}
+
+                              <Button
+                                type="button"
+                                size="sm"
+                                onClick={() => handleAdd(app)}
+                                className={`h-8 gap-1 px-3 text-xs font-semibold transition-all ${
+                                  isJustAdded
+                                    ? 'bg-emerald-600 text-white'
+                                    : 'bg-primary text-primary-foreground hover:bg-brand-strong'
+                                }`}
+                              >
+                                {isJustAdded ? (
+                                  <>
+                                    <Check className="h-3.5 w-3.5" />
+                                    {t('calculator.added_badge')}
+                                  </>
+                                ) : (
+                                  <>
+                                    <Plus className="h-3.5 w-3.5" />
+                                    {t('calculator.add_to_building')}
+                                  </>
+                                )}
+                              </Button>
+                            </div>
+                          </div>
+                        );
+                      })}
                     </div>
-                  )}
-
-                  <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px]">
-                    <div className="flex items-center gap-1 rounded bg-brand-soft/70 px-2 py-0.5 text-primary" title={t('calculator.admin_power_title')}>
-                      <Zap className="h-3 w-3 shrink-0" />
-                      <span className="font-mono font-bold" dir="ltr">{displayPower} W</span>
-                    </div>
-                    <div className="flex items-center gap-1 rounded bg-surface-subtle px-2 py-0.5 text-muted-foreground" title={t('calculator.default_hours_title')}>
-                      <Clock className="h-3 w-3 shrink-0" />
-                      <span className="font-mono" dir="ltr">{displayHours} h/d</span>
-                    </div>
-                    {inBuildingCount > 0 && (
-                      <div className="rounded bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
-                        {t('calculator.in_building_prefix')} ×{inBuildingCount}
-                      </div>
-                    )}
-                  </div>
-
-                  {hasCustomHoursRange && (
-                    <p className="mt-1.5 text-[10px] text-muted-foreground">
-                      {t('calculator.allowed_hours_range')} <span className="font-mono" dir="ltr">{minH}–{maxH} h/d</span>
-                    </p>
-                  )}
-
-                  {locale === 'fa' && app.description && (
-                    <p className="mt-1.5 line-clamp-1 text-[11px] text-muted-foreground">
-                      {app.description}
-                    </p>
                   )}
                 </div>
-
-                <Button
-                  type="button"
-                  size="sm"
-                  onClick={() => handleAdd(app)}
-                  className={`mt-3 h-8 w-full gap-1.5 text-xs font-semibold transition-all ${
-                    isJustAdded
-                      ? 'bg-emerald-600 text-white'
-                      : 'bg-primary text-primary-foreground hover:bg-brand-strong'
-                  }`}
-                >
-                  {isJustAdded ? (
-                    <>
-                      <Check className="h-3.5 w-3.5" />
-                      {t('calculator.added_badge')}
-                    </>
-                  ) : (
-                    <>
-                      <Plus className="h-3.5 w-3.5" />
-                      {t('calculator.add_to_building')}
-                    </>
-                  )}
-                </Button>
-              </div>
-            );
-          })}
+              );
+            });
+          })()}
         </div>
       )}
     </div>

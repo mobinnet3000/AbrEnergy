@@ -1,3 +1,7 @@
+> [!WARNING]
+> **STATUS: `UPDATE REQUIRED` (Phase 12.36 Snapshot):** This English role matrix has not yet been updated for Phases 13–23 (it omits newer calculator/analytics permissions such as `IsAnalyticsViewer`, `IsCalculatorAdmin`, and `IsCalculatorCatalogAdmin`, and lists resolved Phase 12.36 discrepancies).
+> For the current authoritative matrix, see [role-matrix-fa.md](role-matrix-fa.md) or [roles-and-permissions-reference-fa.md](../reference/roles-and-permissions-reference-fa.md), or start from the official documentation hub at [docs/README.fa.md](../README.fa.md).
+
 # AbrEnergy Comprehensive Role & Permission Matrix
 
 > [!IMPORTANT]

@@ -1,0 +1,23 @@
+# Evidence Index — Phase 22.3
+
+## Reports (`docs/reports/phase-22.3/`)
+- [final-report-fa.md](./final-report-fa.md)
+- [visual-design-audit.md](./visual-design-audit.md)
+- [appliance-coverage.md](./appliance-coverage.md)
+- [implementation-details.md](./implementation-details.md)
+- [responsive-visual-report.md](./responsive-visual-report.md)
+- [regression-tests.md](./regression-tests.md)
+- [playwright-evidence.md](./playwright-evidence.md)
+- [git-state.md](./git-state.md)
+- [evidence-index.md](./evidence-index.md)
+
+## Screenshots (`docs/reports/phase-22.3/evidence/`)
+1. [01-full-building-overview.png](./evidence/01-full-building-overview.png)
+2. [02-closeup-living-room.png](./evidence/02-closeup-living-room.png)
+3. [03-tv-representation.png](./evidence/03-tv-representation.png)
+4. [04-refrigerator-representation.png](./evidence/04-refrigerator-representation.png)
+5. [05-washing-machine-representation.png](./evidence/05-washing-machine-representation.png)
+6. [06-ac-and-fan-representations.png](./evidence/06-ac-and-fan-representations.png)
+7. [07-kitchen-appliance-group.png](./evidence/07-kitchen-appliance-group.png)
+8. [08-interior-view-multiple-appliances.png](./evidence/08-interior-view-multiple-appliances.png)
+9. [09-mobile-visualization.png](./evidence/09-mobile-visualization.png)

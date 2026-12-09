@@ -33,9 +33,11 @@ vi.mock('@/api/axios', () => ({
   },
 }));
 
+const pushMock = vi.fn();
 vi.mock('next/navigation', () => ({
-  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+  useRouter: () => ({ push: pushMock, replace: vi.fn() }),
   usePathname: () => '/fa/calculator',
+  useSearchParams: () => new URLSearchParams(),
 }));
 
 const MOCK_CATALOG_APPLIANCES = [
@@ -189,32 +191,7 @@ describe('Phase 17.1 — Catalog Payload Integrity & Disabled Exclusion', () => 
     expect(
       calcPayload.appliances.find((a) => a.appliance_id === '11111111-1111-1111-1111-111111111111')
     ).toBeUndefined();
-
-    // Trigger PDF export
-    const pdfBtn = screen.getByRole('button', { name: /PDF/i });
-    fireEvent.click(pdfBtn);
-
-    await waitFor(() => {
-      expect(axiosInstance.post).toHaveBeenCalledWith(
-        '/calculator/pdf/',
-        expect.objectContaining({
-          appliances: expect.any(Array),
-        }),
-        expect.any(Object)
-      );
-    });
-
-    const pdfCall = vi.mocked(axiosInstance.post).mock.calls.find((c) => c[0] === '/calculator/pdf/');
-    const pdfPayload = pdfCall?.[1] as { appliances: Array<Record<string, unknown>> };
-    expect(pdfPayload.appliances).toHaveLength(totalInitial - 1);
-    const catalogItemInPdf = pdfPayload.appliances.find(
-      (a) => a.appliance_id === '22222222-2222-2222-2222-222222222222'
-    );
-    expect(catalogItemInPdf).toBeDefined();
-    expect(catalogItemInPdf).not.toHaveProperty('power_w');
-    expect(
-      pdfPayload.appliances.find((a) => a.appliance_id === '11111111-1111-1111-1111-111111111111')
-    ).toBeUndefined();
+    expect((calcPayload as unknown as Record<string, unknown>).save_history).toBe(true);
   });
 
   it('sends explicit is_custom=true contract for custom appliances alongside catalog items', async () => {
