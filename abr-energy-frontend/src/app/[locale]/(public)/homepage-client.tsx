@@ -53,6 +53,7 @@ export function HomepageClient({ previewPayload }: { previewPayload?: HomepagePa
             featured={payload ? payload.featured_products : undefined}
             visuals={payload ? payload.visuals : undefined}
             categories={payload ? payload.categories : undefined}
+            pending={isCmsPending}
           />
         );
       case 'featured_products':

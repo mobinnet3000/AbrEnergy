@@ -32,16 +32,18 @@ export function HeroSection({
   featured,
   visuals,
   categories,
+  pending = false,
 }: {
   hero?: HomepageHero | null;
   featured?: ProductListItem[] | null;
   visuals?: HomepageVisual[] | null;
   categories?: ProductCategory[] | null;
+  pending?: boolean;
 }) {
   const { locale, t, isRTL } = useLocale();
   const { data: settings } = useSiteSettings();
   const { data: featuredData } = useFeaturedPublicProducts(undefined, {
-    enabled: featured === undefined || featured === null,
+    enabled: !pending && (featured === undefined || featured === null),
   });
 
   const preview = isHomepagePreviewEnabled();

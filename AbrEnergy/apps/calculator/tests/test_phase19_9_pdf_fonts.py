@@ -200,4 +200,4 @@ class TestPhase199EnergyCardTypography:
         png_bytes = render_energy_card_png(card, lang=lang)
         assert png_bytes.startswith(b"\x89PNG")
         img = Image.open(io.BytesIO(png_bytes))
-        assert img.size == (1200, 675)
+        assert img.size == (1280, 720)

@@ -38,8 +38,17 @@ class HomepagePublicView(generics.GenericAPIView):
 
     def _response(self, language):
         from rest_framework.response import Response
+        from apps.core.cache_utils import get_or_set_public
 
-        return Response(build_homepage_payload(language))
+        data = get_or_set_public(
+            "homepage",
+            lambda: build_homepage_payload(language),
+            language,
+            timeout=180,
+        )
+        res = Response(data)
+        res["Cache-Control"] = "public, max-age=60, stale-while-revalidate=180"
+        return res
 
 
 class HomepageAdminView(generics.RetrieveUpdateAPIView):

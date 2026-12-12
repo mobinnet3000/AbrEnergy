@@ -3,17 +3,17 @@ import { authApi, articlesApi, servicesApi, projectsApi, calculatorApi, contactA
 import type { MediaListParams } from '@/api';
 import type { CalculatorInput, ContactFormInput, ProjectInquiryInput, ProductCategoryWritePayload, ProductWritePayload } from '@/types';
 
-export const useSiteSettings = () => useQuery({ queryKey: ['site-settings'], queryFn: siteApi.getSettings, staleTime: 5 * 60 * 1000 });
+export const useSiteSettings = () => useQuery({ queryKey: ['site-settings'], queryFn: siteApi.getSettings, staleTime: 5 * 60 * 1000, gcTime: 15 * 60 * 1000, retryOnMount: false });
 
 export const useArticles = (params?: Record<string, string>, options?: { enabled?: boolean }) => useQuery({ queryKey: ['articles', params], queryFn: () => articlesApi.list(params), enabled: options?.enabled ?? true, staleTime: 5 * 60 * 1000 });
 export const useArticle = (slug: string) => useQuery({ queryKey: ['article', slug], queryFn: () => articlesApi.getBySlug(slug), enabled: !!slug, staleTime: 5 * 60 * 1000 });
 export const useCategories = () => useQuery({ queryKey: ['categories'], queryFn: articlesApi.getCategories, staleTime: 5 * 60 * 1000 });
 export const useTags = () => useQuery({ queryKey: ['tags'], queryFn: articlesApi.getTags, staleTime: 5 * 60 * 1000 });
 
-export const useServices = (options?: { enabled?: boolean }) => useQuery({ queryKey: ['services'], queryFn: servicesApi.list, enabled: options?.enabled ?? true, staleTime: 5 * 60 * 1000 });
+export const useServices = (options?: { enabled?: boolean }) => useQuery({ queryKey: ['services'], queryFn: servicesApi.list, enabled: options?.enabled ?? true, staleTime: 5 * 60 * 1000, gcTime: 15 * 60 * 1000, retryOnMount: false });
 export const useService = (slug: string) => useQuery({ queryKey: ['service', slug], queryFn: () => servicesApi.getBySlug(slug), enabled: !!slug, staleTime: 5 * 60 * 1000 });
 
-export const useProjects = (params?: Record<string, string>) => useQuery({ queryKey: ['projects', params], queryFn: () => projectsApi.list(params), staleTime: 5 * 60 * 1000 });
+export const useProjects = (params?: Record<string, string>) => useQuery({ queryKey: ['projects', params], queryFn: () => projectsApi.list(params), staleTime: 5 * 60 * 1000, gcTime: 15 * 60 * 1000, retryOnMount: false });
 export const useProject = (slug: string) => useQuery({ queryKey: ['project', slug], queryFn: () => projectsApi.getBySlug(slug), enabled: !!slug, staleTime: 5 * 60 * 1000 });
 export const useFeaturedProjects = (options?: { enabled?: boolean }) => useQuery({ queryKey: ['projects', 'featured'], queryFn: projectsApi.getFeatured, enabled: options?.enabled ?? true, staleTime: 5 * 60 * 1000 });
 

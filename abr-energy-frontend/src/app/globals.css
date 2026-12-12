@@ -1,6 +1,19 @@
 /* ===== AbarEnergy Design System — Precision Engineering & Industrial Clarity ===== */
-/* Fonts: Vazirmatn (Persian/Arabic UI), Lexend (Latin headings), Source Sans 3 (Latin body), JetBrains Mono (Technical specs/SKU) */
-@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&family=Lexend:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+/* Self-hosted Vazirmatn (eliminates render-blocking Google Fonts external CSS round-trip) */
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url('/fonts/Vazirmatn-Regular.ttf') format('truetype');
+  font-weight: 100 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url('/fonts/Vazirmatn-Bold.ttf') format('truetype');
+  font-weight: 600 900;
+  font-style: normal;
+  font-display: swap;
+}
 
 @import "tailwindcss";
 @import "tw-animate-css";

@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import {
@@ -20,7 +21,7 @@ import {
   AlertTriangle,
   MapPin,
   Clock,
-  CheckCircle2,
+  Sparkles,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -43,7 +44,17 @@ import {
   type EnergyCardOwner,
   type GamificationProgress,
 } from '@/api/calculator';
-import { EnergyCardModal } from '@/components/calculator';
+import { restoreAppliancesFromHistory } from '@/components/calculator/isometric/applianceRepresentation';
+
+const IsometricBuilding = dynamic(
+  () => import('@/components/calculator/isometric/IsometricBuilding').then((m) => m.IsometricBuilding),
+  { ssr: false },
+);
+
+const EnergyCardModal = dynamic(
+  () => import('@/components/calculator/EnergyCardModal').then((m) => m.EnergyCardModal),
+  { ssr: false },
+);
 
 export default function CalculatorResultsPage() {
   const params = useParams<{ id: string }>();
@@ -203,7 +214,16 @@ export default function CalculatorResultsPage() {
       : t('calculator.battery_lithium_simple');
 
   const envImpact = record?.environmental_impact;
+  const pshZone = record?.psh_zone;
   const appliancesList = record?.calculation_details?.energy?.appliances || record?.appliances || [];
+  const isometricAppliances = useMemo(() => {
+    const rawApps = record?.appliances;
+    if (!Array.isArray(rawApps) || !rawApps.length) return [];
+    return restoreAppliancesFromHistory(rawApps, []);
+  }, [record?.appliances]);
+  const zoneLabel = pshZone
+    ? (locale === 'en' ? pshZone.name_en : locale === 'ar' ? pshZone.name_ar : pshZone.name_fa)
+    : null;
 
   return (
     <InternalPageShell>
@@ -260,8 +280,8 @@ export default function CalculatorResultsPage() {
                 </span>
               </div>
 
-              {/* 4 Primary KPI Cards */}
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {/* 1. Summary KPI Cards (3 cards — NO panel count text, NO raw PSH) */}
+              <div className="grid gap-4 sm:grid-cols-3">
                 <div className="rounded-2xl border border-primary/25 bg-card p-5 shadow-xs space-y-1.5">
                   <div className="flex items-center justify-between text-xs text-muted-foreground">
                     <span>{t('calculator.results_recommended_array')}</span>
@@ -269,16 +289,6 @@ export default function CalculatorResultsPage() {
                   </div>
                   <p className="font-mono text-2xl font-bold text-primary tabular-nums-tech" dir="ltr">
                     {solarKw.toFixed(2)} kW
-                  </p>
-                </div>
-
-                <div className="rounded-2xl border border-border bg-card p-5 shadow-xs space-y-1.5">
-                  <div className="flex items-center justify-between text-xs text-muted-foreground">
-                    <span>{t('calculator.results_required_panels')}</span>
-                    <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                  </div>
-                  <p className="font-mono text-2xl font-bold text-foreground tabular-nums-tech">
-                    {panelCount} <span className="text-sm font-normal text-muted-foreground">{t('calculator.results_panels_unit')}</span>
                   </p>
                 </div>
 
@@ -305,6 +315,71 @@ export default function CalculatorResultsPage() {
                   <p className="font-mono text-2xl font-bold text-foreground tabular-nums-tech" dir="ltr">
                     {dailyKwh.toFixed(2)} kWh
                   </p>
+                </div>
+              </div>
+
+              {/* 2. Equipment & Capacities */}
+              {appliancesList.length > 0 && (
+                <div className="rounded-2xl border border-border bg-card p-5 space-y-3">
+                  <h2 className="font-heading text-sm font-bold text-foreground">
+                    {t('calculator.selected_list_title')}
+                  </h2>
+                  <div className="divide-y divide-border/70">
+                    {appliancesList.map((app, idx) => (
+                      <div key={idx} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-xs">
+                        <span className="font-medium text-foreground">{app.name}</span>
+                        <div className="flex items-center gap-3 font-mono text-muted-foreground" dir="ltr">
+                          <span>×{app.quantity}</span>
+                          <span>{app.usage_hours} h/d</span>
+                          <span className="text-foreground font-semibold">{app.power_w} W</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* 3. City PSH Zone Classification (NO raw PSH number) */}
+              {pshZone && (
+                <div
+                  data-testid="results-psh-zone-card"
+                  className="rounded-2xl border border-border bg-card p-5 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      <span
+                        className="inline-block h-3 w-3 rounded-full shrink-0"
+                        style={{ backgroundColor: pshZone.color }}
+                      />
+                      <h2 className="font-heading text-sm font-bold text-foreground">
+                        {locale === 'fa' ? `زون تابش خورشیدی: ${zoneLabel}` : locale === 'ar' ? `المنطقة الشمسية: ${zoneLabel}` : `Solar Irradiance Zone: ${zoneLabel}`}
+                      </h2>
+                    </div>
+                    <p className="text-xs text-muted-foreground">{pshZone.description}</p>
+                  </div>
+                </div>
+              )}
+
+              {/* 4. Isometric Building & Rooftop Solar Panels (2/4/8/12 buckets at ~30°) */}
+              <div data-testid="results-isometric-section" className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <Sparkles className="h-4 w-4 text-primary shrink-0" />
+                    <h2 className="font-heading text-sm font-bold text-foreground">
+                      {locale === 'fa'
+                        ? 'نمای ایزومتریک ساختمان، تجهیزات و آرایه خورشیدی'
+                        : locale === 'ar'
+                        ? 'المنظور الأيزومتري للمبنى والمعدات والألواح الشمسية'
+                        : 'Isometric Building, Equipment & Rooftop Solar Layout'}
+                    </h2>
+                  </div>
+                </div>
+                <div className="w-full overflow-hidden">
+                  <IsometricBuilding
+                    appliances={isometricAppliances}
+                    panelCount={panelCount}
+                    readOnly
+                  />
                 </div>
               </div>
 
@@ -434,26 +509,6 @@ export default function CalculatorResultsPage() {
                 </div>
               )}
 
-              {/* Selected Appliances Summary */}
-              {appliancesList.length > 0 && (
-                <div className="rounded-2xl border border-border bg-card p-5 space-y-3">
-                  <h2 className="font-heading text-sm font-bold text-foreground">
-                    {t('calculator.selected_list_title')}
-                  </h2>
-                  <div className="divide-y divide-border/70">
-                    {appliancesList.map((app, idx) => (
-                      <div key={idx} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-xs">
-                        <span className="font-medium text-foreground">{app.name}</span>
-                        <div className="flex items-center gap-3 font-mono text-muted-foreground" dir="ltr">
-                          <span>×{app.quantity}</span>
-                          <span>{app.usage_hours} h/d</span>
-                          <span className="text-foreground font-semibold">{app.power_w} W</span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
             </>
           )}
         </div>
@@ -468,14 +523,10 @@ export default function CalculatorResultsPage() {
           </DialogHeader>
           {record && (
             <div className="space-y-3 text-xs">
-              <div className="grid grid-cols-2 gap-2 rounded-lg border border-border bg-surface-subtle/50 p-3">
+              <div className="grid grid-cols-3 gap-2 rounded-lg border border-border bg-surface-subtle/50 p-3">
                 <div>
                   <span className="text-muted-foreground block">{t('calculator.results_recommended_array')}</span>
                   <strong className="font-mono" dir="ltr">{solarKw.toFixed(2)} kW</strong>
-                </div>
-                <div>
-                  <span className="text-muted-foreground block">{t('calculator.results_required_panels')}</span>
-                  <strong className="font-mono">{panelCount} {t('calculator.results_panels_unit')}</strong>
                 </div>
                 <div>
                   <span className="text-muted-foreground block">{t('calculator.results_battery_capacity')}</span>

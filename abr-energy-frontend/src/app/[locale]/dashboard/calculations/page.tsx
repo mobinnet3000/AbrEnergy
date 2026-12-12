@@ -528,16 +528,20 @@ export default function CalculationsPage() {
                 </div>
                 <div>
                   <p className="text-xs text-muted-foreground">{t('dashboard.psh_label')}</p>
-                  <p className="mt-0.5 font-mono font-semibold text-foreground" dir="ltr">
-                    {selected.irradiation ? `${selected.irradiation} h/day` : t('dashboard.unavailable')}
+                  <p className="mt-0.5 font-semibold text-foreground">
+                    {(selected as unknown as { psh_zone?: { name_fa: string; name_en: string; name_ar: string } | null }).psh_zone
+                      ? (locale === 'en'
+                          ? (selected as unknown as { psh_zone: { name_en: string } }).psh_zone.name_en
+                          : locale === 'ar'
+                            ? (selected as unknown as { psh_zone: { name_ar: string } }).psh_zone.name_ar
+                            : (selected as unknown as { psh_zone: { name_fa: string } }).psh_zone.name_fa)
+                      : t('dashboard.unavailable')}
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs text-muted-foreground">{t('dashboard.panel_count')}</p>
-                  <p className="mt-0.5 font-mono font-semibold text-foreground">
-                    {selected.panel_count
-                      ? `${selected.panel_count} × ${selected.panel_model_name || 'AE-620M'} (${selected.panel_rated_power_w ?? 620}W)`
-                      : t('dashboard.unavailable')}
+                  <p className="text-xs text-muted-foreground">{t('dashboard.pv_capacity')}</p>
+                  <p className="mt-0.5 font-mono font-semibold text-foreground" dir="ltr">
+                    {selected.panel_model_name || 'AE-620M'} ({selected.panel_rated_power_w ?? 620}W)
                   </p>
                 </div>
                 <div>

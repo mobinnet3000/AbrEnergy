@@ -51,6 +51,20 @@ class SiteSettingsPublicView(generics.RetrieveAPIView):
     def get_object(self):
         return get_site_settings()
 
+    def retrieve(self, request, *args, **kwargs):
+        from apps.core.cache_utils import get_or_set_public
+
+        host_key = request.build_absolute_uri("/")
+        data = get_or_set_public(
+            "site_config",
+            lambda: self.get_serializer(self.get_object()).data,
+            host_key,
+            timeout=300,
+        )
+        res = Response(data)
+        res["Cache-Control"] = "public, max-age=60, stale-while-revalidate=300"
+        return res
+
 
 class SiteSettingsAdminView(generics.RetrieveUpdateAPIView):
     permission_classes = [IsSuperAdmin]

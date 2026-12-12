@@ -297,12 +297,18 @@ def _parse_uuid(value):
 
 class CalculationHistoryDetailSerializer(CalculationHistoryListSerializer):
     environmental_impact = serializers.SerializerMethodField()
+    psh_zone = serializers.SerializerMethodField()
+    visual_panel_count = serializers.SerializerMethodField()
+    brand = serializers.SerializerMethodField()
     appliances = serializers.SerializerMethodField()
 
     class Meta(CalculationHistoryListSerializer.Meta):
         fields = CalculationHistoryListSerializer.Meta.fields + [
             "calculation_details",
             "environmental_impact",
+            "psh_zone",
+            "visual_panel_count",
+            "brand",
         ]
 
     def get_appliances(self, obj: CalculationHistory):
@@ -385,3 +391,21 @@ class CalculationHistoryDetailSerializer(CalculationHistoryListSerializer):
         energy = details.get("energy") or {}
         daily_kwh = energy.get("total_energy_kwh") or obj.daily_consumption
         return get_documented_environmental_impact(daily_kwh)
+
+    def get_psh_zone(self, obj: CalculationHistory):
+        from apps.calculator.output_presenter import get_public_psh_zone
+
+        return get_public_psh_zone(obj.irradiation)
+
+    def get_visual_panel_count(self, obj: CalculationHistory) -> int:
+        from apps.calculator.output_presenter import bucket_visual_panel_count
+
+        details = self._details(obj)
+        solar = details.get("solar") or {}
+        real_count = solar.get("panel_count", obj.panel_count)
+        return bucket_visual_panel_count(real_count)
+
+    def get_brand(self, obj: CalculationHistory):
+        from apps.calculator.output_presenter import get_brand_context
+
+        return get_brand_context()

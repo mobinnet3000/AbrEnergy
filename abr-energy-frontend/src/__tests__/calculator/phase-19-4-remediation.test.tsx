@@ -261,13 +261,13 @@ describe('Phase 19.4 — Solar Calculator Production Readiness Verification', ()
     expect(acOn.querySelector('[data-testid="ac-breeze-waves"]')).toBeInTheDocument();
 
     rerender(<IsometricBuilding appliances={SAMPLE_APPLIANCES} panelCount={1} panelRatedPowerW={620} />);
-    expect(container.querySelectorAll('[data-testid="rooftop-solar-panel"]').length).toBe(1);
-    expect(screen.getByText('1 panels')).toBeInTheDocument();
+    expect(container.querySelectorAll('[data-testid="rooftop-solar-panel"]').length).toBe(2);
+    expect(screen.queryByText('1 panels')).not.toBeInTheDocument();
     expect(screen.queryByText(/620W/)).not.toBeInTheDocument();
 
     rerender(<IsometricBuilding appliances={SAMPLE_APPLIANCES} panelCount={15} panelRatedPowerW={550} />);
     expect(container.querySelectorAll('[data-testid="rooftop-solar-panel"]').length).toBe(12);
-    expect(screen.getByText('15 panels')).toBeInTheDocument();
+    expect(screen.queryByText('15 panels')).not.toBeInTheDocument();
   });
 
   it('supports keyboard Enter/Space activation on isometric SVG appliance groups', () => {

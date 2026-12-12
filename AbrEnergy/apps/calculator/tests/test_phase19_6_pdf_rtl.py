@@ -141,5 +141,5 @@ class TestPhase196MultilingualPDFGeneration:
         pdf_bytes = generate_calculation_pdf(calc_data, lang=lang)
         assert pdf_bytes.startswith(b"%PDF")
         assert b"Phase 16" not in pdf_bytes
-        # Verify single page count (/Count 1 in PDF Pages dictionary) for standard 2-appliance report
-        assert b"/Count 1" in pdf_bytes
+        # Verify 2-page layout (/Count 2 in PDF Pages dictionary) for Phase 28 report + isometric section
+        assert b"/Count 2" in pdf_bytes

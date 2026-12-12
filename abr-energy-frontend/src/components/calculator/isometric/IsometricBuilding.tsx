@@ -16,10 +16,27 @@ interface IsometricBuildingProps {
   onSelectAppliance?: (id: string) => void;
   panelCount?: number | null;
   panelRatedPowerW?: number | null;
+  readOnly?: boolean;
   className?: string;
 }
 
 const MAX_ROOF_VISUAL_PANELS = 12;
+
+/**
+ * Bucket real calculated panel count into 4 discrete visual levels (2, 4, 8, 12)
+ * or 0 for zero/invalid counts. Never alters real backend engineering counts.
+ */
+export function bucketVisualPanelCount(realCount: number | null | undefined): number {
+  if (realCount === null || realCount === undefined) return 0;
+  const num = Number(realCount);
+  if (!Number.isFinite(num)) return 0;
+  const n = Math.floor(num);
+  if (n <= 0) return 0;
+  if (n <= 2) return 2;
+  if (n <= 5) return 4;
+  if (n <= 10) return 8;
+  return MAX_ROOF_VISUAL_PANELS;
+}
 
 const VIEW_BOX_MAP: Record<IsometricViewMode, string> = {
   overview: '0 0 1000 660',
@@ -104,48 +121,47 @@ interface RoofPanelGeometry {
   points: string;
   frameRimPoints: string;
   shinePoints: string;
+  shadowPoints: string;
+  strutLeft: [string, string, string, string];
+  strutRight: [string, string, string, string];
   railLine: [string, string, string, string];
 }
 
 /**
- * Compute isometric parallelogram vertices inside the rooftop parapet:
+ * Compute isometric parallelogram vertices inside the rooftop parapet
+ * with an apparent ~30-degree tilt toward the sun on mounting struts:
  * Top (500, 88), Right (692, 198), Bottom (500, 308), Left (308, 198).
  */
 function computeRooftopPanelGeometries(count: number): RoofPanelGeometry[] {
-  if (count <= 0) return [];
-  const visualCount = Math.min(count, MAX_ROOF_VISUAL_PANELS);
+  const visualCount = bucketVisualPanelCount(count);
+  if (visualCount <= 0) return [];
 
-  let cols = 1;
+  let cols = 2;
   let rows = 1;
-  if (visualCount === 1) {
-    cols = 1;
-    rows = 1;
-  } else if (visualCount <= 2) {
+  if (visualCount === 2) {
     cols = 2;
     rows = 1;
-  } else if (visualCount <= 4) {
+  } else if (visualCount === 4) {
     cols = 2;
     rows = 2;
-  } else if (visualCount <= 6) {
-    cols = 3;
+  } else if (visualCount === 8) {
+    cols = 4;
     rows = 2;
-  } else if (visualCount <= 9) {
-    cols = 3;
-    rows = 3;
   } else {
     cols = 4;
     rows = 3;
   }
 
-  const sStart = cols === 1 ? 0.36 : 0.16;
-  const sEnd = cols === 1 ? 0.64 : 0.84;
-  const tStart = rows === 1 ? 0.36 : 0.16;
-  const tEnd = rows === 1 ? 0.64 : 0.84;
+  // Keep clear of the rooftop inverter near (s~0.08, t~0.08)
+  const sStart = cols === 2 ? 0.24 : 0.16;
+  const sEnd = cols === 2 ? 0.80 : 0.86;
+  const tStart = rows === 1 ? 0.34 : 0.20;
+  const tEnd = rows === 1 ? 0.68 : 0.86;
 
   const sSpan = (sEnd - sStart) / cols;
   const tSpan = (tEnd - tStart) / rows;
   const padS = sSpan * 0.12;
-  const padT = tSpan * 0.12;
+  const padT = tSpan * 0.14;
 
   const projectPt = (s: number, t: number): [number, number] => [
     500 + s * 192 - t * 192,
@@ -162,16 +178,25 @@ function computeRooftopPanelGeometries(count: number): RoofPanelGeometry[] {
       const t0 = tStart + r * tSpan + padT;
       const t1 = tStart + (r + 1) * tSpan - padT;
 
-      // Tilted elevation (-3.5px on back edge for realistic PV rack tilt)
-      const p0: [number, number] = [projectPt(s0, t0)[0], projectPt(s0, t0)[1] - 3.5];
-      const p1: [number, number] = [projectPt(s1, t0)[0], projectPt(s1, t0)[1] - 3.5];
-      const p2 = projectPt(s1, t1);
-      const p3 = projectPt(s0, t1);
+      const baseP0 = projectPt(s0, t0);
+      const baseP1 = projectPt(s1, t0);
+      const baseP2 = projectPt(s1, t1);
+      const baseP3 = projectPt(s0, t1);
+
+      // Apparent ~30-degree tilt: elevate back edge (t0) by ~0.58 * depth_px (tan 30° ≈ 0.577)
+      const depthPx = Math.hypot(baseP3[0] - baseP0[0], baseP3[1] - baseP0[1]);
+      const tiltLift = Math.max(8, Math.min(16, depthPx * 0.577));
+      const frontClearance = 2.5;
+
+      const p0: [number, number] = [baseP0[0], baseP0[1] - tiltLift];
+      const p1: [number, number] = [baseP1[0], baseP1[1] - tiltLift];
+      const p2: [number, number] = [baseP2[0], baseP2[1] - frontClearance];
+      const p3: [number, number] = [baseP3[0], baseP3[1] - frontClearance];
 
       // Aluminum frame thickness rim on front-bottom edges
-      const rimP2: [number, number] = [p2[0], p2[1] + 2.5];
-      const rimP3: [number, number] = [p3[0], p3[1] + 2.5];
-      const rimP1: [number, number] = [p1[0], p1[1] + 2.5];
+      const rimP2: [number, number] = [p2[0], p2[1] + 2.8];
+      const rimP3: [number, number] = [p3[0], p3[1] + 2.8];
+      const rimP1: [number, number] = [p1[0], p1[1] + 2.8];
 
       // Diagonal glass specular reflection
       const shineEnd: [number, number] = [
@@ -190,11 +215,14 @@ function computeRooftopPanelGeometries(count: number): RoofPanelGeometry[] {
         points: `${fmt(p0)} ${fmt(p1)} ${fmt(p2)} ${fmt(p3)}`,
         frameRimPoints: `${fmt(p3)} ${fmt(p2)} ${fmt(p1)} ${fmt(rimP1)} ${fmt(rimP2)} ${fmt(rimP3)}`,
         shinePoints: `${fmt(p0)} ${fmt(shineEnd)} ${fmt(shineBot)}`,
+        shadowPoints: `${fmt(baseP0)} ${fmt(baseP1)} ${fmt(baseP2)} ${fmt(baseP3)}`,
+        strutLeft: [baseP0[0].toFixed(1), baseP0[1].toFixed(1), p0[0].toFixed(1), p0[1].toFixed(1)],
+        strutRight: [baseP1[0].toFixed(1), baseP1[1].toFixed(1), p1[0].toFixed(1), p1[1].toFixed(1)],
         railLine: [
           railStart[0].toFixed(1),
-          (railStart[1] + 3).toFixed(1),
+          (railStart[1] + 1).toFixed(1),
           railEnd[0].toFixed(1),
-          (railEnd[1] + 3).toFixed(1),
+          (railEnd[1] + 1).toFixed(1),
         ],
       });
     }
@@ -207,6 +235,7 @@ export function IsometricBuilding({
   activeApplianceId,
   onSelectAppliance,
   panelCount = null,
+  readOnly = false,
   className = '',
 }: IsometricBuildingProps) {
   const { t } = useLocale();
@@ -307,7 +336,7 @@ export function IsometricBuilding({
     .replace('{total}', String(appliances.length));
 
   const rooftopBadgeLabel = isCalculated
-    ? `${numericPanelCount} ${t('calculator.results_panels_unit')}`
+    ? t('calculator.zone_rooftop')
     : t('calculator.rooftop_preview_badge');
 
   const zoneHasActive = {
@@ -318,6 +347,7 @@ export function IsometricBuilding({
   };
 
   const handleApplianceActivate = (id: string) => {
+    if (readOnly) return;
     setLocalSelectedId((prev) => (prev === id ? null : id));
     onSelectAppliance?.(id);
   };
@@ -761,6 +791,7 @@ export function IsometricBuilding({
           <g
             id="rooftop-solar"
             data-panel-count={isCalculated ? String(numericPanelCount) : 'preview'}
+            data-visual-panels={String(roofPanels.length)}
             data-rendered-panels={String(roofPanels.length)}
             className={`transition-opacity duration-300 ${isRoofFaded ? 'opacity-15 pointer-events-none' : 'opacity-100'}`}
           >
@@ -792,6 +823,7 @@ export function IsometricBuilding({
             {isCalculated ? (
               roofPanels.map((panel, idx) => (
                 <g key={idx}>
+                  <polygon points={panel.shadowPoints} fill="#0F172A" fillOpacity="0.16" />
                   <line
                     x1={panel.railLine[0]}
                     y1={panel.railLine[1]}
@@ -799,7 +831,25 @@ export function IsometricBuilding({
                     y2={panel.railLine[3]}
                     stroke="#0F172A"
                     strokeOpacity="0.32"
-                    strokeWidth="3.2"
+                    strokeWidth="2.8"
+                    strokeLinecap="round"
+                  />
+                  <line
+                    x1={panel.strutLeft[0]}
+                    y1={panel.strutLeft[1]}
+                    x2={panel.strutLeft[2]}
+                    y2={panel.strutLeft[3]}
+                    stroke="#64748B"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                  />
+                  <line
+                    x1={panel.strutRight[0]}
+                    y1={panel.strutRight[1]}
+                    x2={panel.strutRight[2]}
+                    y2={panel.strutRight[3]}
+                    stroke="#64748B"
+                    strokeWidth="1.8"
                     strokeLinecap="round"
                   />
                   <polygon points={panel.frameRimPoints} fill="#64748B" stroke="#475569" strokeWidth="0.5" />
@@ -810,7 +860,7 @@ export function IsometricBuilding({
                     stroke="#CBD5E1"
                     strokeWidth="1.1"
                   />
-                  <polygon points={panel.shinePoints} fill="#FFFFFF" fillOpacity="0.18" className="pointer-events-none" />
+                  <polygon points={panel.shinePoints} fill="#FFFFFF" fillOpacity="0.2" className="pointer-events-none" />
                 </g>
               ))
             ) : (

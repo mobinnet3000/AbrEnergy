@@ -414,6 +414,24 @@ export interface DocumentedEnvironmentalImpact {
   };
 }
 
+export interface PublicPshZone {
+  code: string;
+  zone_number: number;
+  name_fa: string;
+  name_en: string;
+  name_ar: string;
+  name: string;
+  color: string;
+  description: string;
+}
+
+export interface BrandContext {
+  brand_en: string;
+  brand_local: string;
+  site_url: string;
+  site_display: string;
+}
+
 export interface CalculationHistoryDetail {
   id: string;
   city: string;
@@ -492,6 +510,9 @@ export interface CalculationHistoryDetail {
     };
   };
   environmental_impact?: DocumentedEnvironmentalImpact;
+  psh_zone?: PublicPshZone | null;
+  visual_panel_count?: number;
+  brand?: BrandContext;
   created_at: string;
 }
 
@@ -524,6 +545,7 @@ export interface EnergyCardOwner {
   city: string;
   province: string;
   panel_count: number;
+  visual_panel_count?: number;
   panel_model_name: string;
   panel_rated_power_w: number | string;
   actual_array_capacity_w: number | string;
@@ -534,6 +556,7 @@ export interface EnergyCardOwner {
   daily_consumption_wh: number | string;
   daily_consumption_kwh: number | string;
   psh: number | string;
+  psh_zone?: PublicPshZone | null;
   autonomy_days: number | string;
   calculated_at: string;
   unlocked_achievement_codes: string[];
@@ -545,6 +568,8 @@ export interface EnergyCardOwner {
   phone_consent: boolean;
   sharing_consent: boolean;
   environmental_metrics: EnvironmentalMetricsStatus;
+  environmental_impact?: DocumentedEnvironmentalImpact;
+  brand?: BrandContext;
   created_at: string;
   updated_at: string;
 }
@@ -554,6 +579,7 @@ export interface PublicEnergyCard {
   city: string;
   province: string;
   panel_count: number;
+  visual_panel_count?: number;
   panel_model_name: string;
   panel_rated_power_w: number | string;
   actual_array_capacity_w: number | string;
@@ -564,6 +590,7 @@ export interface PublicEnergyCard {
   daily_consumption_wh: number | string;
   daily_consumption_kwh: number | string;
   psh: number | string;
+  psh_zone?: PublicPshZone | null;
   autonomy_days: number | string;
   calculated_at: string;
   unlocked_achievement_codes: string[];
@@ -576,6 +603,8 @@ export interface PublicEnergyCard {
     points: number;
   }>;
   environmental_metrics: EnvironmentalMetricsStatus;
+  environmental_impact?: DocumentedEnvironmentalImpact;
+  brand?: BrandContext;
 }
 
 export const energyCardApi = {

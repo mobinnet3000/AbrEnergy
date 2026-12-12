@@ -7,4 +7,5 @@ class CoreConfig(AppConfig):
     verbose_name = "Core"
 
     def ready(self):
-        pass
+        from apps.core.cache_utils import register_public_cache_invalidation
+        register_public_cache_invalidation()

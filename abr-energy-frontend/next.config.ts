@@ -33,6 +33,10 @@ const nextConfig: NextConfig = {
   // Unset = default `.next`, zero behavior change.
   ...(process.env.NEXT_DIST_DIR ? { distDir: process.env.NEXT_DIST_DIR } : {}),
   devIndicators: false,
+  compress: true,
+  experimental: {
+    optimizePackageImports: ['lucide-react', 'framer-motion', '@radix-ui/react-icons', 'recharts'],
+  },
   eslint: {
     ignoreDuringBuilds: false,
   },

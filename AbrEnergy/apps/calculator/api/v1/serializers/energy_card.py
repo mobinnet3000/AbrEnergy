@@ -1,7 +1,15 @@
 import re
 from rest_framework import serializers
-from apps.calculator.environmental import get_environmental_metrics
+from apps.calculator.environmental import (
+    get_documented_environmental_impact,
+    get_environmental_metrics,
+)
 from apps.calculator.models import Achievement, EnergyCard, EnvironmentalFactor
+from apps.calculator.output_presenter import (
+    bucket_visual_panel_count,
+    get_brand_context,
+    get_public_psh_zone,
+)
 
 
 IRAN_PHONE_REGEX = re.compile(r"^09\d{9}$")
@@ -55,6 +63,10 @@ class EnergyCardOwnerSerializer(serializers.ModelSerializer):
     has_active_share_token = serializers.SerializerMethodField()
     phone_collected = serializers.SerializerMethodField()
     environmental_metrics = serializers.SerializerMethodField()
+    environmental_impact = serializers.SerializerMethodField()
+    psh_zone = serializers.SerializerMethodField()
+    visual_panel_count = serializers.SerializerMethodField()
+    brand = serializers.SerializerMethodField()
 
     class Meta:
         model = EnergyCard
@@ -64,6 +76,7 @@ class EnergyCardOwnerSerializer(serializers.ModelSerializer):
             "city",
             "province",
             "panel_count",
+            "visual_panel_count",
             "panel_model_name",
             "panel_rated_power_w",
             "actual_array_capacity_w",
@@ -74,6 +87,7 @@ class EnergyCardOwnerSerializer(serializers.ModelSerializer):
             "daily_consumption_wh",
             "daily_consumption_kwh",
             "psh",
+            "psh_zone",
             "autonomy_days",
             "calculated_at",
             "unlocked_achievement_codes",
@@ -86,6 +100,8 @@ class EnergyCardOwnerSerializer(serializers.ModelSerializer):
             "consent_version",
             "revoked_consent_at",
             "environmental_metrics",
+            "environmental_impact",
+            "brand",
             "created_at",
             "updated_at",
         ]
@@ -102,6 +118,18 @@ class EnergyCardOwnerSerializer(serializers.ModelSerializer):
     def get_environmental_metrics(self, obj: EnergyCard):
         return get_environmental_metrics(daily_consumption_kwh=obj.daily_consumption_kwh)
 
+    def get_environmental_impact(self, obj: EnergyCard):
+        return get_documented_environmental_impact(obj.daily_consumption_kwh)
+
+    def get_psh_zone(self, obj: EnergyCard):
+        return get_public_psh_zone(obj.psh)
+
+    def get_visual_panel_count(self, obj: EnergyCard) -> int:
+        return bucket_visual_panel_count(obj.panel_count)
+
+    def get_brand(self, obj: EnergyCard):
+        return get_brand_context()
+
 
 class PublicEnergyCardSerializer(serializers.ModelSerializer):
     """
@@ -109,6 +137,10 @@ class PublicEnergyCardSerializer(serializers.ModelSerializer):
     Excludes internal IDs (id, user, session_id, calculation), phone_number, email, and appliances.
     """
     environmental_metrics = serializers.SerializerMethodField()
+    environmental_impact = serializers.SerializerMethodField()
+    psh_zone = serializers.SerializerMethodField()
+    visual_panel_count = serializers.SerializerMethodField()
+    brand = serializers.SerializerMethodField()
     unlocked_achievements = serializers.SerializerMethodField()
 
     class Meta:
@@ -118,6 +150,7 @@ class PublicEnergyCardSerializer(serializers.ModelSerializer):
             "city",
             "province",
             "panel_count",
+            "visual_panel_count",
             "panel_model_name",
             "panel_rated_power_w",
             "actual_array_capacity_w",
@@ -128,13 +161,28 @@ class PublicEnergyCardSerializer(serializers.ModelSerializer):
             "daily_consumption_wh",
             "daily_consumption_kwh",
             "psh",
+            "psh_zone",
             "autonomy_days",
             "calculated_at",
             "unlocked_achievement_codes",
             "unlocked_achievements",
             "environmental_metrics",
+            "environmental_impact",
+            "brand",
         ]
         read_only_fields = fields
+
+    def get_environmental_impact(self, obj: EnergyCard):
+        return get_documented_environmental_impact(obj.daily_consumption_kwh)
+
+    def get_psh_zone(self, obj: EnergyCard):
+        return get_public_psh_zone(obj.psh)
+
+    def get_visual_panel_count(self, obj: EnergyCard) -> int:
+        return bucket_visual_panel_count(obj.panel_count)
+
+    def get_brand(self, obj: EnergyCard):
+        return get_brand_context()
 
     def get_unlocked_achievements(self, obj: EnergyCard):
         codes = obj.unlocked_achievement_codes or []

@@ -318,15 +318,25 @@ def public_appliances_catalog(request):
     """
     Public endpoint for solar calculator frontend: returns active appliances with their variants.
     """
-    appliances = (
-        Appliance.objects.filter(is_active=True)
-        .select_related("category")
-        .prefetch_related(
-            Prefetch("variants", queryset=ApplianceVariant.objects.filter(is_active=True))
+    from apps.core.cache_utils import get_or_set_public
+
+    host_key = request.build_absolute_uri("/")
+
+    def _build():
+        appliances = (
+            Appliance.objects.filter(is_active=True)
+            .select_related("category")
+            .prefetch_related(
+                Prefetch("variants", queryset=ApplianceVariant.objects.filter(is_active=True))
+            )
         )
-    )
-    serializer = ApplianceSerializer(appliances, many=True, context={"request": request})
-    return Response({"count": len(serializer.data), "results": serializer.data})
+        serializer = ApplianceSerializer(appliances, many=True, context={"request": request})
+        return {"count": len(serializer.data), "results": serializer.data}
+
+    data = get_or_set_public("calc_appliances", _build, host_key, timeout=300)
+    res = Response(data)
+    res["Cache-Control"] = "public, max-age=60, stale-while-revalidate=300"
+    return res
 
 
 @api_view(["GET"])
@@ -335,9 +345,19 @@ def public_categories_list(request):
     """
     Public list of active appliance categories with display order.
     """
-    categories = ApplianceCategory.objects.filter(is_active=True).order_by("display_order", "name")
-    serializer = ApplianceCategorySerializer(categories, many=True, context={"request": request})
-    return Response({"count": len(serializer.data), "results": serializer.data})
+    from apps.core.cache_utils import get_or_set_public
+
+    host_key = request.build_absolute_uri("/")
+
+    def _build():
+        categories = ApplianceCategory.objects.filter(is_active=True).order_by("display_order", "name")
+        serializer = ApplianceCategorySerializer(categories, many=True, context={"request": request})
+        return {"count": len(serializer.data), "results": serializer.data}
+
+    data = get_or_set_public("calc_categories", _build, host_key, timeout=300)
+    res = Response(data)
+    res["Cache-Control"] = "public, max-age=60, stale-while-revalidate=300"
+    return res
 
 
 @api_view(["GET"])
@@ -346,9 +366,17 @@ def public_provinces_list(request):
     """
     Public list of 31 Iranian provinces for location dropdowns.
     """
-    provinces = Province.objects.filter(is_active=True).order_by("name")
-    serializer = ProvinceSerializer(provinces, many=True)
-    return Response({"count": len(serializer.data), "results": serializer.data})
+    from apps.core.cache_utils import get_or_set_public
+
+    def _build():
+        provinces = Province.objects.filter(is_active=True).order_by("name")
+        serializer = ProvinceSerializer(provinces, many=True)
+        return {"count": len(serializer.data), "results": serializer.data}
+
+    data = get_or_set_public("calc_provinces", _build, timeout=600)
+    res = Response(data)
+    res["Cache-Control"] = "public, max-age=120, stale-while-revalidate=600"
+    return res
 
 
 @api_view(["GET"])
@@ -358,29 +386,43 @@ def public_cities_list(request):
     Public list of active Iranian cities with PSH and radiation zone info.
     Filterable by province ID or province slug.
     """
-    qs = City.objects.filter(is_active=True).select_related("province", "zone")
-    province_id = request.query_params.get("province_id")
-    province_name = request.query_params.get("province")
-    zone_id = request.query_params.get("zone_id")
-    zone_code = request.query_params.get("zone_code")
+    from apps.core.cache_utils import get_or_set_public
+
+    province_id = request.query_params.get("province_id") or ""
+    province_name = request.query_params.get("province") or ""
+    zone_id = request.query_params.get("zone_id") or ""
+    zone_code = request.query_params.get("zone_code") or ""
     search = (request.query_params.get("search") or "").strip()
 
-    if province_id:
-        qs = qs.filter(province_id=province_id)
-    elif province_name:
-        qs = qs.filter(province__name=province_name)
+    def _build():
+        qs = City.objects.filter(is_active=True).select_related("province", "zone")
+        if province_id:
+            qs = qs.filter(province_id=province_id)
+        elif province_name:
+            qs = qs.filter(province__name=province_name)
+        if zone_id:
+            qs = qs.filter(zone_id=zone_id)
+        elif zone_code:
+            qs = qs.filter(zone__code=zone_code)
+        if search:
+            qs = qs.filter(Q(name__icontains=search) | Q(name_en__icontains=search) | Q(province__name__icontains=search))
+        qs = qs.order_by("province__name", "name", "id")
+        serializer = CitySerializer(qs, many=True)
+        return {"count": len(serializer.data), "results": serializer.data}
 
-    if zone_id:
-        qs = qs.filter(zone_id=zone_id)
-    elif zone_code:
-        qs = qs.filter(zone__code=zone_code)
-
-    if search:
-        qs = qs.filter(Q(name__icontains=search) | Q(name_en__icontains=search) | Q(province__name__icontains=search))
-
-    qs = qs.order_by("province__name", "name", "id")
-    serializer = CitySerializer(qs, many=True)
-    return Response({"count": len(serializer.data), "results": serializer.data})
+    data = get_or_set_public(
+        "calc_cities",
+        _build,
+        province_id,
+        province_name,
+        zone_id,
+        zone_code,
+        search,
+        timeout=600,
+    )
+    res = Response(data)
+    res["Cache-Control"] = "public, max-age=120, stale-while-revalidate=600"
+    return res
 
 
 @api_view(["GET"])
@@ -389,9 +431,17 @@ def public_zones_list(request):
     """
     Public list of solar radiation zones with colors and PSH values.
     """
-    zones = SolarZone.objects.filter(is_active=True).order_by("display_order", "code")
-    serializer = SolarZoneSerializer(zones, many=True)
-    return Response({"count": len(serializer.data), "results": serializer.data})
+    from apps.core.cache_utils import get_or_set_public
+
+    def _build():
+        zones = SolarZone.objects.filter(is_active=True).order_by("display_order", "code")
+        serializer = SolarZoneSerializer(zones, many=True)
+        return {"count": len(serializer.data), "results": serializer.data}
+
+    data = get_or_set_public("calc_zones", _build, timeout=600)
+    res = Response(data)
+    res["Cache-Control"] = "public, max-age=120, stale-while-revalidate=600"
+    return res
 
 
 # ==============================================================================
@@ -470,6 +520,16 @@ def public_panels_list(request):
     """
     Public list of active solar panels for solar calculator recommendations.
     """
-    panels = SolarPanel.objects.filter(is_active=True).order_by("display_order", "-rated_power_w", "name")
-    serializer = SolarPanelSerializer(panels, many=True, context={"request": request})
-    return Response({"count": len(serializer.data), "results": serializer.data})
+    from apps.core.cache_utils import get_or_set_public
+
+    host_key = request.build_absolute_uri("/")
+
+    def _build():
+        panels = SolarPanel.objects.filter(is_active=True).order_by("display_order", "-rated_power_w", "name")
+        serializer = SolarPanelSerializer(panels, many=True, context={"request": request})
+        return {"count": len(serializer.data), "results": serializer.data}
+
+    data = get_or_set_public("calc_panels", _build, host_key, timeout=300)
+    res = Response(data)
+    res["Cache-Control"] = "public, max-age=60, stale-while-revalidate=300"
+    return res

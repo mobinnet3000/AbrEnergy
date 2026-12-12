@@ -140,6 +140,9 @@ def solar_calculate(request):
     environmental_impact = get_documented_environmental_impact(
         result.get("energy", {}).get("total_energy_kwh")
     )
+    from apps.calculator.output_presenter import bucket_visual_panel_count, get_public_psh_zone
+    psh_zone = get_public_psh_zone(data["psh"])
+    visual_panel_count = bucket_visual_panel_count(result.get("solar", {}).get("panel_count"))
 
     response_data = {
         "success": True,
@@ -147,6 +150,8 @@ def solar_calculate(request):
         "history_id": history_id,
         "gamification": gamification,
         "environmental_impact": environmental_impact,
+        "psh_zone": psh_zone,
+        "visual_panel_count": visual_panel_count,
     }
     response = Response(response_data, status=status.HTTP_200_OK)
     if new_anon_cookie:
@@ -185,7 +190,11 @@ def export_calculation_pdf(request):
             if not check_history_ownership(request, hist):
                 return Response({"error": "Calculation history record not found."}, status=status.HTTP_404_NOT_FOUND)
             if hist.calculation_details:
-                calc_result = hist.calculation_details
+                calc_result = dict(hist.calculation_details)
+                if "appliances" not in calc_result and hist.appliances:
+                    calc_result["appliances"] = hist.appliances
+                if "city" not in calc_result and hist.city:
+                    calc_result["city"] = hist.city
             else:
                 calc_result = calculate_solar_system(
                     appliances=[{

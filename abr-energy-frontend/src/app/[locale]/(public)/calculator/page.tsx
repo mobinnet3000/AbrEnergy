@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, useRef } from 'react';
+import dynamic from 'next/dynamic';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
   Sun,
@@ -33,13 +34,17 @@ import {
   type GamificationProgress,
 } from '@/api/calculator';
 import {
-  IsometricBuilding,
   ApplianceCatalogGrid,
   SelectedAppliancesList,
   LiveEnergySummary,
   CustomApplianceDialog,
   type SelectedAppliance,
 } from '@/components/calculator';
+
+const IsometricBuilding = dynamic(
+  () => import('@/components/calculator/isometric/IsometricBuilding').then((m) => m.IsometricBuilding),
+  { ssr: false },
+);
 import {
   getLocalizedApplianceName,
   getLocalizedCategoryLabel,
