@@ -139,13 +139,13 @@ def render_energy_card_png(card: EnergyCard, lang: str = "fa", public_url: Optio
     def txt(s: str) -> str:
         return _rtl(s, base_dir="R" if is_rtl else "L")
 
-    # Header bar with official logo
-    logo_size = 54
+    # Header bar with official logo (always top-left, proportional, high-contrast light pill)
+    logo_max_w, logo_max_h = 140, 56
     logo_img = None
     if brand.get("logo_path"):
         try:
             loaded_logo = Image.open(brand["logo_path"]).convert("RGBA")
-            loaded_logo.thumbnail((logo_size, logo_size), Image.Resampling.LANCZOS)
+            loaded_logo.thumbnail((logo_max_w, logo_max_h), Image.Resampling.LANCZOS)
             logo_img = loaded_logo
         except Exception:
             logo_img = None
@@ -158,24 +158,31 @@ def render_energy_card_png(card: EnergyCard, lang: str = "fa", public_url: Optio
         else (f"{brand['brand_en']} | بطاقة الهوية الشمسية" if loc == "ar" else f"{brand['brand_en']} | Solar Energy Card")
     )
 
-    if is_rtl:
-        if logo_img is not None:
-            img.paste(logo_img, (width - 60 - logo_img.width, 52), logo_img)
-            brand_x = width - 74 - logo_img.width
-        else:
-            brand_x = width - 60
-        draw.text((brand_x, 62), txt(brand_title), fill=accent_emerald, font=font_brand, anchor="ra")
-        draw.text((60, 66), txt(f"{date_label}  •  {brand['site_display']}"), fill=text_muted, font=font_small, anchor="la")
-    else:
-        if logo_img is not None:
-            img.paste(logo_img, (60, 52), logo_img)
-            brand_x = 74 + logo_img.width
-        else:
-            brand_x = 60
-        draw.text((brand_x, 62), brand_title, fill=accent_emerald, font=font_brand, anchor="la")
-        draw.text((width - 60, 66), f"{brand['site_display']}  •  {date_label}", fill=text_muted, font=font_small, anchor="ra")
+    pill_right_x = 56
+    if logo_img is not None:
+        pad_x, pad_y = 14, 8
+        pill_x0, pill_y0 = 56, 38
+        pill_w = logo_img.width + pad_x * 2
+        pill_h = logo_img.height + pad_y * 2
+        draw.rounded_rectangle(
+            (pill_x0, pill_y0, pill_x0 + pill_w, pill_y0 + pill_h),
+            radius=14,
+            fill=(255, 255, 255, 245),
+            outline=(167, 243, 208, 150),
+            width=2,
+        )
+        img.paste(logo_img, (pill_x0 + pad_x, pill_y0 + pad_y), logo_img)
+        pill_right_x = pill_x0 + pill_w
 
-    draw.line((60, 120, width - 60, 120), fill=border_col + (255,), width=2)
+    if is_rtl:
+        draw.text((width - 56, 52), txt(brand_title), fill=accent_emerald, font=font_brand, anchor="ra")
+        draw.text((width - 56, 88), txt(f"{date_label}  •  {brand['site_display']}"), fill=text_muted, font=font_small, anchor="ra")
+    else:
+        brand_x = (pill_right_x + 18) if logo_img is not None else 56
+        draw.text((brand_x, 62), brand_title, fill=accent_emerald, font=font_brand, anchor="la")
+        draw.text((width - 56, 66), f"{brand['site_display']}  •  {date_label}", fill=text_muted, font=font_small, anchor="ra")
+
+    draw.line((56, 124, width - 56, 124), fill=border_col + (255,), width=2)
 
     # Owner & Location / PSH Zone (NO raw PSH!)
     owner_name = card.display_name.strip() or (
@@ -234,21 +241,21 @@ def render_energy_card_png(card: EnergyCard, lang: str = "fa", public_url: Optio
         kpis = [
             ("ظرفیت سیستم خورشیدی", f"{card.actual_array_capacity_kw} kW", f"{card.panel_model_name}"),
             ("بانک باتری", f"{card.battery_capacity_ah} Ah", f"{battery_label} • {card.battery_energy_kwh} kWh"),
-            ("مصرف روزانه", f"{card.daily_consumption_kwh} kWh", f"{int(card.daily_consumption_wh)} Wh/d"),
+            ("مصرف روزانه", f"{card.daily_consumption_kwh} kWh/day", f"{int(card.daily_consumption_wh)} Wh/d"),
             ("برآورد کاهش CO2", env_val, env_sub),
         ]
     elif loc == "ar":
         kpis = [
             ("سعة النظام الشمسي", f"{card.actual_array_capacity_kw} kW", f"{card.panel_model_name}"),
             ("بنك البطاريات", f"{card.battery_capacity_ah} Ah", f"{battery_label} • {card.battery_energy_kwh} kWh"),
-            ("الاستهلاك اليومي", f"{card.daily_consumption_kwh} kWh", f"{int(card.daily_consumption_wh)} Wh/d"),
+            ("الاستهلاك اليومي", f"{card.daily_consumption_kwh} kWh/day", f"{int(card.daily_consumption_wh)} Wh/d"),
             ("تقدير خفض CO2", env_val, env_sub),
         ]
     else:
         kpis = [
             ("Solar Array Capacity", f"{card.actual_array_capacity_kw} kW", f"{card.panel_model_name}"),
             ("Battery Bank", f"{card.battery_capacity_ah} Ah", f"{battery_label} • {card.battery_energy_kwh} kWh"),
-            ("Daily Consumption", f"{card.daily_consumption_kwh} kWh", f"{int(card.daily_consumption_wh)} Wh/d"),
+            ("Daily Consumption", f"{card.daily_consumption_kwh} kWh/day", f"{int(card.daily_consumption_wh)} Wh/d"),
             ("Est. CO2e Avoided", env_val, env_sub),
         ]
 
@@ -285,19 +292,17 @@ def render_energy_card_png(card: EnergyCard, lang: str = "fa", public_url: Optio
         else (f"{brand['brand_local']} — حلول الطاقة الشمسية" if loc == "ar" else f"{brand['brand_en']} — Solar Energy Engineering")
     )
     qr_caption = (
-        f"اسکن برای ورود به سایت: {brand['site_display']}"
+        "اسکن کد QR برای دسترسی سریع به وب‌سایت"
         if loc == "fa"
-        else (f"امسح لزيارة الموقع: {brand['site_display']}" if loc == "ar" else f"Scan to visit: {brand['site_display']}")
+        else ("امسح رمز الاستجابة السريعة لزيارة الموقع" if loc == "ar" else "Scan QR code for quick website access")
     )
 
     if is_rtl:
-        draw.text((width - 60, 580), txt(footer_note), fill=text_white, font=font_sub, anchor="ra")
-        draw.text((width - 60, 616), txt(qr_caption), fill=text_muted, font=font_small, anchor="ra")
-        draw.text((width - 60, 648), brand["site_url"], fill=accent_emerald, font=font_small, anchor="ra")
+        draw.text((width - 60, 588), txt(footer_note), fill=text_white, font=font_sub, anchor="ra")
+        draw.text((width - 60, 624), txt(qr_caption), fill=text_muted, font=font_small, anchor="ra")
     else:
-        draw.text((60, 580), footer_note, fill=text_white, font=font_sub, anchor="la")
-        draw.text((60, 616), qr_caption, fill=text_muted, font=font_small, anchor="la")
-        draw.text((60, 648), brand["site_url"], fill=accent_emerald, font=font_small, anchor="la")
+        draw.text((60, 588), footer_note, fill=text_white, font=font_sub, anchor="la")
+        draw.text((60, 624), qr_caption, fill=text_muted, font=font_small, anchor="la")
 
     buf = io.BytesIO()
     img.convert("RGB").save(buf, format="PNG", optimize=True)

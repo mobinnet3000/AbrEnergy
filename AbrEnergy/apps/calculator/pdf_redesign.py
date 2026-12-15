@@ -121,7 +121,8 @@ def generate_redesigned_calculation_pdf(calc_data: Dict[str, Any], lang: str = "
     now_jalali = jdatetime.datetime.now()
     date_str = now_jalali.strftime("%Y/%m/%d") if loc == "fa" else now_greg.strftime("%Y-%m-%d")
     city_name = summary["city"].strip()
-    city_part = f" | {s['city_prefix']}{city_name}" if city_name else ""
+    city_prefix = str(s["city_prefix"]).lstrip(" |")
+    city_part = f" | {city_prefix}{city_name}" if city_name else ""
 
     report_titles = {
         "fa": "گزارش مهندسی سیستم خورشیدی",
@@ -133,15 +134,25 @@ def generate_redesigned_calculation_pdf(calc_data: Dict[str, Any], lang: str = "
     logo_flowable: Any = Paragraph(f"<b>{brand['brand_en']}</b>", style_title)
     if brand.get("logo_path"):
         try:
-            logo_flowable = RLImage(brand["logo_path"], width=42, height=42, kind="proportional")
+            logo_img = RLImage(brand["logo_path"], width=102, height=42, kind="proportional")
+            logo_flowable = Table([[logo_img]], colWidths=[118])
+            logo_flowable.setStyle(TableStyle([
+                ("BACKGROUND", (0, 0), (-1, -1), colors.white),
+                ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("TOPPADDING", (0, 0), (-1, -1), 6),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                ("LEFTPADDING", (0, 0), (-1, -1), 8),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+            ]))
         except Exception:
             pass
 
     title_block = [
-        [Paragraph(txt(f"<b>{report_titles[loc]}</b>", font_size=14, max_width=430), style_title)],
-        [Paragraph(txt(meta_line, font_size=8.5, max_width=430, is_html=False), style_subtitle)],
+        [Paragraph(txt(f"<b>{report_titles[loc]}</b>", font_size=14, max_width=385), style_title)],
+        [Paragraph(txt(meta_line, font_size=8.5, max_width=385, is_html=False), style_subtitle)],
     ]
-    title_subtable = Table(title_block, colWidths=[445])
+    title_subtable = Table(title_block, colWidths=[395])
     title_subtable.setStyle(TableStyle([
         ("LEFTPADDING", (0, 0), (-1, -1), 0),
         ("RIGHTPADDING", (0, 0), (-1, -1), 0),
@@ -150,7 +161,7 @@ def generate_redesigned_calculation_pdf(calc_data: Dict[str, Any], lang: str = "
     ]))
 
     header_cells = [[title_subtable, logo_flowable]] if is_rtl else [[logo_flowable, title_subtable]]
-    header_widths = [455, 68] if is_rtl else [68, 455]
+    header_widths = [405, 118] if is_rtl else [118, 405]
     header_table = Table(header_cells, colWidths=header_widths)
     header_table.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, -1), brand_primary),
@@ -182,7 +193,7 @@ def generate_redesigned_calculation_pdf(calc_data: Dict[str, Any], lang: str = "
 
     kpi_cells = [
         (
-            Paragraph(f"<b>{total_kwh:,.2f} kWh/d</b>", style_kpi_val),
+            Paragraph(f"<b>{total_kwh:,.2f} kWh/day</b>", style_kpi_val),
             Paragraph(txt(f"{kpi_labels[0]} ({total_wh:,.0f} Wh/d)", max_width=155), style_kpi_lbl),
         ),
         (
@@ -339,42 +350,51 @@ def generate_redesigned_calculation_pdf(calc_data: Dict[str, Any], lang: str = "
     ]))
     elements.append(spec_table)
 
-    # Page 2: PSH Zone Classification + Environmental Estimate + Isometric Visualization
+    # Page 2: PSH Zone Classification (official name only) + Environmental Estimate (NO estimation factors) + Isometric Visualization
     elements.append(PageBreak())
 
-    sec3_titles = {
-        "fa": "۳. دسته‌بندی زون تابش و برآورد اثرات محیط‌زیستی",
-        "en": "3. Solar Zone Classification & Estimated Environmental Impact",
-        "ar": "٣. تصنيف المنطقة الشمسية والتقدير البيئي",
-    }
-    elements.append(Paragraph(txt(f"<b>{sec3_titles[loc]}</b>"), style_section_h))
-    elements.append(Spacer(1, 4))
-
     zone_rows = []
-    if psh_zone:
-        zone_lbl = {"fa": "زون تابش خورشیدی", "en": "Solar Irradiance Zone", "ar": "منطقة الإشعاع الشمسي"}[loc]
-        zone_val = f"<b>{psh_zone['name']}</b> — {psh_zone['description']}"
-        zone_rows.append(_kv_row(zone_lbl, Paragraph(txt(zone_val, max_width=340), style_body_primary)))
+    has_zone = bool(psh_zone and psh_zone.get("name"))
+    has_env = bool(env_impact.get("available"))
 
-    if env_impact.get("available"):
-        co2_lbl = {"fa": "برآورد کاهش انتشار CO₂ سالانه", "en": "Estimated Annual CO₂e Avoided", "ar": "تقدير خفض انبعاثات CO₂ السنوي"}[loc]
+    if has_zone:
+        zone_lbl = {"fa": "زون تابش خورشیدی", "en": "Solar Irradiance Zone", "ar": "منطقة الإشعاع الشمسي"}[loc]
+        zone_rows.append(_kv_row(zone_lbl, Paragraph(txt(f"<b>{psh_zone['name']}</b>", max_width=340), style_body_primary)))
+
+    if has_env:
+        co2_lbl = {"fa": "برآورد کاهش انتشار CO2 سالانه", "en": "Estimated Annual CO2e Avoided", "ar": "تقدير خفض انبعاثات CO2 السنوي"}[loc]
         tree_lbl = {"fa": "معادل تقریبی درختان شهری (US EPA)", "en": "Estimated Urban Tree Equivalent (US EPA)", "ar": "المكافئ التقريبي للأشجار الحضرية"}[loc]
-        src_lbl = {"fa": "منبع ضرایب برآورد", "en": "Estimation Methodology Sources", "ar": "مصادر معاملات التقدير"}[loc]
 
         co2_kg = env_impact.get("annual_co2_avoided_kg", 0)
         co2_t = env_impact.get("annual_co2_avoided_tonnes", 0)
         trees = env_impact.get("urban_tree_equivalent_annual", 0)
         unit_tree = "درخت / سال" if loc == "fa" else ("شجرة / سنة" if loc == "ar" else "urban trees / yr")
-        src_note = (
-            "برآورد بر اساس ضریب شبکه ایران (Ember/OWID 2025) و شاخص درخت شهری آژانس محیط‌زیست آمریکا (US EPA)"
-            if loc == "fa"
-            else "Estimated using Ember/OWID 2025 Iran grid intensity & US EPA urban tree equivalency"
-        )
         zone_rows.append(_kv_row(co2_lbl, Paragraph(f"<b>{co2_kg:,.2f} kg CO2e/yr</b> ({co2_t:,.3f} t/yr)", style_body_l)))
         zone_rows.append(_kv_row(tree_lbl, Paragraph(txt(f"<b>{trees:,.1f}</b> {unit_tree}", max_width=340), style_body_primary)))
-        zone_rows.append(_kv_row(src_lbl, Paragraph(txt(src_note, max_width=340), style_muted)))
 
     if zone_rows:
+        if has_zone and has_env:
+            sec3_title = {
+                "fa": "۳. دسته‌بندی زون تابش و برآورد اثرات محیط‌زیستی",
+                "en": "3. Solar Zone Classification & Estimated Environmental Impact",
+                "ar": "٣. تصنيف المنطقة الشمسية والتقدير البيئي",
+            }[loc]
+        elif has_zone:
+            sec3_title = {
+                "fa": "۳. دسته‌بندی زون تابش",
+                "en": "3. Solar Zone Classification",
+                "ar": "٣. تصنيف المنطقة الشمسية",
+            }[loc]
+        else:
+            sec3_title = {
+                "fa": "۳. برآورد اثرات محیط‌زیستی",
+                "en": "3. Estimated Environmental Impact",
+                "ar": "٣. التقدير البيئي",
+            }[loc]
+
+        elements.append(Paragraph(txt(f"<b>{sec3_title}</b>"), style_section_h))
+        elements.append(Spacer(1, 4))
+
         zone_table = Table(zone_rows, colWidths=kv_widths)
         zone_table.setStyle(TableStyle([
             ("GRID", (0, 0), (-1, -1), 0.5, border_color),

@@ -174,7 +174,7 @@ export function LiveEnergySummary({ appliances, className = '' }: LiveEnergySumm
                 key={cat.slug}
                 style={{ width: `${cat.percentage}%`, backgroundColor: cat.color }}
                 className="h-full transition-all duration-500"
-                title={`${cat.name}: ${cat.percentage}% (${cat.totalKwh} kWh)`}
+                title={`${cat.name}: ${cat.percentage}% (${cat.totalKwh} kWh/day)`}
               />
             ))}
           </div>

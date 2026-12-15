@@ -284,7 +284,7 @@ export default function CalculationsPage() {
                           <Badge variant="outline">{formatSystemType(record.system_type)}</Badge>
                         </TableCell>
                         <TableCell className="text-end font-mono tabular-nums" dir="ltr">
-                          {record.daily_consumption} kWh
+                          {record.daily_consumption} kWh/day
                         </TableCell>
                         <TableCell className="text-end font-mono tabular-nums" dir="ltr">
                           {record.actual_array_capacity_kw
@@ -394,7 +394,7 @@ export default function CalculationsPage() {
                       <div>
                         <p className="text-muted-foreground">{t('dashboard.daily_consumption')}</p>
                         <p className="mt-0.5 font-mono font-semibold text-foreground" dir="ltr">
-                          {record.daily_consumption} kWh
+                          {record.daily_consumption} kWh/day
                         </p>
                       </div>
                       <div>
@@ -522,7 +522,7 @@ export default function CalculationsPage() {
                 <div>
                   <p className="text-xs text-muted-foreground">{t('dashboard.daily_consumption')}</p>
                   <p className="mt-0.5 font-mono font-semibold text-foreground" dir="ltr">
-                    {selected.daily_consumption} kWh
+                    {selected.daily_consumption} kWh/day
                     {selected.daily_consumption_wh ? ` (${selected.daily_consumption_wh.toLocaleString('en-US')} Wh)` : ''}
                   </p>
                 </div>

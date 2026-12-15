@@ -4,6 +4,7 @@ import React from 'react';
 import { Sun, Battery, Zap, MapPin, Award, ShieldCheck, Calendar, Sparkles, Leaf, BookOpen, Clock, Globe } from 'lucide-react';
 import { useLocale } from '@/i18n';
 import type { BrandContext, DocumentedEnvironmentalImpact, EnvironmentalMetricsStatus, PublicPshZone } from '@/api/calculator';
+import { DEFAULT_LOGO_SRC } from '@/components/layout/brand-logo';
 import { QrCodeSvg } from './QrCodeSvg';
 import { ZagrosOakIllustration } from './ZagrosOakIllustration';
 
@@ -106,17 +107,20 @@ export function EnergyCardVisual({
       />
 
       <div className="relative z-10 space-y-5">
-        {/* Top Brand & Date Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-emerald-300/20 pb-4">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl bg-white/95 p-1 ring-1 ring-emerald-300/40">
+        {/* Top Brand & Date Bar (logo always anchored top-left with proportional light container) */}
+        <div
+          dir="ltr"
+          className="flex flex-wrap items-center justify-between gap-3 border-b border-emerald-300/20 pb-4"
+        >
+          <div className="flex items-center gap-3">
+            <div className="flex h-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white/95 px-3 py-1.5 ring-1 ring-emerald-300/40 shadow-sm sm:h-14">
               <img
-                src="/abar-energy-logo.png"
+                src={DEFAULT_LOGO_SRC}
                 alt="AbarEnergy Logo"
-                className="h-full w-full object-contain"
+                className="h-full w-auto object-contain"
               />
             </div>
-            <div>
+            <div dir={isRTL ? 'rtl' : 'ltr'}>
               <div className="text-sm font-extrabold tracking-wide text-emerald-200">
                 {card.brand?.brand_en || 'AbarEnergy'}
               </div>
@@ -126,7 +130,10 @@ export function EnergyCardVisual({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 text-xs text-emerald-100/85">
+          <div
+            dir={isRTL ? 'rtl' : 'ltr'}
+            className="flex flex-wrap items-center gap-2 text-xs text-emerald-100/85"
+          >
             {siteDisplay && (
               <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-3 py-1 font-mono text-[11px] backdrop-blur-sm" dir="ltr">
                 <Globe className="h-3 w-3 text-emerald-300" />
@@ -218,7 +225,7 @@ export function EnergyCardVisual({
               <span>{t('energy_card.kpi_daily_energy')}</span>
             </div>
             <div className={`mt-2 font-mono font-extrabold text-white ${compact ? 'text-lg sm:text-xl' : 'text-xl sm:text-2xl'}`} dir="ltr">
-              {card.daily_consumption_kwh} kWh
+              {card.daily_consumption_kwh} kWh/day
             </div>
             <div className="mt-1 break-words text-[11px] leading-snug text-emerald-100/80 font-mono" dir="ltr">
               {Number(card.daily_consumption_wh).toLocaleString('en-US')} Wh/d
@@ -395,9 +402,6 @@ export function EnergyCardVisual({
               <QrCodeSvg value={qrValue} size={76} />
               <div className="pe-1 text-[10px] leading-tight">
                 <div className="font-bold text-emerald-900">{t('energy_card.scan_qr')}</div>
-                <div className="mt-0.5 max-w-[120px] truncate font-mono text-emerald-700" dir="ltr">
-                  {qrValue.replace(/^https?:\/\//, '')}
-                </div>
               </div>
             </div>
           )}

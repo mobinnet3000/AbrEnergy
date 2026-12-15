@@ -313,7 +313,7 @@ export default function CalculatorResultsPage() {
                     <Zap className="h-4 w-4 text-primary" />
                   </div>
                   <p className="font-mono text-2xl font-bold text-foreground tabular-nums-tech" dir="ltr">
-                    {dailyKwh.toFixed(2)} kWh
+                    {dailyKwh.toFixed(2)} kWh/day
                   </p>
                 </div>
               </div>
@@ -534,7 +534,7 @@ export default function CalculatorResultsPage() {
                 </div>
                 <div>
                   <span className="text-muted-foreground block">{t('calculator.results_daily_consumption')}</span>
-                  <strong className="font-mono" dir="ltr">{dailyKwh.toFixed(2)} kWh</strong>
+                  <strong className="font-mono" dir="ltr">{dailyKwh.toFixed(2)} kWh/day</strong>
                 </div>
               </div>
               <div className="flex justify-end gap-2 pt-2">

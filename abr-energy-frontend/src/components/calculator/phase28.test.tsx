@@ -108,9 +108,12 @@ describe('Phase 28 — EnergyCardVisual Public Output Rules', () => {
     expect(text).toContain('AbarEnergy');
     expect(text).toContain('abrenv.com');
     expect(text).toContain('شعله');
+    expect(text).toContain('5 kWh/day');
     expect(text).not.toContain('5.75');
     expect(text).not.toContain('PSH:');
-    expect(screen.getByAltText('AbarEnergy Logo')).toBeInTheDocument();
+    const logoImg = screen.getByAltText('AbarEnergy Logo');
+    expect(logoImg).toBeInTheDocument();
+    expect(logoImg.closest('[dir="ltr"]')).not.toBeNull();
     expect(container.querySelector('svg[role="img"]')).toBeInTheDocument();
   });
 });

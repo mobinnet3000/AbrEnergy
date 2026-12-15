@@ -264,7 +264,7 @@ export function SelectedAppliancesList({
                         {itemEnergyWh.toLocaleString('en-US')} Wh/d
                       </div>
                       <div className="font-mono text-[10px] text-muted-foreground" dir="ltr">
-                        ({itemEnergyKwh} kWh)
+                        ({itemEnergyKwh} kWh/day)
                       </div>
                     </div>
 

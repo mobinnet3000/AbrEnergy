@@ -296,7 +296,7 @@
   "calculator": {
     "title": "محاسبه‌گر خورشیدی",
     "subtitle": "محاسبه سیستم خورشیدی خارج از شبکه",
-    "daily_consumption": "مصرف روزانه (کیلووات ساعت)",
+    "daily_consumption": "مصرف روزانه (kWh/day)",
     "city": "شهر",
     "irradiation": "تابش خورشیدی (کیلووات ساعت/متر مربع/روز)",
     "battery_type": "نوع باتری",
@@ -402,7 +402,7 @@
     "kpi_appliance_types": "تنوع تجهیزات",
     "kpi_physical_count": "دستگاه‌های فیزیکی",
     "kpi_wh_day": "Wh/day (وات‌ساعت)",
-    "kpi_kwh_day": "kWh/day (کیلووات‌ساعت)",
+    "kpi_kwh_day": "kWh/day",
     "other_category": "سایر",
     "all_categories": "همه دسته‌ها",
     "catalog_search_placeholder": "جستجو در کاتالوگ لوازم برقی (نام، مدل یا توان)...",

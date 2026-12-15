@@ -1,0 +1,14 @@
+# ==============================================================================
+# AbarEnergy Logrotate Configuration
+# Copy to: /etc/logrotate.d/abarenergy
+# ==============================================================================
+/var/log/abarenergy/*.log {
+    daily
+    missingok
+    rotate 14
+    compress
+    delaycompress
+    notifempty
+    copytruncate
+    create 0640 abarenergy www-data
+}

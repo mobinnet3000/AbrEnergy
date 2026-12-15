@@ -233,7 +233,7 @@ export function QrCodeSvg({
   fgColor?: string;
   bgColor?: string;
 }) {
-  const matrix = useMemo(() => buildQrMatrix(value || 'https://abarenergy.ir'), [value]);
+  const matrix = useMemo(() => buildQrMatrix(value || 'https://abarenergy.com'), [value]);
   const count = matrix.length;
   const quiet = 2;
   const viewSize = count + quiet * 2;

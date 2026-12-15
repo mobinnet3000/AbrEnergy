@@ -137,7 +137,7 @@ def get_brand_context(lang: str = "fa") -> Dict[str, Any]:
     if site_obj and getattr(site_obj, "site_url", ""):
         raw_url = str(site_obj.site_url).strip()
     if not raw_url:
-        raw_url = str(getattr(settings, "SITE_URL", "") or "https://abrenv.com").strip()
+        raw_url = str(getattr(settings, "SITE_URL", "") or "https://abarenergy.com").strip()
     site_url = raw_url.rstrip("/")
 
     company_fa = (getattr(site_obj, "company_name", "") or "ابر انرژی").strip()
@@ -189,7 +189,7 @@ def build_public_calculation_summary(calc_data: Dict[str, Any], lang: str = "fa"
 
     psh_raw = inputs.get("psh")
     if psh_raw is None:
-        psh_raw = calc_data.get("psh") or calc_data.get("irradiation")
+        psh_raw = solar.get("psh") or calc_data.get("psh") or calc_data.get("irradiation")
 
     real_panel_count = solar.get("panel_count", calc_data.get("panel_count", 0))
     daily_kwh = energy.get("total_energy_kwh", calc_data.get("daily_consumption", 0))

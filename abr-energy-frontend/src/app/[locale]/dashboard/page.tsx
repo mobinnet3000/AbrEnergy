@@ -251,7 +251,7 @@ export default function DashboardPage() {
                     </div>
                     <div className="text-end font-mono">
                       <p className="text-sm font-semibold text-foreground tabular-nums" dir="ltr">
-                        {c.daily_consumption} kWh
+                        {c.daily_consumption} kWh/day
                       </p>
                       <p className="text-xs text-muted-foreground tabular-nums">
                         {Number(c.roi_years) > 0

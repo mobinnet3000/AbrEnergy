@@ -46,7 +46,7 @@ class SiteSettings(models.Model):
     default_meta_description = models.TextField(blank=True, default="")
     default_keywords = models.TextField(blank=True, default="")
 
-    site_url = models.URLField(blank=True, default="https://abrenv.com")
+    site_url = models.URLField(blank=True, default="https://abarenergy.com")
     footer_text = models.TextField(blank=True, default="")
     maintenance_mode = models.BooleanField(default=False)
 

@@ -296,7 +296,7 @@
   "calculator": {
     "title": "Solar Calculator",
     "subtitle": "Calculate your off-grid solar system",
-    "daily_consumption": "Daily Consumption (kWh)",
+    "daily_consumption": "Daily Consumption (kWh/day)",
     "city": "City",
     "irradiation": "Solar Irradiation (kWh/m²/day)",
     "battery_type": "Battery Type",

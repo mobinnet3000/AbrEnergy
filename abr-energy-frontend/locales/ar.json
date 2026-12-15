@@ -296,7 +296,7 @@
   "calculator": {
     "title": "حاسبة الطاقة الشمسية",
     "subtitle": "احسب نظام الطاقة الشمسية خارج الشبكة",
-    "daily_consumption": "الاستهلاك اليومي (كيلوواط ساعة)",
+    "daily_consumption": "الاستهلاك اليومي (kWh/day)",
     "city": "المدينة",
     "irradiation": "الإشعاع الشمسي (كيلوواط ساعة/م²/يوم)",
     "battery_type": "نوع البطارية",
@@ -402,7 +402,7 @@
     "kpi_appliance_types": "أنواع الأجهزة",
     "kpi_physical_count": "الأجهزة الفعلية",
     "kpi_wh_day": "Wh/day (واط/ساعة)",
-    "kpi_kwh_day": "kWh/day (كيلوواط/ساعة)",
+    "kpi_kwh_day": "kWh/day",
     "other_category": "أخرى",
     "all_categories": "جميع الفئات",
     "catalog_search_placeholder": "ابحث في كتالوج الأجهزة (الاسم، الطراز أو القدرة)...",
