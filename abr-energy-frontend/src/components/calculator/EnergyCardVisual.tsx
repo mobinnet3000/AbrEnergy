@@ -328,10 +328,10 @@ export function EnergyCardVisual({
                   </div>
                   <p className="text-[10px] text-emerald-100/75">
                     {locale === 'fa'
-                      ? 'برآورد تقریبی بر اساس ضریب شبکه ایران (Ember/OWID 2025) و شاخص درخت شهری آژانس محیط‌زیست آمریکا (US EPA).'
+                      ? 'برآورد تقریبی بر اساس تولید سالانه انرژی خورشیدی و شاخص درخت شهری آژانس محیط‌زیست آمریکا (US EPA).'
                       : locale === 'ar'
-                      ? 'تقدير تقريبي بناءً على معامل شبكة إيران (Ember/OWID 2025) ومعامل الأشجار الحضرية (US EPA).'
-                      : 'Approximate estimate based on Ember/OWID 2025 Iran grid intensity & US EPA urban tree equivalency.'}
+                      ? 'تقدير تقريبي بناءً على الإنتاج السنوي للطاقة الشمسية ومؤشر الأشجار الحضرية (US EPA).'
+                      : 'Approximate estimate based on annual solar generation & US EPA urban tree equivalency.'}
                   </p>
                 </div>
               ) : card.environmental_metrics?.available &&

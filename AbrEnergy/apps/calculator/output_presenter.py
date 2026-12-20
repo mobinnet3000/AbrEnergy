@@ -99,8 +99,12 @@ def get_public_psh_zone(psh: Any, lang: str = "fa") -> Optional[Dict[str, Any]]:
     }
 
 
-def _resolve_logo_path(site_settings_obj: Any = None) -> Optional[str]:
-    """Resolve official AbarEnergy logo path from SiteSettings or bundled brand asset."""
+def _resolve_logo_path(site_settings_obj: Any = None, surface: str = "light") -> Optional[str]:
+    """
+    Resolve official AbarEnergy transparent logo path from SiteSettings or bundled brand assets.
+    surface="light" returns dark-ink transparent logo (for light/mint PDF headers).
+    surface="dark" returns light-ink/emerald transparent logo (for dark emerald Energy Cards).
+    """
     if site_settings_obj is not None and getattr(site_settings_obj, "logo", None):
         try:
             logo_path = site_settings_obj.logo.path
@@ -110,7 +114,16 @@ def _resolve_logo_path(site_settings_obj: Any = None) -> Optional[str]:
             pass
 
     base_dir = Path(settings.BASE_DIR)
+    app_dir = Path(__file__).resolve().parent
+    variant_candidates = (
+        [app_dir / "assets" / "abar-energy-logo-light.png"]
+        if surface == "dark"
+        else [app_dir / "assets" / "abar-energy-logo-transparent.png"]
+    )
     candidates = [
+        *variant_candidates,
+        app_dir / "assets" / "abar-energy-logo.png",
+        base_dir.parent / "frontend" / "public" / "abar-energy-logo.png",
         base_dir.parent / "abr-energy-frontend" / "public" / "abar-energy-logo.png",
         base_dir.parent / "abar logo.png",
         base_dir / "static" / "abar-energy-logo.png",
@@ -150,7 +163,8 @@ def get_brand_context(lang: str = "fa") -> Dict[str, Any]:
         "brand_local": localized_brand,
         "site_url": site_url,
         "site_display": site_url.replace("https://", "").replace("http://", ""),
-        "logo_path": _resolve_logo_path(site_obj),
+        "logo_path": _resolve_logo_path(site_obj, surface="light"),
+        "logo_dark_surface_path": _resolve_logo_path(site_obj, surface="dark"),
     }
 
 

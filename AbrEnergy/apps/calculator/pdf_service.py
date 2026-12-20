@@ -267,6 +267,26 @@ def _token_width(word: str, is_bold: bool, font_name: str, font_size: float) -> 
     return pdfmetrics.stringWidth(word, font_name, font_size)
 
 
+def _split_long_word(word: str, is_bold: bool, font_name: str, font_size: float, max_width: float) -> List[str]:
+    """Hard-split an unbroken token that exceeds max_width so text never overflows cell borders."""
+    if not word or max_width <= 0:
+        return [word] if word else []
+    if _token_width(word, is_bold, font_name, font_size) <= max_width:
+        return [word]
+    chunks: List[str] = []
+    cur = ""
+    for ch in word:
+        candidate = cur + ch
+        if not cur or _token_width(candidate, is_bold, font_name, font_size) <= max_width:
+            cur = candidate
+        else:
+            chunks.append(cur)
+            cur = ch
+    if cur:
+        chunks.append(cur)
+    return chunks
+
+
 def _wrap_tokens(
     tokens: List[Tuple[str, bool]],
     font_name: str,
@@ -286,6 +306,23 @@ def _wrap_tokens(
 
     for word, is_bold in tokens:
         word_width = _token_width(word, is_bold, font_name, font_size)
+        if word_width > max_width:
+            # Flush current line if non-empty, then split oversized token across lines
+            # (splitting phrases on whitespace first keeps English parenthetical phrases tidy)
+            sub_words = word.split() if " " in word else _split_long_word(word, is_bold, font_name, font_size, max_width)
+            for sw in sub_words:
+                for piece in _split_long_word(sw, is_bold, font_name, font_size, max_width):
+                    pw = _token_width(piece, is_bold, font_name, font_size)
+                    cand_w = current_width + space_width + pw if current_line else pw
+                    if not current_line or cand_w <= max_width:
+                        current_line.append((piece, is_bold))
+                        current_width = cand_w
+                    else:
+                        wrapped.append(current_line)
+                        current_line = [(piece, is_bold)]
+                        current_width = pw
+            continue
+
         candidate_width = current_width + space_width + word_width if current_line else word_width
         if not current_line or candidate_width <= max_width:
             current_line.append((word, is_bold))
@@ -320,9 +357,14 @@ def isolate_and_shape_rtl(text: str, base_dir: str = "R") -> str:
     s = str(text)
     if not _ARABIC_SCRIPT_RE.search(s):
         return s
-    isolated = _isolate_ltr_spans(s) if base_dir == "R" else s
+    if base_dir == "R":
+        isolated = _isolate_ltr_spans(s)
+        # Keep bullet/pipe separators RTL-contextual so adjacent LTR spans stay in logical RTL order
+        isolated = isolated.replace(" • ", "\u200f • \u200f").replace(" | ", "\u200f | \u200f")
+    else:
+        isolated = s
     reshaped = arabic_reshaper.reshape(isolated)
-    return get_display(reshaped, base_dir=base_dir).replace("\u200e", "")
+    return get_display(reshaped, base_dir=base_dir).replace("\u200e", "").replace("\u200f", "")
 
 
 def _bidi_reorder_line_with_bold(line_tokens: List[Tuple[str, bool]], base_dir: str) -> str:
@@ -335,7 +377,7 @@ def _bidi_reorder_line_with_bold(line_tokens: List[Tuple[str, bool]], base_dir: 
     all_bold = all(is_bold for _, is_bold in line_tokens)
 
     if not has_bold or all_bold:
-        bidi_line = get_display(plain_line, base_dir=base_dir).replace("\u200e", "")
+        bidi_line = get_display(plain_line, base_dir=base_dir).replace("\u200e", "").replace("\u200f", "")
         escaped = html.escape(bidi_line, quote=False)
         return f"<b>{escaped}</b>" if all_bold else escaped
 
@@ -370,7 +412,7 @@ def _bidi_reorder_line_with_bold(line_tokens: List[Tuple[str, bool]], base_dir: 
         cur_chars: List[str] = []
         for entry in storage["chars"]:
             ch = entry["ch"]
-            if ch == "\u200e":
+            if ch in ("\u200e", "\u200f"):
                 continue
             b_flag = bool(entry.get("bold", False))
             if b_flag != cur_bold:
@@ -385,7 +427,7 @@ def _bidi_reorder_line_with_bold(line_tokens: List[Tuple[str, bool]], base_dir: 
             out_parts.append(f"<b>{chunk}</b>" if cur_bold else chunk)
         return "".join(out_parts)
     except Exception:
-        bidi_line = get_display(plain_line, base_dir=base_dir).replace("\u200e", "")
+        bidi_line = get_display(plain_line, base_dir=base_dir).replace("\u200e", "").replace("\u200f", "")
         return html.escape(bidi_line, quote=False)
 
 
@@ -441,10 +483,35 @@ def _shape_rtl_html(
 
         tokens: List[Tuple[str, bool]] = []
         for seg_text, is_bold in segments:
-            isolated = _isolate_ltr_spans(seg_text) if _ARABIC_SCRIPT_RE.search(seg_text) else seg_text
-            reshaped = arabic_reshaper.reshape(isolated)
-            for word in reshaped.split():
-                tokens.append((word, is_bold))
+            if base_dir == "R" and _ARABIC_SCRIPT_RE.search(seg_text):
+                # Keep standalone parenthesized LTR phrases like " (Submersible Pump 3-Phase) "
+                # unbreakable across line wraps so BiDi isolates & parens never split.
+                # Leave formula expressions (e.g. ceil(...), P = E / (PSH × 0.76)) on the standard path.
+                paren_re = re.compile(r"(?:^|(?<=\s))\([A-Za-z0-9][A-Za-z0-9.,:/\-\+%°\s]*[A-Za-z0-9%]\)(?=\s|$)")
+                pos = 0
+                for m in paren_re.finditer(seg_text):
+                    if m.start() > pos:
+                        chunk = seg_text[pos:m.start()]
+                        isolated = _isolate_ltr_spans(chunk)
+                        isolated = isolated.replace(" • ", "\u200f • \u200f").replace(" | ", "\u200f | \u200f")
+                        for word in arabic_reshaper.reshape(isolated).split():
+                            tokens.append((word, is_bold))
+                    tokens.append((f"\u200e{m.group(0)}\u200e", is_bold))
+                    pos = m.end()
+                if pos < len(seg_text):
+                    chunk = seg_text[pos:]
+                    isolated = _isolate_ltr_spans(chunk)
+                    isolated = isolated.replace(" • ", "\u200f • \u200f").replace(" | ", "\u200f | \u200f")
+                    for word in arabic_reshaper.reshape(isolated).split():
+                        tokens.append((word, is_bold))
+            elif base_dir == "R":
+                isolated = _isolate_ltr_spans(seg_text)
+                for word in arabic_reshaper.reshape(isolated).split():
+                    tokens.append((word, is_bold))
+            else:
+                reshaped = arabic_reshaper.reshape(seg_text)
+                for word in reshaped.split():
+                    tokens.append((word, is_bold))
 
         if not tokens:
             output_lines.append("")
