@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import {
   ArrowLeft,
   ArrowRight,
@@ -19,6 +18,7 @@ import { TechnicalBlueprintPlaceholder } from '@/components/shared/technical-blu
 import { useLocale } from '@/i18n';
 import { hasValidSlug } from '@/lib/slug';
 
+import { LocalizedLink } from '@/i18n/localized-link';
 const serviceIcons = [Sun, Zap, Shield];
 
 interface ServiceItem {
@@ -46,7 +46,7 @@ function ServiceCard({
   const code = `SRV-0${i + 1}`;
 
   return (
-    <Link href={`/services/${service.slug}`} className="group block h-full">
+    <LocalizedLink href={`/services/${service.slug}`} className="group block h-full">
       <article className="card-engineering relative flex h-full flex-col overflow-hidden">
         <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-border bg-surface-subtle">
           {service.image_url ? (
@@ -113,7 +113,7 @@ function ServiceCard({
           </div>
         </div>
       </article>
-    </Link>
+    </LocalizedLink>
   );
 }
 
@@ -193,20 +193,20 @@ export default function ServicesPage() {
                 {t('home.services_subtitle')}
               </p>
               <div className="mt-6 flex flex-wrap items-center gap-3">
-                <Link
+                <LocalizedLink
                   href="/contact"
                   className="inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-brand-strong"
                 >
                   <span>{t('services.get_consultation')}</span>
                   <ArrowIcon className="h-4 w-4" aria-hidden />
-                </Link>
-                <Link
+                </LocalizedLink>
+                <LocalizedLink
                   href="/calculator"
                   className="inline-flex h-10 items-center gap-2 rounded-lg border border-border bg-card px-5 text-sm font-semibold text-foreground transition-colors hover:border-primary/40 hover:bg-brand-soft/40"
                 >
                   <Calculator className="h-4 w-4 text-primary" aria-hidden />
                   <span>{scopeLabels.calcLabel}</span>
-                </Link>
+                </LocalizedLink>
               </div>
             </div>
 
@@ -290,13 +290,13 @@ export default function ServicesPage() {
                   {scopeLabels.ctaDesc}
                 </p>
               </div>
-              <Link
+              <LocalizedLink
                 href="/contact"
                 className="inline-flex h-11 shrink-0 items-center gap-2 rounded-lg bg-[#086634] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#064B2B]"
               >
                 <span>{t('services.get_consultation')}</span>
                 <ArrowIcon className="h-4 w-4" aria-hidden />
-              </Link>
+              </LocalizedLink>
             </div>
           </div>
         </div>

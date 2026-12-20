@@ -1,10 +1,10 @@
 'use client';
-import Link from 'next/link';
 import { ArrowLeft, ArrowRight, Phone } from 'lucide-react';
 import { useLocale } from '@/i18n';
 import { homepageCopy } from '@/lib/homepage';
 import type { HomepageContact } from '@/types';
 
+import { LocalizedLink } from '@/i18n/localized-link';
 export function ContactSection({ cms }: { cms?: HomepageContact | null }) {
   const { locale, t, isRTL } = useLocale();
 
@@ -40,19 +40,19 @@ export function ContactSection({ cms }: { cms?: HomepageContact | null }) {
               </p>
             </div>
             <div className="flex flex-wrap gap-3 shrink-0">
-              <Link
+              <LocalizedLink
                 href={ctaUrl}
                 className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-primary px-6 text-sm font-semibold text-primary-foreground transition-colors hover:bg-brand-strong"
               >
                 <span>{ctaLabel}</span>
                 <ArrowIcon className="h-4 w-4" aria-hidden />
-              </Link>
-              <Link
+              </LocalizedLink>
+              <LocalizedLink
                 href={quoteUrl}
                 className="inline-flex h-11 items-center justify-center rounded-lg border border-border bg-background px-6 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
               >
                 {quoteLabel}
-              </Link>
+              </LocalizedLink>
             </div>
           </div>
         </div>

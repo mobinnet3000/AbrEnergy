@@ -39,6 +39,51 @@ export interface LoginInput {
   password: string;
 }
 
+export type TypographyFontId =
+  | 'estedad'
+  | 'vazirmatn'
+  | 'inter'
+  | 'noto-sans-arabic'
+  | 'system';
+
+export type TypographyWeight = '300' | '400' | '500' | '600' | '700' | '800';
+
+export type TypographySectionKey =
+  | 'headings'
+  | 'hero'
+  | 'product_titles'
+  | 'product_descriptions'
+  | 'articles'
+  | 'projects'
+  | 'services'
+  | 'calculator'
+  | 'admin_content'
+  | 'pdf_report';
+
+export interface TypographyGlobalConfig {
+  heading_font: TypographyFontId;
+  body_font: TypographyFontId;
+  latin_font: TypographyFontId;
+  arabic_font: TypographyFontId;
+  heading_weight: TypographyWeight;
+  body_weight: TypographyWeight;
+  base_size_px: number;
+  line_height: number;
+}
+
+export interface TypographySectionConfig {
+  inherit: boolean;
+  font_family?: TypographyFontId;
+  weight?: TypographyWeight;
+  size_scale?: number;
+  line_height?: number;
+}
+
+export interface TypographySettings {
+  global: TypographyGlobalConfig;
+  sections: Partial<Record<TypographySectionKey, TypographySectionConfig>>;
+}
+
 export interface SiteSettings {
   company_name: string;
   company_name_en: string;
@@ -73,6 +118,7 @@ export interface SiteSettings {
   default_meta_description: string;
   footer_text: string;
   site_url: string;
+  typography_settings?: TypographySettings;
 }
 
 export interface SeoKeyword {

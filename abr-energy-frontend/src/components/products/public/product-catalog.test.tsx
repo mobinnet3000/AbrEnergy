@@ -71,7 +71,7 @@ describe('ProductBreadcrumbs', () => {
     expect(nav).toBeTruthy();
     const current = screen.getByText('پنل خورشیدی');
     expect(current.getAttribute('aria-current')).toBe('page');
-    expect(screen.getByText('محصولات').closest('a')?.getAttribute('href')).toBe('/products');
+    expect(screen.getByText('محصولات').closest('a')?.getAttribute('href')).toBe('/fa/products');
   });
 });
 
@@ -99,7 +99,7 @@ describe('RelatedProducts', () => {
   it('links related products by their backend slug', () => {
     render(<RelatedProducts items={items} />);
     expect(screen.getByText('products.related_title')).toBeTruthy();
-    expect(screen.getByText('محصول مرتبط').closest('a')?.getAttribute('href')).toBe('/products/related-one');
+    expect(screen.getByText('محصول مرتبط').closest('a')?.getAttribute('href')).toBe('/fa/products/related-one');
     expect(screen.getByText('admin.relation_accessory')).toBeTruthy();
   });
 

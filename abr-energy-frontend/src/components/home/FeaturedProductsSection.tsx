@@ -1,6 +1,5 @@
 'use client';
 import { useCallback, useMemo, useState } from 'react';
-import Link from 'next/link';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { useFeaturedPublicProducts, usePublicProductCategories } from '@/hooks/use-api';
 import { useLocale } from '@/i18n';
@@ -11,6 +10,7 @@ import { hasValidSlug } from '@/lib/slug';
 import { isHomepagePreviewEnabled, previewProducts } from '@/lib/homepage-preview';
 import type { HomepageSection, ProductListItem } from '@/types';
 
+import { LocalizedLink } from '@/i18n/localized-link';
 function featuredItems(data: unknown): ProductListItem[] {
   if (Array.isArray(data)) return data as ProductListItem[];
   if (data && typeof data === 'object' && Array.isArray((data as { results?: unknown }).results)) {
@@ -112,13 +112,13 @@ export function FeaturedProductsSection({ cms }: {
               {subtitle}
             </p>
           </div>
-          <Link
+          <LocalizedLink
             href="/products"
             className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-primary hover:text-brand-strong transition-colors"
           >
             <span>{t('common.view_all')}</span>
             <ArrowIcon className="h-4 w-4" aria-hidden />
-          </Link>
+          </LocalizedLink>
         </div>
 
         {showFilter && (

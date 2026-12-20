@@ -1,7 +1,6 @@
 'use client';
 
 import { useMemo } from 'react';
-import Link from 'next/link';
 import { ArrowLeft, Folder, Layers, Package, Star } from 'lucide-react';
 import { useLocale } from '@/i18n';
 import { usePublicProductCategories } from '@/hooks/use-api';
@@ -12,6 +11,7 @@ import { hasValidSlug } from '@/lib/slug';
 import { ProductEmptyState } from '@/components/products/public';
 import type { ProductCategory } from '@/types';
 
+import { LocalizedLink } from '@/i18n/localized-link';
 function formatLocaleDigits(n: number | string, locale: string): string {
   const numLocale = locale === 'en' ? 'en-US' : locale === 'ar' ? 'ar-EG' : 'fa-IR';
   return Number(n).toLocaleString(numLocale);
@@ -56,14 +56,14 @@ export function CategoryIndexClient() {
             title={t('products.categories_title')}
             subtitle={t('products.categories_subtitle')}
             actions={
-              <Link
+              <LocalizedLink
                 href="/products"
                 className="inline-flex h-10 items-center gap-2 rounded-xl border border-primary/30 bg-card px-4 text-sm font-semibold text-primary shadow-xs transition hover:border-primary hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-primary"
               >
                 <Package className="h-4 w-4" aria-hidden />
                 {t('products.all_products')}
                 <ArrowLeft className="h-4 w-4 rtl:rotate-0 rotate-180" aria-hidden />
-              </Link>
+              </LocalizedLink>
             }
           />
         </div>
@@ -146,14 +146,14 @@ export function CategoryIndexClient() {
                             </div>
                           </div>
 
-                          <Link
+                          <LocalizedLink
                             href={`/products/category/${root.slug}`}
                             aria-label={`${t('products.view_category_main')} ${root.title}`}
                             className="inline-flex items-center gap-2 self-start rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:bg-brand-strong focus-visible:outline-2 focus-visible:outline-primary sm:self-auto"
                           >
                             {t('products.view_category_main')}
                             <ArrowLeft className="h-4 w-4 rtl:rotate-0 rotate-180" aria-hidden />
-                          </Link>
+                          </LocalizedLink>
                         </div>
 
                         {/* Nested Subcategories */}
@@ -166,13 +166,13 @@ export function CategoryIndexClient() {
                         ) : (
                           <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-border bg-surface-subtle/60 px-5 py-4">
                             <p className="text-sm text-muted-foreground">{t('products.no_subcategories')}</p>
-                            <Link
+                            <LocalizedLink
                               href={`/products/category/${root.slug}`}
                               className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary transition hover:text-brand-strong hover:underline"
                             >
                               {t('products.explore_category')}
                               <ArrowLeft className="h-4 w-4 rtl:rotate-0 rotate-180" aria-hidden />
-                            </Link>
+                            </LocalizedLink>
                           </div>
                         )}
                       </section>
@@ -203,7 +203,7 @@ function SubcategoryCard({
   );
 
   return (
-    <Link
+    <LocalizedLink
       href={`/products/category/${category.slug}`}
       className="group flex h-full flex-col justify-between gap-3 rounded-xl border border-border bg-surface-subtle/50 p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/50 hover:bg-card hover:shadow-sm focus-visible:outline-2 focus-visible:outline-primary"
     >
@@ -237,6 +237,6 @@ function SubcategoryCard({
           aria-hidden
         />
       </span>
-    </Link>
+    </LocalizedLink>
   );
 }

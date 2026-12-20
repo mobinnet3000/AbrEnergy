@@ -1,6 +1,5 @@
 'use client';
 import { useMemo } from 'react';
-import Link from 'next/link';
 import { ArrowLeft, ArrowRight, Sun, Zap, Wrench, ShieldCheck } from 'lucide-react';
 import { useFeaturedPublicProducts, useSiteSettings } from '@/hooks/use-api';
 import { HomepageShowcase } from '@/components/home/HomepageShowcase';
@@ -9,6 +8,7 @@ import { homepageCopy } from '@/lib/homepage';
 import { isHomepagePreviewEnabled, previewCategories, previewProducts, previewVisuals } from '@/lib/homepage-preview';
 import type { HomepageHero, HomepageVisual, ProductCategory, ProductListItem } from '@/types';
 
+import { LocalizedLink } from '@/i18n/localized-link';
 const HERO_POINTS = [
   { key: 'home.hero_point_1', Icon: Sun },
   { key: 'home.hero_point_2', Icon: Zap },
@@ -136,14 +136,14 @@ export function HeroSection({
                       <ArrowIcon className="h-4 w-4" aria-hidden />
                     </a>
                   ) : (
-                    <Link
+                    <LocalizedLink
                       href={primaryUrl}
                       data-testid="hero-cta-primary"
                       className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-[#086634] px-6 text-sm font-semibold text-white shadow-[0_10px_24px_-8px_rgba(8,102,52,0.45)] transition-all hover:bg-[#064B2B] dark:bg-primary dark:text-primary-foreground dark:hover:bg-brand-strong"
                     >
                       <span>{primaryLabel}</span>
                       <ArrowIcon className="h-4 w-4" aria-hidden />
-                    </Link>
+                    </LocalizedLink>
                   )
                 )}
                 {showSecondary && (
@@ -158,13 +158,13 @@ export function HeroSection({
                       {secondaryLabel}
                     </a>
                   ) : (
-                    <Link
+                    <LocalizedLink
                       href={secondaryUrl}
                       data-testid="hero-cta-secondary"
                       className="inline-flex h-11 items-center justify-center rounded-lg border border-[#080B09]/15 bg-card/90 px-6 text-sm font-semibold text-foreground transition-colors hover:border-[#086634]/40 hover:bg-[#EAF4EE]/60 dark:border-border dark:hover:bg-surface-subtle"
                     >
                       {secondaryLabel}
-                    </Link>
+                    </LocalizedLink>
                   )
                 )}
               </div>

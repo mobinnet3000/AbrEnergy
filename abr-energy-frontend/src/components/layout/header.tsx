@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { Menu, X, LogIn, User, Calculator } from 'lucide-react';
 import { useAuthStore } from '@/stores/auth-store';
 import { useLocale, localeNames, activeLocales } from '@/i18n';
+import { localizeHref } from '@/i18n/localized-link';
 import type { Locale } from '@/i18n';
 import { cn } from '@/lib/utils';
 import { BrandLogo } from '@/components/layout/brand-logo';
@@ -107,7 +108,7 @@ export function Header() {
           <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
             {/* Compact Calculator CTA */}
             <Link
-              href="/calculator"
+              href={localizeHref('/calculator', locale)}
               className={cn(
                 'hidden sm:inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors whitespace-nowrap',
                 isActive('/calculator')
@@ -125,7 +126,7 @@ export function Header() {
             {/* Auth */}
             {isAuthenticated ? (
               <Link
-                href={canAccessAdminShell(user?.role) ? '/admin' : '/dashboard'}
+                href={localizeHref(canAccessAdminShell(user?.role) ? '/admin' : '/dashboard', locale)}
                 className="inline-flex h-8 sm:h-9 items-center gap-1.5 rounded-lg border border-[#086634]/20 bg-[#F4F8F5] px-2.5 sm:px-3 text-xs font-semibold text-[#080B09] transition-colors hover:bg-[#EAF4EE] dark:border-emerald-500/20 dark:bg-emerald-950/30 dark:text-white dark:hover:bg-emerald-950/50"
               >
                 <User className="h-4 w-4 text-[#086634] dark:text-emerald-400" aria-hidden />
@@ -133,7 +134,7 @@ export function Header() {
               </Link>
             ) : (
               <Link
-                href="/login"
+                href={localizeHref('/login', locale)}
                 className="inline-flex h-8 sm:h-9 items-center gap-1 sm:gap-1.5 whitespace-nowrap rounded-lg bg-[#086634] px-2.5 sm:px-3.5 text-[11px] sm:text-xs font-semibold text-white transition-colors hover:bg-[#064B2B] dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
               >
                 <LogIn className="h-3.5 w-3.5 shrink-0" aria-hidden />
@@ -190,7 +191,7 @@ export function Header() {
 
             <div className="mt-5 border-t border-[#086634]/12 pt-4 space-y-3 dark:border-white/10">
               <Link
-                href="/calculator"
+                href={localizeHref('/calculator', locale)}
                 onClick={closeMobile}
                 className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#086634] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#064B2B] dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
               >

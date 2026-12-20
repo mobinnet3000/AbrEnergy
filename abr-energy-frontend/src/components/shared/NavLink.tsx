@@ -1,6 +1,6 @@
 'use client';
-import Link from 'next/link';
 import { motion } from 'framer-motion';
+import { LocalizedLink } from '@/i18n/localized-link';
 import { cn } from '@/lib/utils';
 
 interface NavLinkProps {
@@ -24,7 +24,7 @@ export function NavLinkDesktop({
   'data-home-nav-link': dataHomeNavLink,
 }: NavLinkProps) {
   return (
-    <Link
+    <LocalizedLink
       href={href}
       onClick={onClick}
       data-home-nav-link={dataHomeNavLink}
@@ -51,7 +51,7 @@ export function NavLinkDesktop({
           transition={{ type: 'spring', stiffness: 380, damping: 30 }}
         />
       )}
-    </Link>
+    </LocalizedLink>
   );
 }
 
@@ -64,7 +64,7 @@ export function NavLinkMobile({
   'data-home-nav-link': dataHomeNavLink,
 }: NavLinkProps) {
   return (
-    <Link
+    <LocalizedLink
       href={href}
       onClick={onClick}
       data-home-nav-link={dataHomeNavLink}
@@ -77,6 +77,6 @@ export function NavLinkMobile({
       )}
     >
       {children}
-    </Link>
+    </LocalizedLink>
   );
 }

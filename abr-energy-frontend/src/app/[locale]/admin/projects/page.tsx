@@ -1,7 +1,6 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import axiosInstance from '@/api/axios';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -22,6 +21,7 @@ import {
 } from '@/lib/admin-list-query';
 import { useLocale } from '@/i18n';
 
+import { LocalizedLink, localizeHref } from '@/i18n/localized-link';
 const locales = [
   { code: 'fa', label: 'FA', color: 'text-green-600' },
   { code: 'ar', label: 'AR', color: 'text-red-500' },
@@ -41,7 +41,7 @@ type ProjectRow = Record<string, unknown>;
 // discipline — documented in the Phase 9.2 report, not faked). The view
 // declares no `ordering_fields`, so no ordering UI is offered.
 export default function AdminProjectsPage() {
-  const { t } = useLocale();
+  const {t, locale } = useLocale();
   const qc = useQueryClient();
   const router = useRouter();
   const pathname = usePathname();
@@ -167,9 +167,9 @@ export default function AdminProjectsPage() {
   return (
     <div>
       <PageHeader title={t('admin.projects')} description="Manage CMS projects and multilingual content">
-        <Link href="/admin/projects/new">
+        <LocalizedLink href="/admin/projects/new">
           <Button><Plus className="h-4 w-4 mr-1" /> {t('admin.create_project')}</Button>
-        </Link>
+        </LocalizedLink>
       </PageHeader>
 
       <Card className="mb-4">
@@ -203,7 +203,7 @@ export default function AdminProjectsPage() {
             <EmptyState
               title={t('admin.no_projects')}
               message=""
-              action={{ label: t('admin.create_first_project'), onClick: () => { router.push('/admin/projects/new'); } }}
+              action={{ label: t('admin.create_first_project'), onClick: () => { router.push(localizeHref('/admin/projects/new', locale)); } }}
             />
           </CardContent>
         </Card>
@@ -241,9 +241,9 @@ export default function AdminProjectsPage() {
                       </td>
                       <td className="py-3 px-4">
                         <div className="flex gap-1">
-                          <Link href={`/admin/projects/${p.id}/edit`} className="inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors hover:bg-muted h-8 w-8" aria-label="Edit">
+                          <LocalizedLink href={`/admin/projects/${p.id}/edit`} className="inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors hover:bg-muted h-8 w-8" aria-label="Edit">
                             <Pencil className="h-3.5 w-3.5" />
-                          </Link>
+                          </LocalizedLink>
                           <button type="button" onClick={() => handleDelete(p.id as string)} className="inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors hover:bg-destructive/10 hover:text-destructive h-8 w-8" aria-label="Delete">
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>

@@ -23,9 +23,9 @@ import {
   type ServiceFormValues,
 } from '@/lib/cms-form-contracts';
 import { contentSaveErrorMessage } from '@/lib/cms-error-toast';
-import Link from 'next/link';
 import { useLocale } from '@/i18n';
 
+import { LocalizedLink, localizeHref } from '@/i18n/localized-link';
 const locales: { value: ContentLocale; label: string }[] = [
   { value: 'fa', label: 'فارسی' },
   { value: 'ar', label: 'العربية' },
@@ -47,7 +47,7 @@ function createEmptyServiceForm(): ServiceFormValues {
 const emptyServiceForm = createEmptyServiceForm();
 
 export default function AdminServiceNewPage() {
-  const { t } = useLocale();
+  const {t, locale } = useLocale();
   const router = useRouter();
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState<ServiceFormValues>(createEmptyServiceForm);
@@ -58,7 +58,7 @@ export default function AdminServiceNewPage() {
   // touch the form, so edits stay dirty by construction.
   const isDirty = JSON.stringify(form) !== JSON.stringify(emptyServiceForm);
   const guard = useDirtyNavigationGuard({ isDirty });
-  const backHref = '/admin/services';
+  const backHref = localizeHref('/admin/services', locale);
 
   const update = (field: string, value: unknown) => setForm((prev) => ({ ...prev, [field]: value }));
 
@@ -77,7 +77,7 @@ export default function AdminServiceNewPage() {
     try {
       await axiosInstance.post('/admin/services/', buildServicePayload(form));
       toast.success(t('admin.service_created'));
-      router.push('/admin/services');
+      router.push(localizeHref('/admin/services', locale));
     } catch (error) {
       toast.error(contentSaveErrorMessage(t('admin.service_save_failed'), error));
     } finally {
@@ -87,13 +87,13 @@ export default function AdminServiceNewPage() {
 
   return (
     <div>
-      <Link
+      <LocalizedLink
         href="/admin/services"
         onClick={(e) => guard.guardLinkClick(e, backHref, () => router.push(backHref))}
         className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-6"
       >
         <ArrowLeft className="h-4 w-4" /> {t('admin.back_to_services')}
-      </Link>
+      </LocalizedLink>
       <PageHeader title={t('admin.new_service')}>
         <Button onClick={handleSubmit} disabled={saving}>
           {saving && <Loader2 className="h-4 w-4 animate-spin mr-1" />}

@@ -139,7 +139,7 @@ describe('Phase 12.20 — Projects Flow', () => {
 
     // Check detail links
     const links = screen.getAllByRole('link');
-    const isfahanLink = links.find((l) => l.getAttribute('href') === '/projects/isfahan-5mw');
+    const isfahanLink = links.find((l) => l.getAttribute('href') === '/fa/projects/isfahan-5mw');
     expect(isfahanLink).toBeDefined();
   });
 

@@ -110,23 +110,23 @@ describe('ProductDetailClient breadcrumbs & category journey (Phase 12.19)', () 
 
     // Home link
     const homeLink = screen.getByRole('link', { name: 'products.home_crumb' });
-    expect(homeLink.getAttribute('href')).toBe('/');
+    expect(homeLink.getAttribute('href')).toBe('/fa');
 
     // Catalog link
     const productsLink = screen.getByRole('link', { name: 'products.title' });
-    expect(productsLink.getAttribute('href')).toBe('/products');
+    expect(productsLink.getAttribute('href')).toBe('/fa/products');
 
     // Categories index link
     const categoriesLink = screen.getByRole('link', { name: 'products.categories_crumb' });
-    expect(categoriesLink.getAttribute('href')).toBe('/products/category');
+    expect(categoriesLink.getAttribute('href')).toBe('/fa/products/category');
 
     // Root category link
     const rootCatLink = screen.getByRole('link', { name: 'پکیج‌های خورشیدی' });
-    expect(rootCatLink.getAttribute('href')).toBe('/products/category/solar-packages');
+    expect(rootCatLink.getAttribute('href')).toBe('/fa/products/category/solar-packages');
 
     // Subcategory link
     const subCatLinks = screen.getAllByRole('link', { name: 'ویلا' });
-    expect(subCatLinks.some((l) => l.getAttribute('href') === '/products/category/solar-villa')).toBe(true);
+    expect(subCatLinks.some((l) => l.getAttribute('href') === '/fa/products/category/solar-villa')).toBe(true);
 
     // Current product leaf
     const currentLeaf = within(nav).getByText('پکیج خورشیدی ۳ کیلووات ویلایی');
@@ -140,9 +140,9 @@ describe('ProductDetailClient breadcrumbs & category journey (Phase 12.19)', () 
 
     expect(screen.getByText('products.product_not_found')).toBeTruthy();
     const catIndexLink = screen.getByRole('link', { name: 'products.categories_label' });
-    expect(catIndexLink.getAttribute('href')).toBe('/products/category');
+    expect(catIndexLink.getAttribute('href')).toBe('/fa/products/category');
     const catalogLink = screen.getByRole('link', { name: 'products.back_to_products' });
-    expect(catalogLink.getAttribute('href')).toBe('/products');
+    expect(catalogLink.getAttribute('href')).toBe('/fa/products');
   });
 
   it('renders ErrorState (not 404) when product fetch is throttled with 429', () => {

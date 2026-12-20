@@ -1,8 +1,8 @@
 'use client';
-import Link from 'next/link';
 import { ChevronLeft } from 'lucide-react';
 import { Fragment } from 'react';
 
+import { LocalizedLink } from '@/i18n/localized-link';
 export interface Crumb {
   label: string;
   href?: string;
@@ -22,12 +22,12 @@ export function ProductBreadcrumbs({ trail }: { trail: Crumb[] }) {
               )}
               <li className="flex items-center">
                 {crumb.href && !last ? (
-                  <Link
+                  <LocalizedLink
                     href={crumb.href}
                     className="text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-emerald-500 rounded"
                   >
                     {crumb.label}
-                  </Link>
+                  </LocalizedLink>
                 ) : (
                   <span
                     aria-current={last ? 'page' : undefined}

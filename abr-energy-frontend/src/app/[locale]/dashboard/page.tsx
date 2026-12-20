@@ -1,6 +1,5 @@
 'use client';
 import { useState, useEffect } from 'react';
-import Link from 'next/link';
 import {
   Calculator,
   Bell,
@@ -23,7 +22,7 @@ import {
 } from '@/components/dashboard/charts';
 import { useAuthStore } from '@/stores/auth-store';
 import { useCalcHistory, useNotifications, useUnreadCount } from '@/hooks/use-api';
-import { useLocale } from '@/i18n';
+import { useLocale, LocalizedLink } from '@/i18n';
 import { energyCardApi, type GamificationProgress } from '@/api/calculator';
 import { GamificationPanel } from '@/components/calculator/GamificationPanel';
 import type { CalculationHistory } from '@/types';
@@ -120,12 +119,12 @@ export default function DashboardPage() {
         }
         description={t('dashboard.welcome_subtitle')}
       >
-        <Link href={`/${locale}/calculator`}>
+        <LocalizedLink href="/calculator">
           <Button className="gap-2 bg-primary text-primary-foreground hover:bg-brand-strong">
             <Sun className="h-4 w-4" aria-hidden="true" />
             <span>{t('dashboard.new_calculation')}</span>
           </Button>
-        </Link>
+        </LocalizedLink>
       </PageHeader>
 
       {/* Customer KPI Strip */}
@@ -208,13 +207,13 @@ export default function DashboardPage() {
             <CardTitle className="font-heading text-base font-semibold">
               {t('dashboard.recent_calculations')}
             </CardTitle>
-            <Link
+            <LocalizedLink
               href="/dashboard/calculations"
               className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
             >
               <span>{t('dashboard.view_all')}</span>
               <ArrowIcon className="h-3.5 w-3.5" aria-hidden="true" />
-            </Link>
+            </LocalizedLink>
           </CardHeader>
           <CardContent className="pt-3">
             {calculations.length === 0 ? (
@@ -275,12 +274,12 @@ export default function DashboardPage() {
                 <User className="h-4 w-4 text-primary" aria-hidden="true" />
                 {t('dashboard.account_summary')}
               </CardTitle>
-              <Link
+              <LocalizedLink
                 href="/dashboard/profile"
                 className="text-xs font-medium text-primary hover:underline"
               >
                 {t('dashboard.edit_profile')}
-              </Link>
+              </LocalizedLink>
             </CardHeader>
             <CardContent className="space-y-2 pt-4 text-sm">
               <p className="font-semibold text-foreground">{user?.full_name || '—'}</p>
@@ -299,12 +298,12 @@ export default function DashboardPage() {
                 <Bell className="h-4 w-4 text-amber-600" aria-hidden="true" />
                 {t('dashboard.notifications')}
               </CardTitle>
-              <Link
+              <LocalizedLink
                 href="/dashboard/notifications"
                 className="text-xs font-medium text-primary hover:underline"
               >
                 {t('dashboard.view_all')}
-              </Link>
+              </LocalizedLink>
             </CardHeader>
             <CardContent className="pt-3">
               {notifications.length === 0 ? (

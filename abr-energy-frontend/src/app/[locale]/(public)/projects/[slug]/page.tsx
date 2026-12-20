@@ -2,7 +2,6 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'next/navigation';
-import Link from 'next/link';
 import {
   ArrowLeft,
   ArrowRight,
@@ -22,6 +21,7 @@ import { ErrorState, NotFoundState } from '@/components/shared/states';
 import { TechnicalBlueprintPlaceholder } from '@/components/shared/technical-blueprint-placeholder';
 import { formatProjectType, formatProjectStatus, formatProjectLocation } from '@/lib/project-helpers';
 
+import { LocalizedLink } from '@/i18n/localized-link';
 function statusOf(error: unknown): number | undefined {
   return (error as AxiosError)?.response?.status;
 }
@@ -79,18 +79,18 @@ export default function ProjectDetailPage() {
             />
           )}
           <div className="flex flex-wrap justify-center gap-3 pb-20">
-            <Link
+            <LocalizedLink
               href="/projects"
               className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-4 py-2.5 text-xs font-semibold text-foreground transition hover:bg-muted"
             >
               {t('projects.back_to_projects')}
-            </Link>
-            <Link
+            </LocalizedLink>
+            <LocalizedLink
               href="/contact"
               className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-xs font-semibold text-primary-foreground transition hover:bg-brand-strong"
             >
               {t('contact.title')}
-            </Link>
+            </LocalizedLink>
           </div>
         </div>
       </InternalPageShell>
@@ -305,19 +305,19 @@ export default function ProjectDetailPage() {
                   {t('projects.cta_desc')}
                 </p>
                 <div className="mt-5 flex flex-col gap-2.5">
-                  <Link
+                  <LocalizedLink
                     href="/contact"
                     className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#086634] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#064B2B]"
                   >
                     <span>{t('projects.cta_button')}</span>
                     <ArrowIcon className="h-4 w-4" aria-hidden />
-                  </Link>
-                  <Link
+                  </LocalizedLink>
+                  <LocalizedLink
                     href="/projects"
                     className="inline-flex h-10 w-full items-center justify-center rounded-lg border border-white/15 bg-white/5 px-4 text-xs font-semibold text-slate-200 transition-colors hover:bg-white/10"
                   >
                     {t('projects.back_to_projects')}
-                  </Link>
+                  </LocalizedLink>
                 </div>
               </div>
             </aside>

@@ -62,8 +62,8 @@ describe('Phase 12.18 — InternalPageHeader', () => {
     );
 
     expect(screen.getByRole('navigation', { name: 'breadcrumb' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'خانه' })).toHaveAttribute('href', '/');
-    expect(screen.getByRole('link', { name: 'محصولات' })).toHaveAttribute('href', '/products');
+    expect(screen.getByRole('link', { name: 'خانه' })).toHaveAttribute('href', '/fa');
+    expect(screen.getByRole('link', { name: 'محصولات' })).toHaveAttribute('href', '/fa/products');
     expect(screen.getByText('پنل خورشیدی ۵۵۰ وات', { selector: 'span[aria-current="page"]' })).toBeInTheDocument();
     expect(screen.getByTestId('header-action')).toBeInTheDocument();
   });

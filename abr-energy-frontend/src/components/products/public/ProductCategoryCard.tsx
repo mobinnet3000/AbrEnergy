@@ -1,10 +1,10 @@
 'use client';
-import Link from 'next/link';
 import { ArrowLeft, Layers, Star } from 'lucide-react';
 import { useLocale } from '@/i18n';
 import type { ProductCategory } from '@/types';
 import { cn } from '@/lib/utils';
 
+import { LocalizedLink } from '@/i18n/localized-link';
 interface ProductCategoryCardProps {
   category: ProductCategory;
   /** Surface tone. Default `light` (theme-adaptive via CSS tokens). */
@@ -20,7 +20,7 @@ export function ProductCategoryCard({ category, tone = 'light' }: ProductCategor
   const numLocale = locale === 'en' ? 'en-US' : locale === 'ar' ? 'ar-EG' : 'fa-IR';
 
   return (
-    <Link
+    <LocalizedLink
       href={href}
       className={cn(
         'group relative flex h-full flex-col overflow-hidden rounded-2xl border transition-all duration-300',
@@ -126,6 +126,6 @@ export function ProductCategoryCard({ category, tone = 'light' }: ProductCategor
           aria-hidden
         />
       </span>
-    </Link>
+    </LocalizedLink>
   );
 }

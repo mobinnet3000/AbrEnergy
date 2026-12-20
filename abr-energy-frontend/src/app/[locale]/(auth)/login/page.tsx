@@ -1,7 +1,6 @@
 'use client';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -14,7 +13,7 @@ import { toast } from 'sonner';
 import axiosInstance from '@/api/axios';
 import { useAuthStore } from '@/stores/auth-store';
 import { canAccessAdminShell } from '@/lib/admin-permissions';
-import { useLocale } from '@/i18n';
+import { useLocale, LocalizedLink } from '@/i18n';
 
 const loginSchema = z.object({ email: z.string().email(), password: z.string().min(1) });
 type LoginForm = z.infer<typeof loginSchema>;
@@ -22,7 +21,7 @@ type LoginForm = z.infer<typeof loginSchema>;
 export default function LoginPage() {
   const router = useRouter();
   const setAuth = useAuthStore((s) => s.setAuth);
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
@@ -38,8 +37,8 @@ export default function LoginPage() {
       const { user } = res.data;
       setAuth(user);
       toast.success(t('auth.login_success') || 'Welcome back!');
-      if (canAccessAdminShell(user.role)) router.push('/admin');
-      else router.push('/dashboard');
+      if (canAccessAdminShell(user.role)) router.push(`/${locale}/admin`);
+      else router.push(`/${locale}/dashboard`);
     } catch {
       toast.error(t('auth.login_error'));
     } finally {
@@ -54,9 +53,9 @@ export default function LoginPage() {
       footer={
         <p className="text-center text-sm text-muted-foreground">
           {t('auth.no_account')}{' '}
-          <Link href="/register" className="font-semibold text-primary hover:underline">
+          <LocalizedLink href="/register" className="font-semibold text-primary hover:underline">
             {t('common.register')}
-          </Link>
+          </LocalizedLink>
         </p>
       }
     >

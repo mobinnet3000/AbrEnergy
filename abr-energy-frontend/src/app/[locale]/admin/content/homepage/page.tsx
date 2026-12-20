@@ -1,6 +1,5 @@
 'use client';
 import { useCallback, useMemo, useState } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ExternalLink, Loader2, Lock } from 'lucide-react';
 import { toast } from 'sonner';
@@ -24,6 +23,7 @@ import {
   type PickerOption,
 } from '@/components/homepage';
 import { useLocale } from '@/i18n';
+import { LocalizedLink, localizeHref } from '@/i18n/localized-link';
 import { useAuthStore } from '@/stores/auth-store';
 import { canManageHomepage } from '@/lib/admin-permissions';
 import {
@@ -107,7 +107,7 @@ function CtaFields({
 }
 
 export default function HomepageStudioPage() {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const router = useRouter();
   const user = useAuthStore((s) => s.user);
   const canEdit = canManageHomepage(user?.role);
@@ -240,7 +240,7 @@ export default function HomepageStudioPage() {
         // Dirty state is now clean: navigate without prompting. Routed
         // through the guard's bypass (not requestNavigation) because this
         // closure still sees the pre-save `dirty === true`.
-        if (mode === 'save') guard.navigateAfterSave(() => router.push('/admin'));
+        if (mode === 'save') guard.navigateAfterSave(() => router.push(localizeHref('/admin', locale)));
         else refetch();
       },
       onError: (err) => {
@@ -273,13 +273,13 @@ export default function HomepageStudioPage() {
   return (
     <div>
       <nav className="flex items-center gap-1.5 text-sm text-muted-foreground mb-6" aria-label="Breadcrumb">
-        <Link
+        <LocalizedLink
           href="/admin"
           className="hover:text-foreground"
-          onClick={(e) => guard.guardLinkClick(e, '/admin', () => router.push('/admin'))}
+          onClick={(e) => guard.guardLinkClick(e, localizeHref('/admin', locale), () => router.push(localizeHref('/admin', locale)))}
         >
           {t('admin.dashboard')}
-        </Link>
+        </LocalizedLink>
         <span aria-hidden="true">/</span>
         <span className="text-foreground">{t('admin.homepage_studio')}</span>
       </nav>
@@ -719,7 +719,7 @@ export default function HomepageStudioPage() {
         {/* ── Sticky save bar ── */}
         <div className="sticky bottom-0 z-10 mt-6 border-t bg-background/95 backdrop-blur py-3">
           <div className="flex flex-wrap items-center justify-end gap-2">
-            <Button type="button" variant="ghost" onClick={() => guard.requestNavigation('/admin', () => router.push('/admin'))}>
+            <Button type="button" variant="ghost" onClick={() => guard.requestNavigation(localizeHref('/admin', locale), () => router.push(localizeHref('/admin', locale)))}>
               {t('common.cancel')}
             </Button>
             <Button type="button" variant="outline" disabled={updateMut.isPending || !canEdit} onClick={() => onSave('continue')}>

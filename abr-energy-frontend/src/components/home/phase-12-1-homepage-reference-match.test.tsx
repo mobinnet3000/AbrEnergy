@@ -227,8 +227,8 @@ describe('Phase 12.1 — first-viewport reference composition', () => {
     const rail = screen.getByTestId('product-rail');
     const links = within(rail).getAllByRole('link');
     const hrefs = links.map((a) => a.getAttribute('href'));
-    expect(hrefs).toContain('/products/category/solar-packages');
-    expect(hrefs).toContain('/products/category/solar-structure');
+    expect(hrefs).toContain('/fa/products/category/solar-packages');
+    expect(hrefs).toContain('/fa/products/category/solar-structure');
     // RTL keyboard: arrows move within rail without page overflow.
     fireEvent.keyDown(rail.querySelector('[role="navigation"]') ?? rail, { key: 'ArrowLeft' });
     expect(rail.textContent).toContain('پکیج‌های خورشیدی');

@@ -1,5 +1,4 @@
 'use client';
-import Link from 'next/link';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { useArticles } from '@/hooks/use-api';
 import { useLocale } from '@/i18n';
@@ -10,6 +9,7 @@ import { homepageCopy } from '@/lib/homepage';
 import { hasValidSlug } from '@/lib/slug';
 import type { HomepageSection } from '@/types';
 
+import { LocalizedLink } from '@/i18n/localized-link';
 function formatPublishDate(iso: string, locale: string): string | null {
   try {
     const d = new Date(iso);
@@ -70,13 +70,13 @@ export function ArticlesSection({ cms }: {
               {subtitle}
             </p>
           </div>
-          <Link
+          <LocalizedLink
             href="/articles"
             className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-primary hover:text-brand-strong transition-colors"
           >
             <span>{t('common.view_all')}</span>
             <ArrowIcon className="h-4 w-4" aria-hidden />
-          </Link>
+          </LocalizedLink>
         </div>
 
         {loading ? (
@@ -91,7 +91,7 @@ export function ArticlesSection({ cms }: {
               const categoryTitle = (a as { category_title?: string }).category_title || t('articles.label');
 
               return (
-                <Link
+                <LocalizedLink
                   key={(a.id as string) || (a.slug as string) || `art-${idx}`}
                   href={`/articles/${a.slug}`}
                   className="group block h-full"
@@ -126,7 +126,7 @@ export function ArticlesSection({ cms }: {
                       )}
                     </div>
                   </article>
-                </Link>
+                </LocalizedLink>
               );
             })}
           </div>

@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import type { LucideIcon } from 'lucide-react';
 import { ArrowUpRight, ArrowDownLeft } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
@@ -8,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useLocale } from '@/i18n';
 
+import { LocalizedLink } from '@/i18n/localized-link';
 export type KpiTone = 'default' | 'brand' | 'navy' | 'warning' | 'danger';
 
 export interface KpiCardProps {
@@ -126,13 +126,13 @@ export function KpiCard({
               <span />
             )}
             {href && (
-              <Link
+              <LocalizedLink
                 href={href}
                 className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-primary transition-colors hover:text-brand-strong hover:underline"
               >
                 <span>{hrefLabel ?? t('common.view_all')}</span>
                 <ArrowIcon className="h-3.5 w-3.5" aria-hidden="true" />
-              </Link>
+              </LocalizedLink>
             )}
           </div>
         )}

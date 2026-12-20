@@ -64,24 +64,24 @@ describe('Phase 12.13 — listing pages never link empty/blank slugs', () => {
     mocks.services = { data: { results: [SERVICE_VALID, SERVICE_EMPTY, SERVICE_BLANK] }, isLoading: false };
     render(<ServicesPage />);
     const list = hrefs();
-    expect(list).toContain('/services/grid-tied');
-    expect(list).not.toContain('/services/');
-    expect(list).not.toContain('/services');
+    expect(list).toContain('/fa/services/grid-tied');
+    expect(list).not.toContain('/fa/services/');
+    expect(list).not.toContain('/fa/services');
     expect(screen.queryByText('bl')).toBeNull();
   });
 
   it('projects list skips slug-less projects', () => {
     mocks.projects = { data: { results: [PROJECT_VALID, PROJECT_EMPTY] }, isLoading: false };
     render(<ProjectsPage />);
-    expect(hrefs()).toContain('/projects/tehran-1');
-    expect(hrefs()).not.toContain('/projects/');
+    expect(hrefs()).toContain('/fa/projects/tehran-1');
+    expect(hrefs()).not.toContain('/fa/projects/');
   });
 
   it('articles list skips slug-less articles', () => {
     mocks.articles = { data: { results: [ARTICLE_VALID, ARTICLE_EMPTY] }, isLoading: false };
     render(<ArticlesPage />);
-    expect(hrefs()).toContain('/articles/solar-guide');
-    expect(hrefs()).not.toContain('/articles/');
+    expect(hrefs()).toContain('/fa/articles/solar-guide');
+    expect(hrefs()).not.toContain('/fa/articles/');
   });
 });
 
@@ -89,21 +89,21 @@ describe('Phase 12.13 — homepage sections never link empty/blank slugs', () =>
   it('services section filters invalid slugs', () => {
     mocks.services = { data: { results: [SERVICE_VALID, SERVICE_EMPTY, SERVICE_BLANK] }, isLoading: false };
     const { container } = render(<ServicesSection />);
-    expect(container.querySelectorAll('a[href^="/services/"]').length).toBe(1);
-    expect(container.querySelector('a[href="/services/"]')).toBeNull();
+    expect(container.querySelectorAll('a[href^="/fa/services/"]').length).toBe(1);
+    expect(container.querySelector('a[href="/fa/services/"]')).toBeNull();
   });
 
   it('projects section filters invalid slugs', () => {
     mocks.featuredProjects = { data: { results: [PROJECT_VALID, PROJECT_EMPTY] }, isLoading: false, error: null };
     const { container } = render(<ProjectsSection />);
-    expect(container.querySelectorAll('a[href^="/projects/"]').length).toBe(1);
-    expect(container.querySelector('a[href="/projects/"]')).toBeNull();
+    expect(container.querySelectorAll('a[href^="/fa/projects/"]').length).toBe(1);
+    expect(container.querySelector('a[href="/fa/projects/"]')).toBeNull();
   });
 
   it('articles section filters invalid slugs', () => {
     mocks.articles = { data: { results: [ARTICLE_VALID, ARTICLE_EMPTY] }, isLoading: false };
     const { container } = render(<ArticlesSection />);
-    expect(container.querySelectorAll('a[href^="/articles/"]').length).toBe(1);
-    expect(container.querySelector('a[href="/articles/"]')).toBeNull();
+    expect(container.querySelectorAll('a[href^="/fa/articles/"]').length).toBe(1);
+    expect(container.querySelector('a[href="/fa/articles/"]')).toBeNull();
   });
 });

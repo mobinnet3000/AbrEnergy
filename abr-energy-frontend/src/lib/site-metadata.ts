@@ -26,6 +26,7 @@ export async function fetchSiteConfig(locale = 'fa'): Promise<SiteSettings | nul
     const res = await fetch(`${apiBaseUrl()}/site-config/`, {
       headers: { 'Accept-Language': locale },
       next: { revalidate: 300 },
+      signal: AbortSignal.timeout(2000),
     });
     if (!res.ok) return null;
     return (await res.json()) as SiteSettings;

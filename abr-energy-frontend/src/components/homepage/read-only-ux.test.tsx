@@ -183,7 +183,7 @@ describe('Phase 8.4 read-only UX — permission-gated Studio (BUG-05)', () => {
     renderStudio();
     fireEvent.click(screen.getByText('common.cancel').closest('button') as HTMLButtonElement);
     expect(pushMock).toHaveBeenCalledTimes(1);
-    expect(pushMock).toHaveBeenCalledWith('/admin');
+    expect(pushMock).toHaveBeenCalledWith('/fa/admin');
     expect(screen.queryByText('admin.unsaved_changes_title')).toBeNull();
   });
 
@@ -213,7 +213,7 @@ describe('Phase 8.4 read-only UX — permission-gated Studio (BUG-05)', () => {
     // Leave → originally requested destination runs exactly once.
     fireEvent.click(screen.getByText('admin.unsaved_changes_leave'));
     expect(pushMock).toHaveBeenCalledTimes(1);
-    expect(pushMock).toHaveBeenCalledWith('/admin');
+    expect(pushMock).toHaveBeenCalledWith('/fa/admin');
   });
 
   it('Save-disabled (request in flight) does NOT make editable fields read-only', () => {
@@ -252,7 +252,7 @@ describe('Phase 8.4 read-only UX — permission-gated Studio (BUG-05)', () => {
     expect(refetchMock).toHaveBeenCalled();
     fireEvent.click(screen.getByText('common.cancel').closest('button') as HTMLButtonElement);
     expect(pushMock).toHaveBeenCalledTimes(1);
-    expect(pushMock).toHaveBeenCalledWith('/admin');
+    expect(pushMock).toHaveBeenCalledWith('/fa/admin');
   });
 
   it('accessibility: switches keep label/checked semantics in both modes', () => {

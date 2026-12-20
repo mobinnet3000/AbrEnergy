@@ -14,7 +14,6 @@ import {
   Activity,
   CheckCircle2,
 } from 'lucide-react';
-import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import axiosInstance from '@/api/axios';
 import { useLocale } from '@/i18n';
@@ -22,6 +21,7 @@ import type { SiteSettings } from '@/types';
 import { InternalPageShell, BreadcrumbTrail } from '@/components/shared';
 import { TechnicalBlueprintPlaceholder } from '@/components/shared/technical-blueprint-placeholder';
 
+import { LocalizedLink } from '@/i18n/localized-link';
 /* ---- Value Card ---- */
 function ValueCard({
   icon: Icon,
@@ -279,19 +279,19 @@ export default function AboutPage() {
                 {aboutDescription}
               </p>
               <div className="mt-6 flex flex-wrap items-center gap-3">
-                <Link
+                <LocalizedLink
                   href="/contact"
                   className="inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-brand-strong"
                 >
                   <span>{t('about.get_in_touch')}</span>
                   <ArrowIcon className="h-4 w-4" aria-hidden />
-                </Link>
-                <Link
+                </LocalizedLink>
+                <LocalizedLink
                   href="/projects"
                   className="inline-flex h-10 items-center gap-2 rounded-lg border border-border bg-card px-5 text-sm font-semibold text-foreground transition-colors hover:border-primary/40 hover:bg-brand-soft/40"
                 >
                   <span>{t('nav.projects')}</span>
-                </Link>
+                </LocalizedLink>
               </div>
             </div>
 
@@ -472,13 +472,13 @@ export default function AboutPage() {
                   {t('about.cta_desc')}
                 </p>
               </div>
-              <Link
+              <LocalizedLink
                 href="/contact"
                 className="inline-flex h-11 shrink-0 items-center gap-2 rounded-lg bg-[#086634] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#064B2B]"
               >
                 <span>{t('contact.title')}</span>
                 <ArrowIcon className="h-4 w-4" aria-hidden />
-              </Link>
+              </LocalizedLink>
             </div>
           </div>
         </div>

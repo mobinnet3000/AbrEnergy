@@ -33,6 +33,7 @@ import {
 } from '@/api/calculator';
 import { EnergyCardVisual } from './EnergyCardVisual';
 
+import { LocalizedLink } from '@/i18n/localized-link';
 const IRAN_PHONE_RE = /^09\d{9}$/;
 
 export function EnergyCardModal({
@@ -304,14 +305,14 @@ export function EnergyCardModal({
                 <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">
                   {t('energy_card.public_link_active')}
                 </span>
-                <Link
+                <LocalizedLink
                   href={sharePath}
                   target="_blank"
                   className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
                 >
                   {t('energy_card.open_public_page')}
                   <ExternalLink className="h-3.5 w-3.5" />
-                </Link>
+                </LocalizedLink>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">

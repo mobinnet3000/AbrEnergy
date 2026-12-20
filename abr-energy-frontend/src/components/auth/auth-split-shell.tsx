@@ -1,8 +1,7 @@
 'use client';
 
-import Link from 'next/link';
 import { ShieldCheck, Zap, Compass, ArrowLeft, ArrowRight, Sun } from 'lucide-react';
-import { useLocale } from '@/i18n';
+import { useLocale, LocalizedLink } from '@/i18n';
 
 interface AuthSplitShellProps {
   title: string;
@@ -102,13 +101,13 @@ export function AuthSplitShell({
 
         <div className="mt-8 flex items-center justify-between border-t border-white/10 pt-5 text-xs text-slate-300">
           <span>{t('common.site_name')}</span>
-          <Link
+          <LocalizedLink
             href="/"
             className="inline-flex items-center gap-1.5 font-semibold text-emerald-300 transition-colors hover:text-white"
           >
             <span>{t('common.back_home')}</span>
             <ArrowIcon className="h-3.5 w-3.5" aria-hidden />
-          </Link>
+          </LocalizedLink>
         </div>
       </div>
     </div>

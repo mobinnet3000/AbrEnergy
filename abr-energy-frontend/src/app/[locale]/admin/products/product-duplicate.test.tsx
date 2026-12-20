@@ -135,7 +135,7 @@ describe('Admin products — duplicate request behavior', () => {
     lastMutateOptions().onSuccess({ id: 'dup-99' });
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith('admin.product_duplicated'));
     expect(pushMock).toHaveBeenCalledTimes(1);
-    expect(pushMock).toHaveBeenCalledWith('/admin/products/dup-99/edit');
+    expect(pushMock).toHaveBeenCalledWith('/fa/admin/products/dup-99/edit');
     expect(pushMock.mock.calls[0][0]).not.toContain('p1');
   });
 

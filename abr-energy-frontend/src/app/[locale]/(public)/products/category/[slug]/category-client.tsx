@@ -1,6 +1,5 @@
 'use client';
 import { useMemo } from 'react';
-import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { ArrowLeft, ChevronLeft, ChevronRight, Layers, Package } from 'lucide-react';
@@ -28,6 +27,7 @@ import {
 } from '@/components/products/public';
 import type { ProductCategory, ProductListItem } from '@/types';
 
+import { LocalizedLink, localizeHref } from '@/i18n/localized-link';
 const PAGE_SIZE = 20;
 
 function formatLocaleDigits(n: number | string, locale: string): string {
@@ -152,18 +152,18 @@ export function CategoryClient({
             />
           )}
           <div className="flex flex-wrap justify-center gap-3 pb-20">
-            <Link
+            <LocalizedLink
               href="/products/category"
               className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-4 py-2.5 text-sm font-medium text-foreground transition hover:bg-muted"
             >
               {t('products.categories_label')}
-            </Link>
-            <Link
+            </LocalizedLink>
+            <LocalizedLink
               href="/products"
               className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-4 py-2.5 text-sm text-foreground transition hover:bg-muted"
             >
               {t('products.back_to_products')}
-            </Link>
+            </LocalizedLink>
           </div>
         </div>
       </InternalPageShell>
@@ -224,13 +224,13 @@ export function CategoryClient({
                   </span>
                 )}
 
-                <Link
+                <LocalizedLink
                   href="/products"
                   className="inline-flex items-center gap-1.5 rounded-xl border border-primary/30 bg-card px-3.5 py-2 text-xs font-semibold text-primary transition hover:border-primary hover:bg-brand-soft"
                 >
                   {t('products.all_products')}
                   <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-0 rotate-180" aria-hidden />
-                </Link>
+                </LocalizedLink>
               </div>
             </div>
 
@@ -311,7 +311,7 @@ export function CategoryClient({
             />
           ) : products.length === 0 ? (
             <ProductEmptyState
-              action={{ label: t('products.all_products'), onClick: () => router.push('/products') }}
+              action={{ label: t('products.all_products'), onClick: () => router.push(localizeHref('/products', locale)) }}
             />
           ) : (
             <>

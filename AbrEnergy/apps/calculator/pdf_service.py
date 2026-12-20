@@ -300,6 +300,31 @@ def _wrap_tokens(
     return wrapped
 
 
+_LTR_SPAN_RE = re.compile(
+    r"\([A-Za-z0-9][A-Za-z0-9.,:/\-\+%°\s]*[A-Za-z0-9%]\)"
+    r"|[A-Za-z0-9][A-Za-z0-9.,:/\-\+%°\s]*[A-Za-z0-9%]"
+)
+
+
+def _isolate_ltr_spans(text: str) -> str:
+    """Wrap embedded Latin/numeric+unit spans with LRM so python-bidi preserves their order and parentheses."""
+    if not text:
+        return ""
+    return _LTR_SPAN_RE.sub(lambda m: f"\u200e{m.group(0)}\u200e", text)
+
+
+def isolate_and_shape_rtl(text: str, base_dir: str = "R") -> str:
+    """Reshape Persian/Arabic glyphs and apply bidi with LRM-isolated Latin/numeric spans."""
+    if not text:
+        return ""
+    s = str(text)
+    if not _ARABIC_SCRIPT_RE.search(s):
+        return s
+    isolated = _isolate_ltr_spans(s) if base_dir == "R" else s
+    reshaped = arabic_reshaper.reshape(isolated)
+    return get_display(reshaped, base_dir=base_dir).replace("\u200e", "")
+
+
 def _bidi_reorder_line_with_bold(line_tokens: List[Tuple[str, bool]], base_dir: str) -> str:
     """
     Apply Unicode Bidi reordering to a single visual line while preserving
@@ -310,7 +335,7 @@ def _bidi_reorder_line_with_bold(line_tokens: List[Tuple[str, bool]], base_dir: 
     all_bold = all(is_bold for _, is_bold in line_tokens)
 
     if not has_bold or all_bold:
-        bidi_line = get_display(plain_line, base_dir=base_dir)
+        bidi_line = get_display(plain_line, base_dir=base_dir).replace("\u200e", "")
         escaped = html.escape(bidi_line, quote=False)
         return f"<b>{escaped}</b>" if all_bold else escaped
 
@@ -344,20 +369,23 @@ def _bidi_reorder_line_with_bold(line_tokens: List[Tuple[str, bool]], base_dir: 
         cur_bold = storage["chars"][0].get("bold", False)
         cur_chars: List[str] = []
         for entry in storage["chars"]:
+            ch = entry["ch"]
+            if ch == "\u200e":
+                continue
             b_flag = bool(entry.get("bold", False))
             if b_flag != cur_bold:
                 chunk = html.escape("".join(cur_chars), quote=False)
                 out_parts.append(f"<b>{chunk}</b>" if cur_bold else chunk)
-                cur_chars = [entry["ch"]]
+                cur_chars = [ch]
                 cur_bold = b_flag
             else:
-                cur_chars.append(entry["ch"])
+                cur_chars.append(ch)
         if cur_chars:
             chunk = html.escape("".join(cur_chars), quote=False)
             out_parts.append(f"<b>{chunk}</b>" if cur_bold else chunk)
         return "".join(out_parts)
     except Exception:
-        bidi_line = get_display(plain_line, base_dir=base_dir)
+        bidi_line = get_display(plain_line, base_dir=base_dir).replace("\u200e", "")
         return html.escape(bidi_line, quote=False)
 
 
@@ -413,7 +441,8 @@ def _shape_rtl_html(
 
         tokens: List[Tuple[str, bool]] = []
         for seg_text, is_bold in segments:
-            reshaped = arabic_reshaper.reshape(seg_text)
+            isolated = _isolate_ltr_spans(seg_text) if _ARABIC_SCRIPT_RE.search(seg_text) else seg_text
+            reshaped = arabic_reshaper.reshape(isolated)
             for word in reshaped.split():
                 tokens.append((word, is_bold))
 

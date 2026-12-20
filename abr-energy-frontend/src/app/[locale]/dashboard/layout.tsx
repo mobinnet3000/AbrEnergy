@@ -1,8 +1,8 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
-import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuthStore } from '@/stores/auth-store';
+import { LocalizedLink, localizeHref } from '@/i18n';
 import { cn } from '@/lib/utils';
 import {
   LayoutDashboard,
@@ -51,8 +51,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   useEffect(() => {
     if (isInitializing) return;
-    if (!isAuthenticated) router.push('/login');
-  }, [isInitializing, isAuthenticated, router]);
+    if (!isAuthenticated) router.push(localizeHref('/login', locale));
+  }, [isInitializing, isAuthenticated, router, locale]);
 
   const normalizedPath = useMemo(() => {
     const prefix = `/${locale}`;
@@ -97,7 +97,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               ? normalizedPath === '/dashboard'
               : normalizedPath.startsWith(item.href);
           return (
-            <Link
+            <LocalizedLink
               key={item.href}
               href={item.href}
               onClick={closeMobile}
@@ -116,12 +116,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   {unreadData.count}
                 </span>
               )}
-            </Link>
+            </LocalizedLink>
           );
         })}
 
         <div className="pt-3">
-          <Link href={`/${locale}/calculator`} onClick={closeMobile} className="block">
+          <LocalizedLink href="/calculator" onClick={closeMobile} className="block">
             <Button
               type="button"
               size="sm"
@@ -130,7 +130,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               <Sun className="h-4 w-4" aria-hidden="true" />
               <span>{t('dashboard.solar_calculator_cta')}</span>
             </Button>
-          </Link>
+          </LocalizedLink>
         </div>
       </nav>
 
@@ -146,12 +146,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             <p className="truncate text-[11px] text-muted-foreground">{user.email}</p>
           </div>
         </div>
-        <Link href={`/${locale}`} onClick={closeMobile} className="block">
+        <LocalizedLink href="/" onClick={closeMobile} className="block">
           <Button variant="outline" size="sm" className="w-full justify-center gap-2 text-xs">
             <ExternalLink className="h-3.5 w-3.5" />
             {t('dashboard.back_to_site')}
           </Button>
-        </Link>
+        </LocalizedLink>
         <Button
           type="button"
           variant="ghost"
@@ -208,12 +208,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               <Menu className="h-5 w-5" />
             </button>
             <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-sm">
-              <Link
+              <LocalizedLink
                 href="/dashboard"
                 className="truncate font-heading font-semibold text-muted-foreground transition-colors hover:text-foreground"
               >
                 {t('dashboard.title')}
-              </Link>
+              </LocalizedLink>
               {activeItem && activeItem.href !== '/dashboard' && (
                 <>
                   <ChevronRight className={cn('h-4 w-4 shrink-0 text-muted-foreground/60', isRTL && 'rotate-180')} />
@@ -225,13 +225,13 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             </nav>
           </div>
           <div className="flex shrink-0 items-center gap-1.5">
-            <Link
-              href={`/${locale}`}
+            <LocalizedLink
+              href="/"
               className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-muted"
             >
               <ExternalLink className="h-3.5 w-3.5" />
               <span>{t('dashboard.back_to_site')}</span>
-            </Link>
+            </LocalizedLink>
             <LocaleSwitcherMenu />
             <ThemeToggleButton />
           </div>

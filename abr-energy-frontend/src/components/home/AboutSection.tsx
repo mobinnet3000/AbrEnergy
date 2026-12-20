@@ -1,10 +1,10 @@
 'use client';
 import { useMemo } from 'react';
-import Link from 'next/link';
 import { ArrowLeft, ArrowRight, Sun, Eye, Heart, Compass, PackageCheck, HardHat, Activity } from 'lucide-react';
 import { useLocale } from '@/i18n';
 import { useSiteSettings } from '@/hooks/use-api';
 
+import { LocalizedLink } from '@/i18n/localized-link';
 export function AboutSection() {
   const { data: settings } = useSiteSettings();
   const { locale, isRTL, t } = useLocale();
@@ -97,13 +97,13 @@ export function AboutSection() {
             </div>
 
             <div className="mt-6">
-              <Link
+              <LocalizedLink
                 href="/about"
                 className="inline-flex h-10 items-center gap-2 rounded-lg border border-border bg-card px-5 text-sm font-semibold text-foreground transition-colors hover:border-primary/40 hover:bg-muted"
               >
                 <span>{t('common.learn_more')}</span>
                 <ArrowIcon className="h-4 w-4" aria-hidden />
-              </Link>
+              </LocalizedLink>
             </div>
           </div>
 

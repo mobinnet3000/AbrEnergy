@@ -19,7 +19,7 @@ import jdatetime
 from PIL import Image, ImageDraw, ImageFont
 
 from apps.calculator.models import EnergyCard
-from apps.calculator.pdf_service import get_font_family_candidates
+from apps.calculator.pdf_service import get_font_family_candidates, isolate_and_shape_rtl
 
 logger = logging.getLogger(__name__)
 
@@ -61,7 +61,7 @@ def _find_font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont | ImageF
     return ImageFont.load_default()
 
 
-_ARABIC_SCRIPT_RE = re.compile(r"[\u0600-\u06FF]")
+_ARABIC_SCRIPT_RE = re.compile(r"[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]")
 
 
 def _rtl(text: str, base_dir: Optional[str] = None) -> str:
@@ -71,10 +71,8 @@ def _rtl(text: str, base_dir: Optional[str] = None) -> str:
     if not _ARABIC_SCRIPT_RE.search(s):
         return s
     try:
-        reshaped = arabic_reshaper.reshape(s)
-        if base_dir in ("L", "R"):
-            return get_display(reshaped, base_dir=base_dir)
-        return get_display(reshaped)
+        effective_dir = base_dir if base_dir in ("L", "R") else "R"
+        return isolate_and_shape_rtl(s, base_dir=effective_dir)
     except Exception:
         return s
 

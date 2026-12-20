@@ -95,8 +95,8 @@ describe('Phase 12.11 — homepage category display & featured filter', () => {
     expect(within(rail).queryByRole('navigation')).toBeNull();
     // Real root categories are still reachable.
     const hrefs = within(rail).getAllByRole('link').map((a) => a.getAttribute('href'));
-    expect(hrefs).toContain('/products/category/solar-packages');
-    expect(hrefs).toContain('/products/category/solar-structure');
+    expect(hrefs).toContain('/fa/products/category/solar-packages');
+    expect(hrefs).toContain('/fa/products/category/solar-structure');
   });
 
   it('2. featured rail exposes an "all" filter plus a pill per real product category', () => {

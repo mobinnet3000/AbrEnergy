@@ -201,19 +201,19 @@ describe('Dashboard hub — quick actions (Phase 9.3-B)', () => {
     render(<AdminDashboardPage />);
     const qa = section('admin.quick_actions');
     fireEvent.click(qa.getByRole('button', { name: 'admin.create_product' }));
-    expect(pushMock).toHaveBeenCalledWith('/admin/products/new');
+    expect(pushMock).toHaveBeenCalledWith('/fa/admin/products/new');
     fireEvent.click(qa.getByRole('button', { name: 'admin.create_category' }));
-    expect(pushMock).toHaveBeenCalledWith('/admin/products/categories/new');
+    expect(pushMock).toHaveBeenCalledWith('/fa/admin/products/categories/new');
     fireEvent.click(qa.getByRole('button', { name: 'admin.create_article' }));
-    expect(pushMock).toHaveBeenCalledWith('/admin/articles/new');
+    expect(pushMock).toHaveBeenCalledWith('/fa/admin/articles/new');
     fireEvent.click(qa.getByRole('button', { name: 'admin.create_service' }));
-    expect(pushMock).toHaveBeenCalledWith('/admin/services/new');
+    expect(pushMock).toHaveBeenCalledWith('/fa/admin/services/new');
     fireEvent.click(qa.getByRole('button', { name: 'admin.create_project' }));
-    expect(pushMock).toHaveBeenCalledWith('/admin/projects/new');
+    expect(pushMock).toHaveBeenCalledWith('/fa/admin/projects/new');
     fireEvent.click(qa.getByRole('button', { name: 'admin.homepage_studio' }));
-    expect(pushMock).toHaveBeenCalledWith('/admin/content/homepage');
+    expect(pushMock).toHaveBeenCalledWith('/fa/admin/content/homepage');
     fireEvent.click(qa.getByRole('button', { name: 'admin.media' }));
-    expect(pushMock).toHaveBeenCalledWith('/admin/media');
+    expect(pushMock).toHaveBeenCalledWith('/fa/admin/media');
     expect(pushMock).not.toHaveBeenCalledWith(expect.stringMatching(/^https?:/));
   });
 
@@ -239,11 +239,11 @@ describe('Dashboard hub — content overview (Phase 9.3-B)', () => {
     render(<AdminDashboardPage />);
     const ov = section('admin.content_overview');
     const hrefs = ov.getAllByRole('link').map((a) => a.getAttribute('href'));
-    expect(hrefs).toContain('/admin/products');
-    expect(hrefs).toContain('/admin/products/categories');
-    expect(hrefs).toContain('/admin/articles');
-    expect(hrefs).toContain('/admin/services');
-    expect(hrefs).toContain('/admin/projects');
+    expect(hrefs).toContain('/fa/admin/products');
+    expect(hrefs).toContain('/fa/admin/products/categories');
+    expect(hrefs).toContain('/fa/admin/articles');
+    expect(hrefs).toContain('/fa/admin/services');
+    expect(hrefs).toContain('/fa/admin/projects');
   });
 
   it('overview counts come from the server aggregate, not page results length', () => {
@@ -264,11 +264,11 @@ describe('Dashboard hub — needs attention (Phase 9.3-B)', () => {
     expect(na.getByText('1')).toBeTruthy();
     expect(na.getAllByText('2').length).toBe(2);
     const hrefs = na.getAllByRole('link').map((a) => a.getAttribute('href'));
-    expect(hrefs).toContain('/admin/products?status=draft');
-    expect(hrefs).toContain('/admin/products?visibility=hidden');
-    expect(hrefs).toContain('/admin/articles?status=draft');
-    expect(hrefs).toContain('/admin/articles?status=scheduled');
-    expect(hrefs).toContain('/admin/services?status=inactive');
+    expect(hrefs).toContain('/fa/admin/products?status=draft');
+    expect(hrefs).toContain('/fa/admin/products?visibility=hidden');
+    expect(hrefs).toContain('/fa/admin/articles?status=draft');
+    expect(hrefs).toContain('/fa/admin/articles?status=scheduled');
+    expect(hrefs).toContain('/fa/admin/services?status=inactive');
   });
 
   it('does not issue per-card filtered count requests (single aggregate)', () => {
@@ -301,9 +301,9 @@ describe('Dashboard hub — recent items (Phase 9.3-B)', () => {
     expect(ri.getByText('Guide to Solar')).toBeTruthy();
     expect(ri.getByText('Panel Install')).toBeTruthy();
     const hrefs = ri.getAllByRole('link').map((a) => a.getAttribute('href'));
-    expect(hrefs).toContain('/admin/products/p1/edit');
-    expect(hrefs).toContain('/admin/articles/a1/edit');
-    expect(hrefs).toContain('/admin/services/s1/edit');
+    expect(hrefs).toContain('/fa/admin/products/p1/edit');
+    expect(hrefs).toContain('/fa/admin/articles/a1/edit');
+    expect(hrefs).toContain('/fa/admin/services/s1/edit');
   });
 
   it('uses supported recency ordering for products/articles/services only', () => {
@@ -330,7 +330,7 @@ describe('Dashboard hub — recent items (Phase 9.3-B)', () => {
     const ri = section('admin.recent_items');
     expect(ri.getByText('admin.no_products')).toBeTruthy();
     fireEvent.click(ri.getByRole('button', { name: 'admin.create_first_product' }));
-    expect(pushMock).toHaveBeenCalledWith('/admin/products/new');
+    expect(pushMock).toHaveBeenCalledWith('/fa/admin/products/new');
   });
 });
 
@@ -376,8 +376,8 @@ describe('Dashboard hub — Phase 12.15 aggregate sections', () => {
     // articles without cover 1.
     for (const v of ['3', '2', '4', '1']) expect(cq.getByText(v)).toBeTruthy();
     const hrefs = cq.getAllByRole('link').map((a) => a.getAttribute('href'));
-    expect(hrefs).toContain('/admin/products');
-    expect(hrefs).toContain('/admin/articles');
+    expect(hrefs).toContain('/fa/admin/products');
+    expect(hrefs).toContain('/fa/admin/articles');
   });
 
   it('media & documents inventory renders real counts and deep links', () => {
@@ -387,9 +387,9 @@ describe('Dashboard hub — Phase 12.15 aggregate sections', () => {
     // documents (media) 6 + product documents 6 → two honest cards, same count.
     expect(md.getAllByText('6').length).toBe(2);
     const hrefs = md.getAllByRole('link').map((a) => a.getAttribute('href'));
-    expect(hrefs).toContain('/admin/media');
-    expect(hrefs).toContain('/admin/gallery');
-    expect(hrefs).toContain('/admin/products');
+    expect(hrefs).toContain('/fa/admin/media');
+    expect(hrefs).toContain('/fa/admin/gallery');
+    expect(hrefs).toContain('/fa/admin/products');
   });
 
   it('publication status bars reflect exact server counts', () => {

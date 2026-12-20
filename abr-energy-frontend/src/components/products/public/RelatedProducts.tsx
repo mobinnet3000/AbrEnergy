@@ -1,10 +1,10 @@
 'use client';
-import Link from 'next/link';
 import { ArrowLeft, Link2 } from 'lucide-react';
 import { useLocale } from '@/i18n';
 import { hasValidSlug } from '@/lib/slug';
 import type { ProductRelatedItem } from '@/types';
 
+import { LocalizedLink } from '@/i18n/localized-link';
 const RELATION_LABEL_KEY: Record<string, string> = {
   related: 'admin.relation_related',
   similar: 'admin.relation_similar',
@@ -37,7 +37,7 @@ export function RelatedProducts({ items }: { items: ProductRelatedItem[] }) {
       </div>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {visible.map((item) => (
-          <Link
+          <LocalizedLink
             key={item.id}
             href={`/products/${item.slug}`}
             className="card-engineering group flex items-center gap-3 p-4 focus-visible:outline-2 focus-visible:outline-primary"
@@ -54,7 +54,7 @@ export function RelatedProducts({ items }: { items: ProductRelatedItem[] }) {
               </span>
             </span>
             <ArrowLeft className="h-4 w-4 shrink-0 text-primary transition-transform duration-300 rtl:group-hover:-translate-x-1 group-hover:translate-x-1 rtl:rotate-0 rotate-180" aria-hidden />
-          </Link>
+          </LocalizedLink>
         ))}
       </div>
     </section>

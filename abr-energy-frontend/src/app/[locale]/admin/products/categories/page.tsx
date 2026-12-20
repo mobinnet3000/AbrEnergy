@@ -1,6 +1,5 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -39,8 +38,9 @@ import { normalizeApiError, summarizeNormalizedError } from '@/lib/api-errors';
 import type { ProductCategory } from '@/types';
 import { buildCategoryTree, type CategoryTreeNode } from '@/lib/category-tree';
 
+import { LocalizedLink, localizeHref } from '@/i18n/localized-link';
 export default function AdminProductCategoriesPage() {
-  const { t, isRTL } = useLocale();
+  const {t, isRTL, locale } = useLocale();
   const role = useAuthStore((s) => s.user?.role);
   const canWrite = canManageProductCategories(role);
   const qc = useQueryClient();
@@ -149,7 +149,7 @@ export default function AdminProductCategoriesPage() {
       onSuccess: (data: { id: string }) => {
         setDuplicatingId(null);
         toast.success(t('admin.category_duplicated'));
-        router.push(`/admin/products/categories/${data.id}/edit`);
+        router.push(localizeHref(`/admin/products/categories/${data.id}/edit`, locale));
       },
       onError: (e: unknown) => {
         setDuplicatingId(null);
@@ -286,12 +286,12 @@ export default function AdminProductCategoriesPage() {
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
                   <DropdownMenuItem
-                    onClick={() => { router.push(`/admin/products/categories/${node.id}/edit`); }}
+                    onClick={() => { router.push(localizeHref(`/admin/products/categories/${node.id}/edit`, locale)); }}
                   >
                     <Pencil className="h-3.5 w-3.5" />{t('admin.edit')}
                   </DropdownMenuItem>
                   <DropdownMenuItem
-                    onClick={() => { router.push(`/admin/products/categories/new?parent=${node.id}`); }}
+                    onClick={() => { router.push(localizeHref(`/admin/products/categories/new?parent=${node.id}`, locale)); }}
                   >
                     <FolderPlus className="h-3.5 w-3.5" />{t('admin.add_child')}
                   </DropdownMenuItem>
@@ -322,9 +322,9 @@ export default function AdminProductCategoriesPage() {
     <div>
       <PageHeader title={t('admin.product_categories')} description={t('admin.category_tree')}>
         {canWrite && (
-          <Link href="/admin/products/categories/new" className="inline-flex items-center justify-center rounded-md text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 py-2">
+          <LocalizedLink href="/admin/products/categories/new" className="inline-flex items-center justify-center rounded-md text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 py-2">
             <Plus className="h-4 w-4 me-1" />{t('admin.create_category')}
-          </Link>
+          </LocalizedLink>
         )}
       </PageHeader>
 
@@ -380,7 +380,7 @@ export default function AdminProductCategoriesPage() {
             <EmptyState
               title={t('admin.no_product_categories')}
               message=""
-              action={canWrite ? { label: t('admin.create_first_category'), onClick: () => { router.push('/admin/products/categories/new'); } } : undefined}
+              action={canWrite ? { label: t('admin.create_first_category'), onClick: () => { router.push(localizeHref('/admin/products/categories/new', locale)); } } : undefined}
             />
           </CardContent>
         </Card>

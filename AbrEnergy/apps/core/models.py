@@ -49,6 +49,7 @@ class SiteSettings(models.Model):
     site_url = models.URLField(blank=True, default="https://abarenergy.com")
     footer_text = models.TextField(blank=True, default="")
     maintenance_mode = models.BooleanField(default=False)
+    typography_settings = models.JSONField(default=dict, db_default={}, blank=True)
 
     updated_at = models.DateTimeField(auto_now=True)
 

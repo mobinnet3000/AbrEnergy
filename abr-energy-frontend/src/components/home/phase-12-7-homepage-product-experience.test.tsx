@@ -182,8 +182,8 @@ describe('Phase 12.7 — homepage product experience hierarchy', () => {
     render(<HomepageClient />);
     const rail = screen.getByTestId('product-rail');
     const hrefs = within(rail).getAllByRole('link').map((a) => a.getAttribute('href'));
-    expect(hrefs).toContain('/products/category/solar-packages');
-    expect(hrefs).toContain('/products/category/solar-structure');
+    expect(hrefs).toContain('/fa/products/category/solar-packages');
+    expect(hrefs).toContain('/fa/products/category/solar-structure');
   });
 
   it('4. slogan H1 prominent fluid type, single H1, showcase mounted in two-column hero', () => {

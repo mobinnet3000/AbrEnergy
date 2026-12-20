@@ -142,7 +142,7 @@ describe('Category create — Save & Continue', () => {
     // Dirty reset: Cancel now navigates directly with no prompt.
     fireEvent.click(screen.getByRole('button', { name: 'common.cancel' }));
     await waitFor(() =>
-      expect(pushMock).toHaveBeenCalledWith('/admin/products/categories'),
+      expect(pushMock).toHaveBeenCalledWith('/fa/admin/products/categories'),
     );
     expect(screen.queryByText('admin.unsaved_changes_title')).toBeNull();
   });
@@ -176,7 +176,7 @@ describe('Category create — Save & Continue', () => {
     expect(createMutateMock).toHaveBeenCalledTimes(1);
     expect(updateMutateMock).toHaveBeenCalledTimes(1);
     await waitFor(() =>
-      expect(pushMock).toHaveBeenCalledWith('/admin/products/categories'),
+      expect(pushMock).toHaveBeenCalledWith('/fa/admin/products/categories'),
     );
   });
 
@@ -186,7 +186,7 @@ describe('Category create — Save & Continue', () => {
     fireEvent.click(screen.getByRole('button', { name: 'admin.save' }));
     expect(createMutateMock).toHaveBeenCalledTimes(1);
     await waitFor(() =>
-      expect(pushMock).toHaveBeenCalledWith('/admin/products/categories'),
+      expect(pushMock).toHaveBeenCalledWith('/fa/admin/products/categories'),
     );
   });
 
@@ -227,14 +227,14 @@ describe('Category create — Save & Continue', () => {
     expect(await screen.findByText('admin.unsaved_changes_title')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'admin.unsaved_changes_leave' }));
     await waitFor(() =>
-      expect(pushMock).toHaveBeenCalledWith('/admin/products/categories'),
+      expect(pushMock).toHaveBeenCalledWith('/fa/admin/products/categories'),
     );
   });
 
   it('clean Cancel navigates directly with no prompt', () => {
     render(<NewCategoryPage />, { wrapper: wrapper() });
     fireEvent.click(screen.getByRole('button', { name: 'common.cancel' }));
-    expect(pushMock).toHaveBeenCalledWith('/admin/products/categories');
+    expect(pushMock).toHaveBeenCalledWith('/fa/admin/products/categories');
     expect(screen.queryByText('admin.unsaved_changes_title')).toBeNull();
   });
 });
@@ -269,7 +269,7 @@ describe('Category edit — Save & Continue', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'common.cancel' }));
     await waitFor(() =>
-      expect(pushMock).toHaveBeenCalledWith('/admin/products/categories'),
+      expect(pushMock).toHaveBeenCalledWith('/fa/admin/products/categories'),
     );
     expect(screen.queryByText('admin.unsaved_changes_title')).toBeNull();
   });

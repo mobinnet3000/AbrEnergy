@@ -2,7 +2,6 @@
 
 import { useState, useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import Link from 'next/link';
 import { tagsApi } from '@/api';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -21,6 +20,7 @@ import { toast } from 'sonner';
 import { Plus, Edit, Trash2, Search, Tag as TagIcon, FileText, ExternalLink } from 'lucide-react';
 import { useLocale } from '@/i18n';
 
+import { LocalizedLink } from '@/i18n/localized-link';
 interface TagItem {
   id: string;
   title: string;
@@ -195,7 +195,7 @@ export default function AdminTagsPage() {
                         </Badge>
                       </td>
                       <td className="py-3 px-4 text-center">
-                        <Link
+                        <LocalizedLink
                           href={`/admin/articles?search=${encodeURIComponent(item.title)}`}
                           className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
                           title={t('admin.view_articles')}
@@ -203,17 +203,17 @@ export default function AdminTagsPage() {
                           <FileText className="h-3.5 w-3.5" />
                           <span>{item.articles_count ?? 0}</span>
                           <span className="text-[11px]">{locale === 'fa' ? 'مقاله' : 'articles'}</span>
-                        </Link>
+                        </LocalizedLink>
                       </td>
                       <td className="py-3 px-4 text-end">
                         <div className="flex items-center justify-end gap-1">
-                          <Link
+                          <LocalizedLink
                             href={`/admin/articles?search=${encodeURIComponent(item.title)}`}
                             className="inline-flex items-center gap-1 h-8 px-2.5 rounded-md text-xs font-medium hover:bg-accent hover:text-accent-foreground transition-colors"
                           >
                             <ExternalLink className="h-3.5 w-3.5" />
                             <span className="hidden sm:inline">{t('admin.view_articles')}</span>
-                          </Link>
+                          </LocalizedLink>
                           <Button
                             variant="ghost"
                             size="icon"

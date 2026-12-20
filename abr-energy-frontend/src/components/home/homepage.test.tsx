@@ -146,8 +146,8 @@ describe('Homepage hero', () => {
 
   it('links to the real product catalog and calculator routes', () => {
     render(<HeroSection />);
-    expect(screen.getByText('مشاهده محصولات').closest('a')?.getAttribute('href')).toBe('/products');
-    expect(screen.getByText('محاسبه سیستم خورشیدی').closest('a')?.getAttribute('href')).toBe('/calculator');
+    expect(screen.getByText('مشاهده محصولات').closest('a')?.getAttribute('href')).toBe('/fa/products');
+    expect(screen.getByText('محاسبه سیستم خورشیدی').closest('a')?.getAttribute('href')).toBe('/fa/calculator');
   });
 
   it('shows safe generic supporting points without invented statistics', () => {
@@ -177,7 +177,7 @@ describe('Featured products showcase', () => {
     render(<FeaturedProductsSection />);
     expect(screen.getByTestId('featured-products')).toBeTruthy();
     expect(screen.getByText('پنل خورشیدی ۵۵۰ وات')).toBeTruthy();
-    expect(screen.getByText('مشاهده همه').closest('a')?.getAttribute('href')).toBe('/products');
+    expect(screen.getByText('مشاهده همه').closest('a')?.getAttribute('href')).toBe('/fa/products');
     expect(screen.queryByLabelText('قبلی')).toBeNull();
     expect(screen.queryByLabelText('بعدی')).toBeNull();
   });
@@ -230,8 +230,8 @@ describe('Product rail / category navigation', () => {
     render(<ProductRailSection />);
     expect(screen.getAllByText('پکیج‌های خورشیدی').length).toBeGreaterThanOrEqual(1);
     const link = screen.getAllByText('سازه خورشیدی')[0].closest('a');
-    expect(link?.getAttribute('href')).toBe('/products/category/solar-structure');
-    expect(screen.getByText('ورود به کاتالوگ').closest('a')?.getAttribute('href')).toBe('/products');
+    expect(link?.getAttribute('href')).toBe('/fa/products/category/solar-structure');
+    expect(screen.getByText('ورود به کاتالوگ').closest('a')?.getAttribute('href')).toBe('/fa/products');
   });
 });
 
@@ -264,7 +264,7 @@ describe('Services preview', () => {
     };
     render(<ServicesSection />);
     expect(screen.getByText('نصب نیروگاه آفگرید')).toBeTruthy();
-    expect(screen.getByText('نصب نیروگاه آفگرید').closest('a')?.getAttribute('href')).toBe('/services/offgrid-install');
+    expect(screen.getByText('نصب نیروگاه آفگرید').closest('a')?.getAttribute('href')).toBe('/fa/services/offgrid-install');
   });
 });
 
@@ -272,14 +272,14 @@ describe('Calculator teaser and contact CTA', () => {
   it('links to the existing calculator route without duplicating logic', () => {
     render(<CalculatorSection />);
     const cta = screen.getByText('شروع محاسبه').closest('a');
-    expect(cta?.getAttribute('href')).toBe('/calculator');
+    expect(cta?.getAttribute('href')).toBe('/fa/calculator');
   });
 
   it('exposes working contact CTAs', () => {
     render(<ContactSection />);
     const links = screen.getAllByText('تماس با ما').map((el) => el.closest('a')?.getAttribute('href'));
-    expect(links).toContain('/contact');
-    expect(screen.getByText('درخواست قیمت').closest('a')?.getAttribute('href')).toBe('/contact');
+    expect(links).toContain('/fa/contact');
+    expect(screen.getByText('درخواست قیمت').closest('a')?.getAttribute('href')).toBe('/fa/contact');
   });
 });
 

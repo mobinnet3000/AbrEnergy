@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
 import { useNotifications, useMarkRead, useMarkAllRead, useDeleteNotification, useUnreadCount } from '@/hooks/use-api';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -23,6 +22,7 @@ import {
 import { useLocale } from '@/i18n';
 import { resolveNotificationLink } from '@/lib/notification-route';
 
+import { LocalizedLink } from '@/i18n/localized-link';
 export default function AdminNotificationsPage() {
   const { t, locale } = useLocale();
   const [filterMode, setFilterMode] = useState<'all' | 'unread'>('all');
@@ -233,7 +233,7 @@ export default function AdminNotificationsPage() {
                     {/* Actions */}
                     <div className="flex flex-col sm:flex-row items-end sm:items-center gap-1.5 shrink-0">
                       {destUrl && (
-                        <Link
+                        <LocalizedLink
                           href={destUrl}
                           onClick={() => {
                             if (isUnread) markRead.mutate(item.id as string);
@@ -247,7 +247,7 @@ export default function AdminNotificationsPage() {
                             <ExternalLink className="h-3 w-3" />
                             {t('admin.notification_view')}
                           </Button>
-                        </Link>
+                        </LocalizedLink>
                       )}
 
                       {isUnread && (

@@ -1,7 +1,6 @@
 'use client';
 import { useState, useMemo } from 'react';
 import { useRouter, useParams } from 'next/navigation';
-import Link from 'next/link';
 import { ArrowLeft, ExternalLink, Loader2, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -22,6 +21,7 @@ import {
 } from '@/hooks/use-api';
 import { useDirtyNavigationGuard } from '@/hooks/use-dirty-navigation-guard';
 import { useLocale } from '@/i18n';
+import { LocalizedLink, localizeHref } from '@/i18n/localized-link';
 import { previewApi } from '@/api';
 import { buildCategoryPreviewUrl } from '@/lib/preview';
 import { flattenNormalizedError, normalizeApiError, summarizeNormalizedError } from '@/lib/api-errors';
@@ -134,7 +134,7 @@ function toForm(d: ProductCategoryDetail): FormState {
 }
 
 export default function EditCategoryPage() {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const router = useRouter();
   const params = useParams();
   const id = params.id as string;
@@ -204,7 +204,8 @@ export default function EditCategoryPage() {
 
   const dirty = !!form && !!initial && JSON.stringify(form) !== JSON.stringify(initial);
   const guard = useDirtyNavigationGuard({ isDirty: dirty });
-  const backHref = '/admin/products/categories';
+  const adminHref = localizeHref('/admin', locale);
+  const backHref = localizeHref('/admin/products/categories', locale);
 
   if (isLoading) return <PageLoading />;
   if (error || !form || !initial) {
@@ -294,7 +295,7 @@ export default function EditCategoryPage() {
             refetch();
             return;
           }
-          router.push('/admin/products/categories');
+          router.push(backHref);
         },
         onError: handleSaveError,
       },
@@ -308,7 +309,7 @@ export default function EditCategoryPage() {
 
   const onDelete = () => {
     deleteMut.mutate(id, {
-      onSuccess: () => { toast.success(t('admin.category_deleted')); router.push('/admin/products/categories'); },
+      onSuccess: () => { toast.success(t('admin.category_deleted')); router.push(backHref); },
       onError: () => { toast.error(t('admin.category_save_failed')); },
     });
   };
@@ -333,17 +334,17 @@ export default function EditCategoryPage() {
   return (
     <div>
       <nav className="flex items-center gap-1.5 text-sm text-muted-foreground mb-6" aria-label="Breadcrumb">
-        <Link
+        <LocalizedLink
           href="/admin"
           className="hover:text-foreground"
-          onClick={(e) => guard.guardLinkClick(e, '/admin', () => router.push('/admin'))}
-        >{t('admin.dashboard')}</Link>
+          onClick={(e) => guard.guardLinkClick(e, adminHref, () => router.push(localizeHref('/admin', locale)))}
+        >{t('admin.dashboard')}</LocalizedLink>
         <span aria-hidden="true">/</span>
-        <Link
+        <LocalizedLink
           href="/admin/products/categories"
           className="hover:text-foreground"
           onClick={(e) => guard.guardLinkClick(e, backHref, () => router.push(backHref))}
-        >{t('admin.product_categories')}</Link>
+        >{t('admin.product_categories')}</LocalizedLink>
         <span aria-hidden="true">/</span>
         <span className="text-foreground truncate max-w-[200px]">{form.title || originalSlug}</span>
       </nav>
@@ -583,13 +584,13 @@ export default function EditCategoryPage() {
         </aside>
       </div>
       <div className="sticky bottom-0 bg-background/95 backdrop-blur border-t py-4 mt-6 -mx-4 md:-mx-8 px-4 md:px-8 flex justify-between gap-3 z-10">
-        <Link
+        <LocalizedLink
           href="/admin/products/categories"
           className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground"
           onClick={(e) => guard.guardLinkClick(e, backHref, () => router.push(backHref))}
         >
           <ArrowLeft className="h-4 w-4 me-1" />{t('admin.back_to_categories')}
-        </Link>
+        </LocalizedLink>
         <div className="flex gap-3">
           <Button type="button" variant="outline" onClick={() => guard.requestNavigation(backHref, () => router.push(backHref))}>{t('common.cancel')}</Button>
           <Button type="button" variant="outline" disabled={updateMut.isPending} onClick={() => submitWithMode('continue')}>

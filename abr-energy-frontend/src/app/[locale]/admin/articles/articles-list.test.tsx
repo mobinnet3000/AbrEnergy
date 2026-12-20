@@ -212,7 +212,7 @@ describe('Admin articles list — loading / empty / error (Phase 9.2)', () => {
     expect(screen.getByText('admin.no_articles')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'admin.create_first_article' }));
     expect(pushMock).toHaveBeenCalledTimes(1);
-    expect(pushMock).toHaveBeenCalledWith('/admin/articles/new');
+    expect(pushMock).toHaveBeenCalledWith('/fa/admin/articles/new');
   });
 
   it('error renders ErrorState with retry', () => {
@@ -235,10 +235,10 @@ describe('Admin articles list — rows preserve semantics (Phase 9.2)', () => {
 
     const editLinks = container.querySelectorAll('a[aria-label="Edit"]');
     expect(editLinks.length).toBe(2);
-    expect(editLinks[0].getAttribute('href')).toBe('/admin/articles/a1');
+    expect(editLinks[0].getAttribute('href')).toBe('/fa/admin/articles/a1');
     const viewLinks = container.querySelectorAll('a[aria-label="View"]');
     expect(viewLinks.length).toBe(2);
-    expect(viewLinks[0].getAttribute('href')).toBe('/articles/draft-article');
+    expect(viewLinks[0].getAttribute('href')).toBe('/fa/articles/draft-article');
     expect(viewLinks[0].getAttribute('target')).toBe('_blank');
   });
 });

@@ -84,7 +84,7 @@ describe('Phase 12.41 — Enterprise Dashboard & Data Visualization', () => {
     expect(screen.getByText('18 published')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /common\.view_all/i })).toHaveAttribute(
       'href',
-      '/admin/products',
+      '/fa/admin/products',
     );
   });
 

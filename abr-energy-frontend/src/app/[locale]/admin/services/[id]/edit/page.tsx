@@ -27,9 +27,9 @@ import {
   type ServiceFormValues,
 } from '@/lib/cms-form-contracts';
 import { contentSaveErrorMessage } from '@/lib/cms-error-toast';
-import Link from 'next/link';
 import { useLocale } from '@/i18n';
 
+import { LocalizedLink, localizeHref } from '@/i18n/localized-link';
 const locales: { value: ContentLocale; label: string }[] = [
   { value: 'fa', label: 'فارسی' },
   { value: 'ar', label: 'العربية' },
@@ -51,7 +51,7 @@ function createInitialForm(): ServiceFormValues {
 const initialForm = createInitialForm();
 
 export default function AdminServiceEditPage() {
-  const { t } = useLocale();
+  const {t, locale } = useLocale();
   const params = useParams();
   const router = useRouter();
   const id = params.id as string;
@@ -87,7 +87,7 @@ export default function AdminServiceEditPage() {
   // navigation runs directly (the persisted entity is left behind).
   const isDirty = Object.keys(edits).length > 0;
   const guard = useDirtyNavigationGuard({ isDirty });
-  const backHref = '/admin/services';
+  const backHref = localizeHref('/admin/services', locale);
 
   useEffect(() => { if (error) toast.error(t('admin.failed_load_services')); }, [error, t]);
 
@@ -114,7 +114,7 @@ export default function AdminServiceEditPage() {
         buildServicePayload(form, translationLocalesFromDetail(data)),
       );
       toast.success(t('admin.service_updated'));
-      router.push('/admin/services');
+      router.push(localizeHref('/admin/services', locale));
     } catch (error) {
       toast.error(contentSaveErrorMessage(t('admin.service_save_failed'), error));
     } finally {
@@ -128,13 +128,13 @@ export default function AdminServiceEditPage() {
 
   return (
     <div>
-      <Link
+      <LocalizedLink
         href="/admin/services"
         onClick={(e) => guard.guardLinkClick(e, backHref, () => router.push(backHref))}
         className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-6"
       >
         <ArrowLeft className="h-4 w-4" /> {t('admin.back_to_services')}
-      </Link>
+      </LocalizedLink>
       <PageHeader title={t('admin.edit_service')}>
         <Button onClick={handleSave} disabled={saving}>
           {saving && <Loader2 className="h-4 w-4 animate-spin mr-1" />}

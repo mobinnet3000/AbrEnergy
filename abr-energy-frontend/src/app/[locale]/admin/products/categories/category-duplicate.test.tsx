@@ -121,7 +121,7 @@ describe('Admin categories — duplicate request behavior', () => {
     lastMutateOptions().onSuccess({ id: 'dup-cat-9' });
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith('admin.category_duplicated'));
     expect(pushMock).toHaveBeenCalledTimes(1);
-    expect(pushMock).toHaveBeenCalledWith('/admin/products/categories/dup-cat-9/edit');
+    expect(pushMock).toHaveBeenCalledWith('/fa/admin/products/categories/dup-cat-9/edit');
     expect(pushMock.mock.calls[0][0]).not.toContain('c1');
   });
 

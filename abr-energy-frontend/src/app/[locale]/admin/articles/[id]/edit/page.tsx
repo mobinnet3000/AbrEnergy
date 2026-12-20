@@ -31,9 +31,9 @@ import {
   type TranslationMap,
 } from '@/lib/cms-form-contracts';
 import { contentSaveErrorMessage } from '@/lib/cms-error-toast';
-import Link from 'next/link';
 import { useLocale } from '@/i18n';
 
+import { LocalizedLink, localizeHref } from '@/i18n/localized-link';
 const locales: { value: ContentLocale; label: string }[] = [
   { value: 'fa', label: 'فارسی' },
   { value: 'ar', label: 'العربية' },
@@ -54,7 +54,7 @@ interface FormData {
 }
 
 export default function AdminArticleEditPage() {
-  const { t } = useLocale();
+  const {t, locale } = useLocale();
   const params = useParams();
   const router = useRouter();
   const id = params.id as string;
@@ -108,7 +108,7 @@ export default function AdminArticleEditPage() {
   // navigations run directly (persisted / intentionally discarded).
   const isDirty = Object.keys(edits).length > 0;
   const guard = useDirtyNavigationGuard({ isDirty });
-  const backHref = '/admin/articles';
+  const backHref = localizeHref('/admin/articles', locale);
 
   useEffect(() => { if (error) toast.error(t('admin.failed_load_articles')); }, [error, t]);
 
@@ -135,7 +135,7 @@ export default function AdminArticleEditPage() {
         buildArticlePayload(form, translationLocalesFromDetail(data)),
       );
       toast.success(t('admin.article_updated'));
-      router.push('/admin/articles');
+      router.push(localizeHref('/admin/articles', locale));
     } catch (error) {
       toast.error(contentSaveErrorMessage(t('admin.article_save_failed'), error));
     } finally {
@@ -149,7 +149,7 @@ export default function AdminArticleEditPage() {
     try {
       await axiosInstance.delete(`/admin/articles/${id}/`);
       toast.success(t('admin.article_deleted'));
-      router.push('/admin/articles');
+      router.push(localizeHref('/admin/articles', locale));
     } catch (error) {
       toast.error(contentSaveErrorMessage(t('admin.article_delete_failed'), error));
     } finally {
@@ -163,13 +163,13 @@ export default function AdminArticleEditPage() {
 
   return (
     <div>
-      <Link
+      <LocalizedLink
         href="/admin/articles"
         onClick={(e) => guard.guardLinkClick(e, backHref, () => router.push(backHref))}
         className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-6"
       >
         <ArrowLeft className="h-4 w-4" /> {t('admin.back_to_articles')}
-      </Link>
+      </LocalizedLink>
       <PageHeader title={t('admin.edit_article')}>
         <div className="flex gap-2">
           <Button variant="destructive" onClick={handleDelete} disabled={deleting}>
@@ -244,9 +244,9 @@ export default function AdminArticleEditPage() {
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
                   <label className="text-sm font-medium">{t('admin.tags')} (با کاما)</label>
-                  <Link href="/admin/tags" target="_blank" className="text-xs text-primary hover:underline">
+                  <LocalizedLink href="/admin/tags" target="_blank" className="text-xs text-primary hover:underline">
                     {t('admin.tags')} ({t('admin.settings')})
-                  </Link>
+                  </LocalizedLink>
                 </div>
                 <Input value={form.tags} onChange={(e) => update('tags', e.target.value)} placeholder="solar, energy" />
                 {availableTagsList.length > 0 && (

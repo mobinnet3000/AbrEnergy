@@ -1,5 +1,4 @@
 'use client';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -44,6 +43,7 @@ import {
 } from '@/lib/admin-permissions';
 import { useLocale } from '@/i18n';
 
+import { LocalizedLink, localizeHref } from '@/i18n/localized-link';
 // Enterprise Admin Dashboard Hub (`/[locale]/admin`).
 // Every KPI and chart is backed exclusively by real server-side data:
 //   - 1 aggregate (`/admin/dashboard/overview/`) for overview, analytics,
@@ -112,7 +112,7 @@ interface RecentGroupProps {
 }
 
 function RecentGroup(props: RecentGroupProps) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const router = useRouter();
   const st = statusOf(props.error);
   return (
@@ -120,9 +120,9 @@ function RecentGroup(props: RecentGroupProps) {
       <CardHeader className="border-b border-border/60 pb-3">
         <CardTitle className="flex items-center justify-between font-heading text-base font-semibold">
           <span>{props.title}</span>
-          <Link href={props.manageHref} className="text-xs font-medium text-primary hover:underline">
+          <LocalizedLink href={props.manageHref} className="text-xs font-medium text-primary hover:underline">
             {t('common.view_all')}
-          </Link>
+          </LocalizedLink>
         </CardTitle>
       </CardHeader>
       <CardContent className="pt-2">
@@ -143,7 +143,7 @@ function RecentGroup(props: RecentGroupProps) {
                 ? {
                     label: t(props.emptyActionLabelKey),
                     onClick: () => {
-                      router.push(props.createHref as string);
+                      router.push(localizeHref(props.createHref as string, locale));
                     },
                   }
                 : undefined
@@ -154,9 +154,9 @@ function RecentGroup(props: RecentGroupProps) {
             {props.items.map((it) => (
               <li key={it.id} className="flex items-center justify-between gap-3 py-3 min-w-0">
                 <div className="min-w-0 flex-1">
-                  <Link href={it.editHref} className="block truncate text-sm font-medium text-foreground hover:text-primary hover:underline" dir="auto">
+                  <LocalizedLink href={it.editHref} className="block truncate text-sm font-medium text-foreground hover:text-primary hover:underline" dir="auto">
                     {it.title}
-                  </Link>
+                  </LocalizedLink>
                   <div className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
                     {it.status && (
                       <Badge
@@ -347,7 +347,7 @@ export default function AdminDashboardPage() {
                   size="sm"
                   className="h-9 rounded-lg border-border/80 bg-background text-xs font-medium hover:border-primary/40 hover:bg-brand-soft/60 hover:text-primary"
                   onClick={() => {
-                    router.push(a.href);
+                    router.push(localizeHref(a.href, locale));
                   }}
                 >
                   <a.icon className="me-1.5 h-3.5 w-3.5" aria-hidden="true" />

@@ -1,5 +1,4 @@
 'use client';
-import Link from 'next/link';
 import { ArrowLeft, ArrowRight, Wrench } from 'lucide-react';
 import { useServices } from '@/hooks/use-api';
 import { CardLoading, ErrorState } from '@/components/shared';
@@ -8,6 +7,7 @@ import { homepageCopy } from '@/lib/homepage';
 import { hasValidSlug } from '@/lib/slug';
 import type { HomepageSection } from '@/types';
 
+import { LocalizedLink } from '@/i18n/localized-link';
 export function ServicesSection({ cms }: {
   cms?: { items?: Record<string, unknown>[] | null; section?: HomepageSection | null; pending?: boolean } | null;
 }) {
@@ -57,13 +57,13 @@ export function ServicesSection({ cms }: {
               {subtitle}
             </p>
           </div>
-          <Link
+          <LocalizedLink
             href="/services"
             className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-primary hover:text-brand-strong transition-colors"
           >
             <span>{t('common.view_all')}</span>
             <ArrowIcon className="h-4 w-4" aria-hidden />
-          </Link>
+          </LocalizedLink>
         </div>
 
         {loading ? (
@@ -77,7 +77,7 @@ export function ServicesSection({ cms }: {
         ) : (
           <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {services.slice(0, 6).map((s: Record<string, unknown>, i: number) => (
-              <Link
+              <LocalizedLink
                 key={(s.id as string) ?? i}
                 href={`/services/${(s.slug as string) || ''}`}
                 className="group block h-full"
@@ -104,7 +104,7 @@ export function ServicesSection({ cms }: {
                     <ArrowIcon className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" aria-hidden />
                   </span>
                 </article>
-              </Link>
+              </LocalizedLink>
             ))}
           </div>
         )}

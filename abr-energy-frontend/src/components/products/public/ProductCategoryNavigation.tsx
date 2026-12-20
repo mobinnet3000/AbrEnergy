@@ -1,12 +1,12 @@
 'use client';
 import { useMemo } from 'react';
-import Link from 'next/link';
 import { useLocale } from '@/i18n';
 import type { ProductCategory } from '@/types';
 import { cn } from '@/lib/utils';
 import { hasValidSlug } from '@/lib/slug';
 import { ProductCategoryCard } from './ProductCategoryCard';
 
+import { LocalizedLink } from '@/i18n/localized-link';
 interface ProductCategoryNavigationProps {
   /** Full category tree (roots with nested `children`). */
   categories: ProductCategory[];
@@ -146,7 +146,7 @@ function CategoryPill({
   tone?: 'dark' | 'light';
 }) {
   return (
-    <Link
+    <LocalizedLink
       href={href}
       aria-current={active ? 'page' : undefined}
       className={cn(
@@ -162,6 +162,6 @@ function CategoryPill({
       )}
     >
       {label}
-    </Link>
+    </LocalizedLink>
   );
 }

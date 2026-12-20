@@ -1,10 +1,10 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
 import * as nextNavigation from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
 import { useLocale } from '@/i18n';
+import { LocalizedLink } from '@/i18n/localized-link';
 import { cn } from '@/lib/utils';
 import { usePublicProductCategories, useServices, useProjects } from '@/hooks/use-api';
 import { NavLinkDesktop, NavLinkMobile } from '@/components/shared/NavLink';
@@ -248,23 +248,23 @@ function DesktopNavItem({ item, isActive }: { item: ResolvedItem; isActive: bool
               <div className="grid gap-1 sm:grid-cols-2 lg:grid-cols-4">
                 {item.groups.map((group) => (
                   <div key={group.key} className="min-w-[12rem] p-1.5">
-                    <Link
+                    <LocalizedLink
                       href={group.href}
                       className="mb-1.5 flex items-center gap-2 rounded-xl px-2.5 py-2 text-sm font-bold text-[#080B09] transition-colors hover:bg-[#EAF4EE] hover:text-[#064B2B] dark:text-white dark:hover:bg-emerald-400/10 dark:hover:text-emerald-300"
                     >
                       <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#086634] dark:bg-emerald-400" />
                       {group.label}
-                    </Link>
+                    </LocalizedLink>
                     {group.children.length > 0 && (
                       <ul className="space-y-0.5 border-s border-[#086634]/15 ps-1 dark:border-white/10">
                         {group.children.map((child) => (
                           <li key={child.key}>
-                            <Link
+                            <LocalizedLink
                               href={child.href}
                               className="block rounded-lg px-2.5 py-1.5 text-[13px] text-neutral-600 transition-colors hover:bg-[#EAF4EE] hover:text-[#064B2B] dark:text-neutral-300 dark:hover:bg-emerald-400/10 dark:hover:text-emerald-300"
                             >
                               {child.label}
-                            </Link>
+                            </LocalizedLink>
                           </li>
                         ))}
                       </ul>
@@ -281,13 +281,13 @@ function DesktopNavItem({ item, isActive }: { item: ResolvedItem; isActive: bool
               >
                 {item.groups[0].children.map((child) => (
                   <li key={child.key}>
-                    <Link
+                    <LocalizedLink
                       href={child.href}
                       className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-neutral-600 transition-colors hover:bg-[#EAF4EE] hover:text-[#064B2B] dark:text-neutral-300 dark:hover:bg-emerald-400/10 dark:hover:text-emerald-300"
                     >
                       <span aria-hidden className="h-1 w-1 shrink-0 rounded-full bg-[#086634]/60 dark:bg-emerald-400/60" />
                       {child.label}
-                    </Link>
+                    </LocalizedLink>
                   </li>
                 ))}
               </ul>
@@ -295,13 +295,13 @@ function DesktopNavItem({ item, isActive }: { item: ResolvedItem; isActive: bool
 
             {item.href === '/products' && (
               <div className="mt-2 border-t border-[#086634]/10 pt-2 dark:border-white/10">
-                <Link
+                <LocalizedLink
                   href="/products/category"
                   className="flex items-center justify-between rounded-xl px-2.5 py-1.5 text-xs font-semibold text-[#086634] transition-colors hover:bg-[#EAF4EE] hover:text-[#064B2B] dark:text-emerald-400 dark:hover:bg-emerald-400/10 dark:hover:text-emerald-300"
                 >
                   <span>{t('products.view_all_categories')}</span>
                   <span className="rtl:rotate-180" aria-hidden>→</span>
-                </Link>
+                </LocalizedLink>
               </div>
             )}
           </motion.div>
@@ -404,35 +404,35 @@ function MobileNavItem({
               {item.groups.map((group) => (
                 <div key={group.key} className="py-1">
                   {item.groups.length > 1 && (
-                    <Link
+                    <LocalizedLink
                       href={group.href}
                       onClick={onNavigate}
                       className="block rounded-lg px-3 py-1.5 text-sm font-semibold text-[#086634] dark:text-emerald-300"
                     >
                       {group.label}
-                    </Link>
+                    </LocalizedLink>
                   )}
                   {group.children.map((child) => (
-                    <Link
+                    <LocalizedLink
                       key={child.key}
                       href={child.href}
                       onClick={onNavigate}
                       className="block rounded-lg px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-[#EAF4EE] hover:text-[#064B2B] dark:hover:bg-emerald-500/10 dark:hover:text-emerald-300"
                     >
                       {child.label}
-                    </Link>
+                    </LocalizedLink>
                   ))}
                 </div>
               ))}
               {item.href === '/products' && (
                 <div className="border-t border-[#086634]/10 pt-1 dark:border-white/10">
-                  <Link
+                  <LocalizedLink
                     href="/products/category"
                     onClick={onNavigate}
                     className="block rounded-lg px-3 py-1.5 text-xs font-semibold text-[#086634] transition-colors hover:bg-[#EAF4EE] dark:text-emerald-400 dark:hover:bg-emerald-500/10"
                   >
                     {t('products.view_all_categories')}
-                  </Link>
+                  </LocalizedLink>
                 </div>
               )}
             </div>

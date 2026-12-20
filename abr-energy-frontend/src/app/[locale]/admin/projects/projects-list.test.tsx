@@ -227,7 +227,7 @@ describe('Admin projects list — loading / empty / error (Phase 9.2)', () => {
     expect(screen.getByText('admin.no_projects')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'admin.create_first_project' }));
     expect(pushMock).toHaveBeenCalledTimes(1);
-    expect(pushMock).toHaveBeenCalledWith('/admin/projects/new');
+    expect(pushMock).toHaveBeenCalledWith('/fa/admin/projects/new');
   });
 
   it('error renders ErrorState with retry', () => {
@@ -250,7 +250,7 @@ describe('Admin projects list — rows preserve semantics (Phase 9.2)', () => {
 
     const editLinks = container.querySelectorAll('a[aria-label="Edit"]');
     expect(editLinks.length).toBe(2);
-    expect(editLinks[0].getAttribute('href')).toBe('/admin/projects/p1/edit');
+    expect(editLinks[0].getAttribute('href')).toBe('/fa/admin/projects/p1/edit');
   });
 
   it('delete uses the admin endpoint and confirms before deleting', async () => {

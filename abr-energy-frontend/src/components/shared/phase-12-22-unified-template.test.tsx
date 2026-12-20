@@ -96,7 +96,7 @@ describe('Phase 12.22 — Unified Internal Public Template Contracts', () => {
 
     const breadcrumbs = screen.getByRole('navigation', { name: 'breadcrumb' });
     expect(breadcrumbs).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'بازگشت به خانه' })).toHaveAttribute('href', '/');
+    expect(screen.getByRole('link', { name: 'بازگشت به خانه' })).toHaveAttribute('href', '/fa');
     expect(screen.getByText('درباره ما', { selector: 'span[aria-current="page"]' })).toBeInTheDocument();
   });
 
@@ -113,7 +113,7 @@ describe('Phase 12.22 — Unified Internal Public Template Contracts', () => {
 
     const breadcrumbs = screen.getByRole('navigation', { name: 'breadcrumb' });
     expect(breadcrumbs).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'بازگشت به خانه' })).toHaveAttribute('href', '/');
+    expect(screen.getByRole('link', { name: 'بازگشت به خانه' })).toHaveAttribute('href', '/fa');
     expect(screen.getByText('تماس با ما', { selector: 'span[aria-current="page"]' })).toBeInTheDocument();
   });
 
@@ -130,7 +130,7 @@ describe('Phase 12.22 — Unified Internal Public Template Contracts', () => {
 
     const breadcrumbs = screen.getByRole('navigation', { name: 'breadcrumb' });
     expect(breadcrumbs).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'بازگشت به خانه' })).toHaveAttribute('href', '/');
+    expect(screen.getByRole('link', { name: 'بازگشت به خانه' })).toHaveAttribute('href', '/fa');
     expect(screen.getByText('محاسبه‌گر نیروگاه خورشیدی آفگرید', { selector: 'span[aria-current="page"]' })).toBeInTheDocument();
   });
 });

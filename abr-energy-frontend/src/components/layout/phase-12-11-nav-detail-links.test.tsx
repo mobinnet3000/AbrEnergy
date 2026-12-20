@@ -45,8 +45,8 @@ describe('Phase 12.11 — services / projects submenus link to real detail pages
     screen.getAllByLabelText('common.open_menu').forEach((o) => fireEvent.click(o));
 
     const hrefs = Array.from(document.querySelectorAll('a')).map((a) => a.getAttribute('href'));
-    expect(hrefs).toContain('/services/on-grid-system');
-    expect(hrefs).toContain('/services/off-grid-system');
+    expect(hrefs).toContain('/fa/services/on-grid-system');
+    expect(hrefs).toContain('/fa/services/off-grid-system');
   });
 
   it('excludes inactive services and links projects to their slug', () => {
@@ -57,9 +57,9 @@ describe('Phase 12.11 — services / projects submenus link to real detail pages
     screen.getAllByLabelText('common.open_menu').forEach((o) => fireEvent.click(o));
 
     const hrefs = Array.from(document.querySelectorAll('a')).map((a) => a.getAttribute('href'));
-    expect(hrefs).toContain('/services/on-grid-system');
-    expect(hrefs).not.toContain('/services/draft-svc');
-    expect(hrefs).toContain('/projects/50kw-shiraz');
+    expect(hrefs).toContain('/fa/services/on-grid-system');
+    expect(hrefs).not.toContain('/fa/services/draft-svc');
+    expect(hrefs).toContain('/fa/projects/50kw-shiraz');
   });
 
   it('falls back to the configured section-index children when the API is empty', () => {
@@ -68,8 +68,8 @@ describe('Phase 12.11 — services / projects submenus link to real detail pages
 
     const serviceHrefs = Array.from(document.querySelectorAll('a'))
       .map((a) => a.getAttribute('href'))
-      .filter((h): h is string => !!h && h.startsWith('/services'));
+      .filter((h): h is string => !!h && h.startsWith('/fa/services'));
     expect(serviceHrefs.length).toBeGreaterThan(0);
-    expect(serviceHrefs.every((h) => h === '/services')).toBe(true);
+    expect(serviceHrefs.every((h) => h === '/fa/services')).toBe(true);
   });
 });

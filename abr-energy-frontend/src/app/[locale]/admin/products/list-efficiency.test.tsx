@@ -256,7 +256,7 @@ describe('Admin lists — SPA navigation (no full-page reload)', () => {
     render(<AdminProductsPage />, { wrapper: wrapper() });
     fireEvent.click(screen.getByRole('button', { name: 'admin.create_first_product' }));
     expect(pushMock).toHaveBeenCalledTimes(1);
-    expect(pushMock).toHaveBeenCalledWith('/admin/products/new');
+    expect(pushMock).toHaveBeenCalledWith('/fa/admin/products/new');
   });
 
   it('product row edit navigates via the SPA router to the edit page', async () => {
@@ -271,14 +271,14 @@ describe('Admin lists — SPA navigation (no full-page reload)', () => {
     fireEvent.click(trigger!);
     await screen.findByText('admin.edit');
     fireEvent.click(screen.getByText('admin.edit'));
-    await waitFor(() => expect(pushMock).toHaveBeenCalledWith('/admin/products/p1/edit'));
+    await waitFor(() => expect(pushMock).toHaveBeenCalledWith('/fa/admin/products/p1/edit'));
   });
 
   it('categories empty-state create action navigates via the SPA router', () => {
     render(<AdminProductCategoriesPage />, { wrapper: wrapper() });
     fireEvent.click(screen.getByRole('button', { name: 'admin.create_first_category' }));
     expect(pushMock).toHaveBeenCalledTimes(1);
-    expect(pushMock).toHaveBeenCalledWith('/admin/products/categories/new');
+    expect(pushMock).toHaveBeenCalledWith('/fa/admin/products/categories/new');
   });
 
   it('category row edit and add-child navigate via the SPA router', async () => {
@@ -293,14 +293,14 @@ describe('Admin lists — SPA navigation (no full-page reload)', () => {
     fireEvent.click(trigger!);
     await screen.findByText('admin.edit');
     fireEvent.click(screen.getByText('admin.edit'));
-    await waitFor(() => expect(pushMock).toHaveBeenCalledWith('/admin/products/categories/c1/edit'));
+    await waitFor(() => expect(pushMock).toHaveBeenCalledWith('/fa/admin/products/categories/c1/edit'));
 
     pushMock.mockClear();
     fireEvent.click(trigger!);
     await screen.findByText('admin.add_child');
     fireEvent.click(screen.getByText('admin.add_child'));
     await waitFor(() =>
-      expect(pushMock).toHaveBeenCalledWith('/admin/products/categories/new?parent=c1'),
+      expect(pushMock).toHaveBeenCalledWith('/fa/admin/products/categories/new?parent=c1'),
     );
   });
 });

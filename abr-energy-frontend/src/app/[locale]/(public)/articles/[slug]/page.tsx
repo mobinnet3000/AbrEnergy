@@ -2,7 +2,6 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'next/navigation';
-import Link from 'next/link';
 import { useMemo } from 'react';
 import { motion, useScroll, useSpring } from 'framer-motion';
 import {
@@ -23,6 +22,7 @@ import type { Article } from '@/types';
 import { InternalPageShell, PageLoading, BreadcrumbTrail, FallbackLanguageBanner } from '@/components/shared';
 import { ErrorState, NotFoundState } from '@/components/shared/states';
 
+import { LocalizedLink } from '@/i18n/localized-link';
 function statusOf(error: unknown): number | undefined {
   return (error as AxiosError)?.response?.status;
 }
@@ -117,12 +117,12 @@ export default function ArticleDetailPage() {
             />
           )}
           <div className="flex flex-wrap justify-center gap-3 pb-20">
-            <Link
+            <LocalizedLink
               href="/articles"
               className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-4 py-2.5 text-xs font-semibold text-foreground transition hover:bg-muted"
             >
               {t('articles.back_to_articles')}
-            </Link>
+            </LocalizedLink>
           </div>
         </div>
       </InternalPageShell>
@@ -298,13 +298,13 @@ export default function ArticleDetailPage() {
                     </p>
                     <p className="mt-2 text-sm text-slate-300">{t('articles.cta_desc')}</p>
                   </div>
-                  <Link
+                  <LocalizedLink
                     href="/contact"
                     className="inline-flex h-11 shrink-0 items-center gap-2 rounded-lg bg-[#086634] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#064B2B]"
                   >
                     <span>{t('contact.title')}</span>
                     <ArrowIcon className="h-4 w-4" aria-hidden />
-                  </Link>
+                  </LocalizedLink>
                 </div>
               </div>
 
@@ -316,7 +316,7 @@ export default function ArticleDetailPage() {
                   </h2>
                   <div className="grid gap-4 sm:grid-cols-3">
                     {related.map((a) => (
-                      <Link key={a.id} href={`/articles/${a.slug}`} className="group block">
+                      <LocalizedLink key={a.id} href={`/articles/${a.slug}`} className="group block">
                         <div className="card-engineering flex h-full flex-col justify-between p-4">
                           <div>
                             {a.category_title && (
@@ -340,7 +340,7 @@ export default function ArticleDetailPage() {
                             </p>
                           )}
                         </div>
-                      </Link>
+                      </LocalizedLink>
                     ))}
                   </div>
                 </section>

@@ -166,9 +166,9 @@ describe('Phase 11 — hero visual experience', () => {
         }}
       />,
     );
-    expect(screen.getByTestId('hero-cta-primary').getAttribute('href')).toBe('/products/panel');
+    expect(screen.getByTestId('hero-cta-primary').getAttribute('href')).toBe('/fa/products/panel');
     expect(screen.getByText('خرید پنل')).toBeTruthy();
-    expect(screen.getByTestId('hero-cta-secondary').getAttribute('href')).toBe('/contact');
+    expect(screen.getByTestId('hero-cta-secondary').getAttribute('href')).toBe('/fa/contact');
     expect(screen.getByText('مشاوره')).toBeTruthy();
   });
 
@@ -197,7 +197,7 @@ describe('Phase 11 — product showcase', () => {
     const grid = screen.getByTestId('featured-grid');
     expect(within(grid).getByText('پنل خورشیدی ۵۵۰ وات')).toBeTruthy();
     expect(
-      grid.querySelector('a[href="/products/panel-550"]'),
+      grid.querySelector('a[href="/fa/products/panel-550"]'),
     ).toBeTruthy();
   });
 
@@ -270,7 +270,7 @@ describe('Phase 11 — product showcase', () => {
     mocks.featured = { data: { results: twoProducts() }, isLoading: false };
     render(<FeaturedProductsSection />);
     const grid = screen.getByTestId('featured-grid');
-    expect(grid.querySelectorAll('a[href^="/products/"]').length).toBeGreaterThanOrEqual(2);
+    expect(grid.querySelectorAll('a[href^="/fa/products/"]').length).toBeGreaterThanOrEqual(2);
   });
 
   it('20. renders all featured products immediately when reduced motion is preferred', () => {
@@ -316,7 +316,7 @@ describe('Phase 11 — remaining homepage sections', () => {
     };
     render(<ProductRailSection />);
     expect(screen.getAllByText('پکیج‌های خورشیدی').length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText('ورود به کاتالوگ').closest('a')?.getAttribute('href')).toBe('/products');
+    expect(screen.getByText('ورود به کاتالوگ').closest('a')?.getAttribute('href')).toBe('/fa/products');
   });
 
   it('14. renders real services with detail links', () => {
@@ -328,7 +328,7 @@ describe('Phase 11 — remaining homepage sections', () => {
     };
     render(<ServicesSection />);
     expect(screen.getByText('نصب نیروگاه آفگرید')).toBeTruthy();
-    expect(screen.getByText('نصب نیروگاه آفگرید').closest('a')?.getAttribute('href')).toBe('/services/offgrid-install');
+    expect(screen.getByText('نصب نیروگاه آفگرید').closest('a')?.getAttribute('href')).toBe('/fa/services/offgrid-install');
   });
 
   it('15. renders real projects without invented statistics', () => {
@@ -364,7 +364,7 @@ describe('Phase 11 — remaining homepage sections', () => {
   it('17. links the calculator teaser to the real tool route', () => {
     render(<CalculatorSection />);
     expect(screen.getByTestId('calculator-teaser')).toBeTruthy();
-    expect(screen.getByText('شروع محاسبه').closest('a')?.getAttribute('href')).toBe('/calculator');
+    expect(screen.getByText('شروع محاسبه').closest('a')?.getAttribute('href')).toBe('/fa/calculator');
     // Tool framing steps render from locale copy (no invented numbers).
     expect(screen.getByText('مصرف برق خود را وارد کنید')).toBeTruthy();
   });

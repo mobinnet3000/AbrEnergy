@@ -12,7 +12,9 @@ import { useLocale } from '@/i18n';
 import { resolveMediaUrl } from '@/lib/media-url';
 import { DEFAULT_LOGO_SRC } from '@/components/layout/brand-logo';
 import { contentSaveErrorMessage } from '@/lib/cms-error-toast';
-import type { SiteSettings } from '@/types';
+import { useAuthStore } from '@/stores/auth-store';
+import { TypographySettingsPanel } from '@/components/admin/TypographySettingsPanel';
+import type { SiteSettings, TypographySettings } from '@/types';
 
 const ALLOWED_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
 const MAX_BYTES = 5 * 1024 * 1024;
@@ -213,16 +215,39 @@ function BrandAssetUpload({
 }
 
 function SettingsEditor({ data }: { data: Record<string, unknown> }) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
+  const user = useAuthStore((s) => s.user);
+  const canEditTypography = user?.role === 'super_admin';
   const queryClient = useQueryClient();
   const [form, setForm] = useState<SettingsForm>(() => formFromData(data));
   const [overrides, setOverrides] = useState<Record<string, unknown>>({});
   const [saving, setSaving] = useState(false);
+  const [savingTypography, setSavingTypography] = useState(false);
   const settings = { ...data, ...overrides };
 
   const invalidateSettings = () => {
     queryClient.invalidateQueries({ queryKey: ['site-settings'] });
     queryClient.invalidateQueries({ queryKey: ['admin-settings'] });
+    queryClient.invalidateQueries({ queryKey: ['site-config'] });
+  };
+
+  const handleSaveTypography = async (typographySettings: TypographySettings) => {
+    setSavingTypography(true);
+    try {
+      const res = await axiosInstance.patch('/admin/site-config/', {
+        typography_settings: typographySettings,
+      });
+      setOverrides((prev) => ({
+        ...prev,
+        typography_settings: res.data?.typography_settings ?? typographySettings,
+      }));
+      toast.success(t('admin.settings_saved'));
+      invalidateSettings();
+    } catch (saveError) {
+      toast.error(contentSaveErrorMessage(t('admin.settings_save_failed'), saveError));
+    } finally {
+      setSavingTypography(false);
+    }
   };
 
   const onUploaded = (updated: Record<string, unknown>) => {
@@ -440,6 +465,17 @@ function SettingsEditor({ data }: { data: Record<string, unknown> }) {
             <SettingsField label={t('admin.footer_text')} value={form.footer_text} onChange={(value) => update('footer_text', value)} multiline />
           </CardContent>
         </Card>
+
+        {/* Typography & Appearance */}
+        <div className="md:col-span-2">
+          <TypographySettingsPanel
+            locale={locale}
+            savedSettings={settings.typography_settings as TypographySettings | undefined}
+            canEdit={canEditTypography}
+            isSaving={savingTypography}
+            onSave={handleSaveTypography}
+          />
+        </div>
       </div>
     </div>
   );

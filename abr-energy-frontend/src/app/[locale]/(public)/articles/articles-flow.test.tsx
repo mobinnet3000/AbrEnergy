@@ -134,7 +134,7 @@ describe('Phase 12.20 — Articles Flow', () => {
 
     // Check detail link
     const links = screen.getAllByRole('link');
-    const guideLink = links.find((l) => l.getAttribute('href') === '/articles/solar-calculation-guide');
+    const guideLink = links.find((l) => l.getAttribute('href') === '/fa/articles/solar-calculation-guide');
     expect(guideLink).toBeDefined();
   });
 

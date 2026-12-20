@@ -1,6 +1,5 @@
 'use client';
 import { useMemo, useState } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, ExternalLink, Loader2, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -27,6 +26,7 @@ import { useAdminProductCategories, useAttributeDefinitions } from '@/hooks/use-
 import { useDirtyNavigationGuard } from '@/hooks/use-dirty-navigation-guard';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import type { ProductAttributeDefinition, ProductCategory, ProductDetail, ProductWritePayload } from '@/types';
+import { LocalizedLink } from '@/i18n/localized-link';
 import {
   CategorySelector,
   ProductAttributesEditor,
@@ -244,13 +244,13 @@ export function ProductEditor({
 
   return (
     <div>
-      <Link
+      <LocalizedLink
         href={backHref}
         className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground mb-6"
         onClick={(e) => guard.guardLinkClick(e, backHref, leaveToBack)}
       >
         <ArrowLeft className="h-4 w-4 ms-0 me-2 rtl:rotate-180" />{t('admin.back_to_products')}
-      </Link>
+      </LocalizedLink>
       <PageHeader
         title={mode === 'create' ? t('admin.create_product') : (initial?.title || t('admin.edit_product'))}
         description={mode === 'create' ? t('admin.product_identity') : ''}

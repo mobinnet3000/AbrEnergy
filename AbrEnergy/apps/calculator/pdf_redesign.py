@@ -75,11 +75,11 @@ def generate_redesigned_calculation_pdf(calc_data: Dict[str, Any], lang: str = "
 
     style_title = ParagraphStyle(
         "ReportTitle", parent=styles["Normal"], fontName=font, fontSize=14, leading=19,
-        textColor=colors.white, alignment=primary_align,
+        textColor=brand_primary, alignment=primary_align,
     )
     style_subtitle = ParagraphStyle(
         "ReportSubtitle", parent=styles["Normal"], fontName=font, fontSize=8.5, leading=12,
-        textColor=colors.HexColor("#A7F3D0"), alignment=primary_align,
+        textColor=colors.HexColor("#334155"), alignment=primary_align,
     )
     style_section_h = ParagraphStyle(
         "SectionHeader", parent=styles["Normal"], fontName=font, fontSize=11, leading=15,
@@ -134,43 +134,34 @@ def generate_redesigned_calculation_pdf(calc_data: Dict[str, Any], lang: str = "
     logo_flowable: Any = Paragraph(f"<b>{brand['brand_en']}</b>", style_title)
     if brand.get("logo_path"):
         try:
-            logo_img = RLImage(brand["logo_path"], width=102, height=42, kind="proportional")
-            logo_flowable = Table([[logo_img]], colWidths=[118])
-            logo_flowable.setStyle(TableStyle([
-                ("BACKGROUND", (0, 0), (-1, -1), colors.white),
-                ("ALIGN", (0, 0), (-1, -1), "CENTER"),
-                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-                ("TOPPADDING", (0, 0), (-1, -1), 6),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
-                ("LEFTPADDING", (0, 0), (-1, -1), 8),
-                ("RIGHTPADDING", (0, 0), (-1, -1), 8),
-            ]))
+            logo_flowable = RLImage(brand["logo_path"], width=104, height=42, kind="proportional")
         except Exception:
             pass
 
     title_block = [
-        [Paragraph(txt(f"<b>{report_titles[loc]}</b>", font_size=14, max_width=385), style_title)],
-        [Paragraph(txt(meta_line, font_size=8.5, max_width=385, is_html=False), style_subtitle)],
+        [Paragraph(txt(f"<b>{report_titles[loc]}</b>", font_size=14, max_width=380), style_title)],
+        [Paragraph(txt(meta_line, font_size=8.5, max_width=380, is_html=False), style_subtitle)],
     ]
-    title_subtable = Table(title_block, colWidths=[395])
+    title_subtable = Table(title_block, colWidths=[387])
     title_subtable.setStyle(TableStyle([
         ("LEFTPADDING", (0, 0), (-1, -1), 0),
         ("RIGHTPADDING", (0, 0), (-1, -1), 0),
-        ("TOPPADDING", (0, 0), (-1, -1), 1),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 1),
+        ("TOPPADDING", (0, 0), (-1, -1), 2),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
     ]))
 
     header_cells = [[title_subtable, logo_flowable]] if is_rtl else [[logo_flowable, title_subtable]]
-    header_widths = [405, 118] if is_rtl else [118, 405]
+    header_widths = [395, 128] if is_rtl else [128, 395]
     header_table = Table(header_cells, colWidths=header_widths)
     header_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, -1), brand_primary),
+        ("BACKGROUND", (0, 0), (-1, -1), brand_light),
+        ("LINEBELOW", (0, 0), (-1, -1), 2, brand_primary),
         ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
         ("ALIGN", (1 if is_rtl else 0, 0), (1 if is_rtl else 0, 0), "CENTER"),
         ("TOPPADDING", (0, 0), (-1, -1), 10),
         ("BOTTOMPADDING", (0, 0), (-1, -1), 10),
-        ("LEFTPADDING", (0, 0), (-1, -1), 10),
-        ("RIGHTPADDING", (0, 0), (-1, -1), 10),
+        ("LEFTPADDING", (0, 0), (-1, -1), 12),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 12),
     ]))
     elements.append(header_table)
     elements.append(Spacer(1, 10))
@@ -317,36 +308,42 @@ def generate_redesigned_calculation_pdf(calc_data: Dict[str, Any], lang: str = "
     elements.append(Spacer(1, 4))
 
     def _kv_row(label_text: str, value_para: Paragraph) -> List[Any]:
-        lbl_para = Paragraph(txt(label_text, max_width=155), style_body_primary)
+        lbl_para = Paragraph(txt(label_text, max_width=155), style_body_c)
         return [value_para, lbl_para] if is_rtl else [lbl_para, value_para]
 
     kv_widths = [353, 170] if is_rtl else [170, 353]
     lbl_col = 1 if is_rtl else 0
 
     spec_labels = {
-        "fa": ("مدل پنل پیشنهادی", "ظرفیت پیشنهادی سیستم خورشیدی", "نوع باتری", "روزهای پشتیبانی", "ظرفیت پیشنهادی باتری"),
-        "en": ("Recommended Solar Panel", "Recommended Array Capacity", "Battery Chemistry", "Autonomy Duration", "Recommended Battery Bank"),
-        "ar": ("طراز اللوح المقترح", "سعة المنظومة الشمسية", "نوع البطارية", "أيام الاستقلالية", "سعة بنك البطاريات"),
+        "fa": ("برند پنل پیشنهادی", "ظرفیت پیشنهادی سیستم خورشیدی", "نوع باتری", "روزهای پشتیبانی", "ظرفیت پیشنهادی باتری"),
+        "en": ("Recommended Panel Brand", "Recommended Array Capacity", "Battery Chemistry", "Autonomy Duration", "Recommended Battery Bank"),
+        "ar": ("العلامة التجارية للوح المقترح", "سعة المنظومة الشمسية", "نوع البطارية", "أيام الاستقلالية", "سعة بنك البطاريات"),
     }[loc]
 
-    panel_display = f"{solar_sum['panel_brand']} — {solar_sum['panel_model_name']} ({solar_sum['panel_rated_power_w']:,.0f} W)"
+    unconfigured_brand = {
+        "fa": "ثبت نشده",
+        "en": "Not specified",
+        "ar": "غير محدد",
+    }[loc]
+    panel_brand = (solar_sum.get("panel_brand") or "").strip() or unconfigured_brand
     autonomy_str = f"{battery_sum['autonomy_days']:g} {'روز' if loc == 'fa' else ('أيام' if loc == 'ar' else 'days')}"
     spec_rows = [
-        _kv_row(spec_labels[0], Paragraph(txt(panel_display, max_width=340, is_html=False), style_body_primary)),
-        _kv_row(spec_labels[1], Paragraph(f"<b>{actual_kw:,.2f} kW</b>", style_body_l)),
-        _kv_row(spec_labels[2], Paragraph(txt(bat_type_name, max_width=340), style_body_primary)),
-        _kv_row(spec_labels[3], Paragraph(txt(autonomy_str, max_width=340), style_body_primary)),
-        _kv_row(spec_labels[4], Paragraph(f"<b>{bat_ah:,.1f} Ah</b> ({bat_kwh:,.2f} kWh)", style_body_l)),
+        _kv_row(spec_labels[0], Paragraph(txt(f"<b>{panel_brand}</b>", max_width=340), style_body_c)),
+        _kv_row(spec_labels[1], Paragraph(f"<b>{actual_kw:,.2f} kW</b>", style_body_c)),
+        _kv_row(spec_labels[2], Paragraph(txt(bat_type_name, max_width=340), style_body_c)),
+        _kv_row(spec_labels[3], Paragraph(txt(autonomy_str, max_width=340), style_body_c)),
+        _kv_row(spec_labels[4], Paragraph(f"<b>{bat_ah:,.1f} Ah</b> ({bat_kwh:,.2f} kWh)", style_body_c)),
     ]
     spec_table = Table(spec_rows, colWidths=kv_widths)
     spec_table.setStyle(TableStyle([
-        ("GRID", (0, 0), (-1, -1), 0.5, border_color),
+        ("GRID", (0, 0), (-1, -1), 0.6, border_color),
         ("BACKGROUND", (lbl_col, 0), (lbl_col, -1), brand_light),
+        ("ALIGN", (0, 0), (-1, -1), "CENTER"),
         ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("TOPPADDING", (0, 0), (-1, -1), 4),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
-        ("LEFTPADDING", (0, 0), (-1, -1), 6),
-        ("RIGHTPADDING", (0, 0), (-1, -1), 6),
+        ("TOPPADDING", (0, 0), (-1, -1), 6),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+        ("LEFTPADDING", (0, 0), (-1, -1), 8),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 8),
     ]))
     elements.append(spec_table)
 
@@ -359,7 +356,7 @@ def generate_redesigned_calculation_pdf(calc_data: Dict[str, Any], lang: str = "
 
     if has_zone:
         zone_lbl = {"fa": "زون تابش خورشیدی", "en": "Solar Irradiance Zone", "ar": "منطقة الإشعاع الشمسي"}[loc]
-        zone_rows.append(_kv_row(zone_lbl, Paragraph(txt(f"<b>{psh_zone['name']}</b>", max_width=340), style_body_primary)))
+        zone_rows.append(_kv_row(zone_lbl, Paragraph(txt(f"<b>{psh_zone['name']}</b>", max_width=340), style_body_c)))
 
     if has_env:
         co2_lbl = {"fa": "برآورد کاهش انتشار CO2 سالانه", "en": "Estimated Annual CO2e Avoided", "ar": "تقدير خفض انبعاثات CO2 السنوي"}[loc]
@@ -369,8 +366,8 @@ def generate_redesigned_calculation_pdf(calc_data: Dict[str, Any], lang: str = "
         co2_t = env_impact.get("annual_co2_avoided_tonnes", 0)
         trees = env_impact.get("urban_tree_equivalent_annual", 0)
         unit_tree = "درخت / سال" if loc == "fa" else ("شجرة / سنة" if loc == "ar" else "urban trees / yr")
-        zone_rows.append(_kv_row(co2_lbl, Paragraph(f"<b>{co2_kg:,.2f} kg CO2e/yr</b> ({co2_t:,.3f} t/yr)", style_body_l)))
-        zone_rows.append(_kv_row(tree_lbl, Paragraph(txt(f"<b>{trees:,.1f}</b> {unit_tree}", max_width=340), style_body_primary)))
+        zone_rows.append(_kv_row(co2_lbl, Paragraph(f"<b>{co2_kg:,.2f} kg CO2e/yr</b> ({co2_t:,.3f} t/yr)", style_body_c)))
+        zone_rows.append(_kv_row(tree_lbl, Paragraph(txt(f"<b>{trees:,.1f}</b> {unit_tree}", max_width=340), style_body_c)))
 
     if zone_rows:
         if has_zone and has_env:
@@ -397,13 +394,14 @@ def generate_redesigned_calculation_pdf(calc_data: Dict[str, Any], lang: str = "
 
         zone_table = Table(zone_rows, colWidths=kv_widths)
         zone_table.setStyle(TableStyle([
-            ("GRID", (0, 0), (-1, -1), 0.5, border_color),
+            ("GRID", (0, 0), (-1, -1), 0.6, border_color),
             ("BACKGROUND", (lbl_col, 0), (lbl_col, -1), brand_light),
+            ("ALIGN", (0, 0), (-1, -1), "CENTER"),
             ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-            ("TOPPADDING", (0, 0), (-1, -1), 4),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
-            ("LEFTPADDING", (0, 0), (-1, -1), 6),
-            ("RIGHTPADDING", (0, 0), (-1, -1), 6),
+            ("TOPPADDING", (0, 0), (-1, -1), 7),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 7),
+            ("LEFTPADDING", (0, 0), (-1, -1), 8),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 8),
         ]))
         elements.append(zone_table)
         elements.append(Spacer(1, 10))

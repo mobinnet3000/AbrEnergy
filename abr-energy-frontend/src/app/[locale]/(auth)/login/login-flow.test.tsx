@@ -51,7 +51,7 @@ describe('LoginPage — Authentication & RBAC Redirection', () => {
     fireEvent.click(screen.getByRole('button', { name: /ورود|login/i }));
 
     await waitFor(() => {
-      expect(mockPush).toHaveBeenCalledWith('/admin');
+      expect(mockPush).toHaveBeenCalledWith('/fa/admin');
     });
     expect(useAuthStore.getState().isAuthenticated).toBe(true);
     expect(useAuthStore.getState().user?.role).toBe('content_manager');
@@ -74,7 +74,7 @@ describe('LoginPage — Authentication & RBAC Redirection', () => {
     fireEvent.click(screen.getByRole('button', { name: /ورود|login/i }));
 
     await waitFor(() => {
-      expect(mockPush).toHaveBeenCalledWith('/dashboard');
+      expect(mockPush).toHaveBeenCalledWith('/fa/dashboard');
     });
     expect(useAuthStore.getState().isAuthenticated).toBe(true);
     expect(useAuthStore.getState().user?.role).toBe('customer');

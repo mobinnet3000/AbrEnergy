@@ -1,6 +1,5 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -42,10 +41,11 @@ import { formatPrice, priceStateLabelKey } from '@/lib/product-form';
 import { ProductStatusBadge, ProductVisibilityBadge } from '@/components/products';
 import type { ProductCategory, ProductListItem } from '@/types';
 
+import { LocalizedLink, localizeHref } from '@/i18n/localized-link';
 const PAGE_SIZE = 20;
 
 export default function AdminProductsPage() {
-  const { t } = useLocale();
+  const {t, locale } = useLocale();
   const role = useAuthStore((s) => s.user?.role);
   const canWrite = canManageProducts(role);
   const qc = useQueryClient();
@@ -191,7 +191,7 @@ export default function AdminProductsPage() {
       onSuccess: (data: { id: string }) => {
         setDuplicatingId(null);
         toast.success(t('admin.product_duplicated'));
-        router.push(`/admin/products/${data.id}/edit`);
+        router.push(localizeHref(`/admin/products/${data.id}/edit`, locale));
       },
       onError: (e: unknown) => {
         setDuplicatingId(null);
@@ -288,9 +288,9 @@ export default function AdminProductsPage() {
     <div>
       <PageHeader title={t('admin.all_products')} description={t('admin.products_list')}>
         {canWrite && (
-          <Link href="/admin/products/new" className="inline-flex items-center justify-center rounded-md text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 py-2">
+          <LocalizedLink href="/admin/products/new" className="inline-flex items-center justify-center rounded-md text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 py-2">
             <Plus className="h-4 w-4 me-1" />{t('admin.create_product')}
-          </Link>
+          </LocalizedLink>
         )}
       </PageHeader>
 
@@ -365,7 +365,7 @@ export default function AdminProductsPage() {
             <EmptyState
               title={t('admin.no_products')}
               message=""
-              action={canWrite ? { label: t('admin.create_first_product'), onClick: () => { router.push('/admin/products/new'); } } : undefined}
+              action={canWrite ? { label: t('admin.create_first_product'), onClick: () => { router.push(localizeHref('/admin/products/new', locale)); } } : undefined}
             />
           </CardContent>
         </Card>
@@ -440,7 +440,7 @@ export default function AdminProductsPage() {
                                 <MoreHorizontal className="h-3.5 w-3.5" />
                               </DropdownMenuTrigger>
                               <DropdownMenuContent align="end">
-                                <DropdownMenuItem onClick={() => { router.push(`/admin/products/${row.id}/edit`); }}>
+                                <DropdownMenuItem onClick={() => { router.push(localizeHref(`/admin/products/${row.id}/edit`, locale)); }}>
                                   <Pencil className="h-3.5 w-3.5" />{t('admin.edit')}
                                 </DropdownMenuItem>
                                 <DropdownMenuItem

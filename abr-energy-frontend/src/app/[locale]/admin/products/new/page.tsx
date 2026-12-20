@@ -8,8 +8,9 @@ import { useLocale } from '@/i18n';
 import type { ProductFormState, ProductSubmitMode } from '@/components/products/product-editor';
 import type { ProductWritePayload } from '@/types';
 
+import { localizeHref } from '@/i18n/localized-link';
 export default function NewProductPage() {
-  const { t } = useLocale();
+  const {t, locale } = useLocale();
   const router = useRouter();
   const createMut = useCreateAdminProduct();
   const [serverErrors, setServerErrors] = useState<ProductErrorMap>({});
@@ -20,9 +21,9 @@ export default function NewProductPage() {
       onSuccess: (created: { id: string }) => {
         toast.success(t('admin.product_created'));
         if (submitMode === 'continue' && created?.id) {
-          router.push(`/admin/products/${created.id}/edit`);
+          router.push(localizeHref(`/admin/products/${created.id}/edit`, locale));
         } else {
-          router.push('/admin/products');
+          router.push(localizeHref('/admin/products', locale));
         }
       },
       onError: (e: unknown) => {

@@ -1,5 +1,4 @@
 'use client';
-import Link from 'next/link';
 import { ArrowLeft, ArrowRight, MapPin } from 'lucide-react';
 import { useFeaturedProjects } from '@/hooks/use-api';
 import { CardLoading, ErrorState } from '@/components/shared';
@@ -10,6 +9,7 @@ import { hasValidSlug } from '@/lib/slug';
 import { getEnumLabel } from '@/lib/enum-labels';
 import type { HomepageSection } from '@/types';
 
+import { LocalizedLink } from '@/i18n/localized-link';
 export function ProjectsSection({ cms }: {
   cms?: { items?: Record<string, unknown>[] | null; section?: HomepageSection | null; pending?: boolean } | null;
 }) {
@@ -57,13 +57,13 @@ export function ProjectsSection({ cms }: {
               {subtitle}
             </p>
           </div>
-          <Link
+          <LocalizedLink
             href="/projects"
             className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-primary hover:text-brand-strong transition-colors"
           >
             <span>{t('common.view_all')}</span>
             <ArrowIcon className="h-4 w-4" aria-hidden />
-          </Link>
+          </LocalizedLink>
         </div>
 
         {loading ? (
@@ -78,7 +78,7 @@ export function ProjectsSection({ cms }: {
               const localizedType = rawType ? (getEnumLabel(rawType, locale) ?? rawType) : '';
               const coverImage = (p as { cover_image?: string }).cover_image;
               return (
-                <Link
+                <LocalizedLink
                   key={(p.id as string) || (p.slug as string) || `proj-${idx}`}
                   href={`/projects/${p.slug}`}
                   className="group block h-full"
@@ -123,7 +123,7 @@ export function ProjectsSection({ cms }: {
                       )}
                     </div>
                   </article>
-                </Link>
+                </LocalizedLink>
               );
             })}
           </div>

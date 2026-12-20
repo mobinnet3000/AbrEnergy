@@ -1,7 +1,6 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import Link from 'next/link';
 import {
   User,
   Calendar,
@@ -19,6 +18,7 @@ import { useLocale } from '@/i18n';
 import { hasValidSlug } from '@/lib/slug';
 import type { Locale } from '@/i18n/config';
 
+import { LocalizedLink } from '@/i18n/localized-link';
 function formatLocalizedDate(dateStr: string, locale: Locale): string {
   const intlLocale = locale === 'fa' ? 'fa-IR' : locale === 'ar' ? 'ar-SA' : 'en-US';
   return new Date(dateStr).toLocaleDateString(intlLocale, {
@@ -71,7 +71,7 @@ function ArticleCard({
 
   if (featured) {
     return (
-      <Link href={`/articles/${article.slug}`} className="group block">
+      <LocalizedLink href={`/articles/${article.slug}`} className="group block">
         <article className="card-engineering grid overflow-hidden lg:grid-cols-12">
           <div className="relative aspect-[16/10] overflow-hidden border-b border-border bg-surface-subtle lg:col-span-6 lg:aspect-auto lg:min-h-[320px] lg:border-b-0 lg:border-e">
             {article.cover_image_url ? (
@@ -145,12 +145,12 @@ function ArticleCard({
             </div>
           </div>
         </article>
-      </Link>
+      </LocalizedLink>
     );
   }
 
   return (
-    <Link href={`/articles/${article.slug}`} className="group block h-full">
+    <LocalizedLink href={`/articles/${article.slug}`} className="group block h-full">
       <article className="card-engineering flex h-full flex-col overflow-hidden">
         <div className="relative aspect-[16/10] overflow-hidden border-b border-border bg-surface-subtle">
           {article.cover_image_url ? (
@@ -202,7 +202,7 @@ function ArticleCard({
           </div>
         </div>
       </article>
-    </Link>
+    </LocalizedLink>
   );
 }
 

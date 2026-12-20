@@ -116,7 +116,7 @@ function faTitleInput(container: HTMLElement): HTMLInputElement {
 }
 
 function backLink(container: HTMLElement): HTMLAnchorElement {
-  const link = container.querySelector('a[href="/admin/articles"]');
+  const link = container.querySelector('a[href="/fa/admin/articles"]');
   if (!link) throw new Error('back link not found');
   return link as HTMLAnchorElement;
 }
@@ -126,7 +126,7 @@ describe('Article new — dirty guard (Phase 9.2)', () => {
     const { container } = render(<NewArticlePage />, { wrapper: wrapper() });
     fireEvent.click(backLink(container));
     expect(pushMock).toHaveBeenCalledTimes(1);
-    expect(pushMock).toHaveBeenCalledWith('/admin/articles');
+    expect(pushMock).toHaveBeenCalledWith('/fa/admin/articles');
     expect(screen.queryByText('admin.unsaved_changes_title')).toBeNull();
   });
 
@@ -147,7 +147,7 @@ describe('Article new — dirty guard (Phase 9.2)', () => {
     expect(await screen.findByText('admin.unsaved_changes_title')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'admin.unsaved_changes_leave' }));
     await waitFor(() => expect(pushMock).toHaveBeenCalledTimes(1));
-    expect(pushMock).toHaveBeenCalledWith('/admin/articles');
+    expect(pushMock).toHaveBeenCalledWith('/fa/admin/articles');
   });
 
   it('reverting every field restores clean (comparison, not a stuck latch)', () => {
@@ -180,7 +180,7 @@ describe('Article new — dirty guard (Phase 9.2)', () => {
     fireEvent.change(faTitleInput(container), { target: { value: 'عنوان تازه' } });
 
     fireEvent.click(screen.getByRole('button', { name: 'admin.create_article' }));
-    await waitFor(() => expect(pushMock).toHaveBeenCalledWith('/admin/articles'));
+    await waitFor(() => expect(pushMock).toHaveBeenCalledWith('/fa/admin/articles'));
     expect(screen.queryByText('admin.unsaved_changes_title')).toBeNull();
 
     const [, payload] = postMock.mock.calls[0];
@@ -207,7 +207,7 @@ describe('Article edit — dirty guard (Phase 9.2)', () => {
     await screen.findByDisplayValue('عنوان موجود');
     fireEvent.click(backLink(container));
     expect(pushMock).toHaveBeenCalledTimes(1);
-    expect(pushMock).toHaveBeenCalledWith('/admin/articles');
+    expect(pushMock).toHaveBeenCalledWith('/fa/admin/articles');
     expect(screen.queryByText('admin.unsaved_changes_title')).toBeNull();
   });
 
@@ -229,7 +229,7 @@ describe('Article edit — dirty guard (Phase 9.2)', () => {
     expect(await screen.findByText('admin.unsaved_changes_title')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'admin.unsaved_changes_leave' }));
     await waitFor(() => expect(pushMock).toHaveBeenCalledTimes(1));
-    expect(pushMock).toHaveBeenCalledWith('/admin/articles');
+    expect(pushMock).toHaveBeenCalledWith('/fa/admin/articles');
   });
 
   it('failed save preserves edits and keeps the form dirty', async () => {
@@ -253,7 +253,7 @@ describe('Article edit — dirty guard (Phase 9.2)', () => {
     fireEvent.change(input, { target: { value: 'عنوان ویراسته' } });
 
     fireEvent.click(screen.getByRole('button', { name: 'admin.save_changes' }));
-    await waitFor(() => expect(pushMock).toHaveBeenCalledWith('/admin/articles'));
+    await waitFor(() => expect(pushMock).toHaveBeenCalledWith('/fa/admin/articles'));
     expect(screen.queryByText('admin.unsaved_changes_title')).toBeNull();
 
     const [, payload] = patchMock.mock.calls[0];

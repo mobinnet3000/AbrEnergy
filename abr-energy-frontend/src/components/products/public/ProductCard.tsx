@@ -1,6 +1,5 @@
 'use client';
 import Image from 'next/image';
-import Link from 'next/link';
 import { ArrowLeft, Star } from 'lucide-react';
 import { useLocale } from '@/i18n';
 import type { ProductListItem } from '@/types';
@@ -9,6 +8,7 @@ import { resolveMediaUrl } from '@/lib/media-url';
 import { TechnicalBlueprintPlaceholder } from '@/components/shared/technical-blueprint-placeholder';
 import { ProductPrice } from './ProductPrice';
 
+import { LocalizedLink } from '@/i18n/localized-link';
 interface ProductCardProps {
   product: ProductListItem;
   /** Resolved category title (public list exposes only the category id). */
@@ -44,7 +44,7 @@ export function ProductCard({ product, categoryTitle, className, tone = 'dark' }
         />
       )}
 
-      <Link
+      <LocalizedLink
         href={detailHref}
         className="block focus:outline-none"
         aria-label={`${product.title} — ${t('products.view_details')}`}
@@ -81,7 +81,7 @@ export function ProductCard({ product, categoryTitle, className, tone = 'dark' }
             )}
           </div>
         </div>
-      </Link>
+      </LocalizedLink>
 
       <div className="flex flex-1 flex-col gap-2.5 p-5">
         {(categoryTitle || product.category) && (
@@ -108,9 +108,9 @@ export function ProductCard({ product, categoryTitle, className, tone = 'dark' }
               : 'text-white group-hover:text-emerald-300',
           )}
         >
-          <Link href={detailHref} className="focus:outline-none">
+          <LocalizedLink href={detailHref} className="focus:outline-none">
             {product.title}
-          </Link>
+          </LocalizedLink>
         </h3>
 
         {product.short_description && (
@@ -135,7 +135,7 @@ export function ProductCard({ product, categoryTitle, className, tone = 'dark' }
             <ProductPrice price={product.price} size="sm" tone={light ? 'light' : 'dark'} />
           </div>
 
-          <Link
+          <LocalizedLink
             href={detailHref}
             className={cn(
               'inline-flex w-full items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition-all duration-200',
@@ -150,7 +150,7 @@ export function ProductCard({ product, categoryTitle, className, tone = 'dark' }
               className="h-4 w-4 shrink-0 transition-transform duration-200 rtl:rotate-0 rotate-180 rtl:group-hover:-translate-x-1 group-hover:translate-x-1"
               aria-hidden
             />
-          </Link>
+          </LocalizedLink>
         </div>
       </div>
     </article>

@@ -6,7 +6,7 @@ After=network.target abarenergy-backend.service
 Type=simple
 User=abarenergy
 Group=www-data
-WorkingDirectory=/opt/abarenergy/abr-energy-frontend
+WorkingDirectory=/opt/abarenergy/current
 EnvironmentFile=/opt/abarenergy/abr-energy-frontend/.env.production
 Environment=NODE_ENV=production
 Environment=NODE_OPTIONS=--max-old-space-size=512

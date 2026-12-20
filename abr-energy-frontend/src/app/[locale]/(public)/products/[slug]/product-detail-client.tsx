@@ -1,6 +1,5 @@
 'use client';
 import { useMemo } from 'react';
-import Link from 'next/link';
 import { ArrowLeft, CheckCircle2, FileText, Layers, Phone, Star } from 'lucide-react';
 import type { AxiosError } from 'axios';
 import { useLocale } from '@/i18n';
@@ -20,6 +19,7 @@ import {
 } from '@/components/products/public';
 import type { ProductDetail } from '@/types';
 
+import { LocalizedLink } from '@/i18n/localized-link';
 function statusOf(error: unknown): number | undefined {
   return (error as AxiosError)?.response?.status;
 }
@@ -123,18 +123,18 @@ export function ProductDetailClient({ slug, previewProduct }: { slug: string; pr
             />
           )}
           <div className="flex flex-wrap justify-center gap-3 pb-20">
-            <Link
+            <LocalizedLink
               href="/products/category"
               className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-4 py-2.5 text-sm font-medium text-foreground transition hover:bg-muted"
             >
               {t('products.categories_label')}
-            </Link>
-            <Link
+            </LocalizedLink>
+            <LocalizedLink
               href="/products"
               className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-4 py-2.5 text-sm text-foreground transition hover:bg-muted"
             >
               {t('products.back_to_products')}
-            </Link>
+            </LocalizedLink>
           </div>
         </div>
       </InternalPageShell>
@@ -206,9 +206,9 @@ export function ProductDetailClient({ slug, previewProduct }: { slug: string; pr
                     <dd className="flex items-center gap-1.5 text-sm font-semibold">
                       <Layers className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden />
                       {categorySlug ? (
-                        <Link href={`/products/category/${categorySlug}`} className="text-primary hover:underline">
+                        <LocalizedLink href={`/products/category/${categorySlug}`} className="text-primary hover:underline">
                           {categoryTitle}
-                        </Link>
+                        </LocalizedLink>
                       ) : (
                         <span className="text-foreground">{categoryTitle}</span>
                       )}
@@ -224,20 +224,20 @@ export function ProductDetailClient({ slug, previewProduct }: { slug: string; pr
 
               {/* Action Buttons */}
               <div className="flex flex-wrap gap-3 pt-1">
-                <Link
+                <LocalizedLink
                   href="/contact"
                   className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-xs transition hover:bg-brand-strong focus-visible:outline-2 focus-visible:outline-primary sm:flex-initial"
                 >
                   {t('products.cta_consult')}
                   <ArrowLeft className="h-4 w-4 rtl:rotate-0 rotate-180" aria-hidden />
-                </Link>
-                <Link
+                </LocalizedLink>
+                <LocalizedLink
                   href="/contact"
                   className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-border bg-card px-5 text-sm font-semibold text-foreground transition hover:border-primary/40 hover:bg-brand-soft hover:text-primary focus-visible:outline-2 focus-visible:outline-primary"
                 >
                   <Phone className="h-4 w-4" aria-hidden />
                   {t('products.cta_contact')}
-                </Link>
+                </LocalizedLink>
               </div>
             </div>
           </div>
@@ -300,19 +300,19 @@ export function ProductDetailClient({ slug, previewProduct }: { slug: string; pr
               <h2 className="font-heading mt-4 text-2xl font-bold md:text-3xl">{t('products.cta_title')}</h2>
               <p className="mx-auto mt-3 max-w-xl text-sm leading-7 text-neutral-300">{t('products.cta_desc')}</p>
               <div className="mt-6 flex flex-wrap justify-center gap-3">
-                <Link
+                <LocalizedLink
                   href="/contact"
                   className="inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-6 text-sm font-semibold text-primary-foreground transition hover:bg-brand-strong"
                 >
                   {t('products.cta_consult')}
                   <ArrowLeft className="h-4 w-4 rtl:rotate-0 rotate-180" aria-hidden />
-                </Link>
-                <Link
+                </LocalizedLink>
+                <LocalizedLink
                   href="/products"
                   className="inline-flex h-11 items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-6 text-sm font-medium text-white transition hover:bg-white/15"
                 >
                   {t('products.all_products')}
-                </Link>
+                </LocalizedLink>
               </div>
             </div>
           </div>

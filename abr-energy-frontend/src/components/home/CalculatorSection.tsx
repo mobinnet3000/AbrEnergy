@@ -1,10 +1,10 @@
 'use client';
-import Link from 'next/link';
 import { Calculator, ClipboardList, PanelTop, TrendingUp, ArrowLeft, ArrowRight } from 'lucide-react';
 import { useLocale } from '@/i18n';
 import { homepageCopy } from '@/lib/homepage';
 import type { HomepageTeaser } from '@/types';
 
+import { LocalizedLink } from '@/i18n/localized-link';
 const CALC_STEPS = [
   { key: 'home.calculator_step_1', Icon: ClipboardList },
   { key: 'home.calculator_step_2', Icon: PanelTop },
@@ -57,14 +57,14 @@ export function CalculatorSection({ cms }: { cms?: HomepageTeaser | null }) {
                   <ArrowIcon className="h-4 w-4" aria-hidden />
                 </a>
               ) : (
-                <Link
+                <LocalizedLink
                   href={ctaUrl}
                   className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-accent px-6 text-sm font-semibold text-accent-foreground transition-opacity hover:opacity-90"
                 >
                   <Calculator className="h-4 w-4" aria-hidden />
                   <span>{ctaLabel}</span>
                   <ArrowIcon className="h-4 w-4" aria-hidden />
-                </Link>
+                </LocalizedLink>
               )}
             </div>
           </div>

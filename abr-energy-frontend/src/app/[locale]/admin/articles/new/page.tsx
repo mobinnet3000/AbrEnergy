@@ -1,7 +1,6 @@
 'use client';
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { tagsApi } from '@/api';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -21,6 +20,7 @@ import { buildArticlePayload } from '@/lib/cms-form-contracts';
 import { contentSaveErrorMessage } from '@/lib/cms-error-toast';
 import { useLocale } from '@/i18n';
 
+import { LocalizedLink, localizeHref } from '@/i18n/localized-link';
 const LANGUAGES = [
   { code: 'fa', label: 'فارسی' },
   { code: 'ar', label: 'العربية' },
@@ -45,7 +45,7 @@ const emptyArticleSnapshot = {
 };
 
 export default function NewArticlePage() {
-  const { t } = useLocale();
+  const {t, locale } = useLocale();
   const router = useRouter();
   const [submitting, setSubmitting] = useState(false);
   const [translations, setTranslations] = useState({
@@ -88,7 +88,7 @@ export default function NewArticlePage() {
     [snapshot],
   );
   const guard = useDirtyNavigationGuard({ isDirty });
-  const backHref = '/admin/articles';
+  const backHref = localizeHref('/admin/articles', locale);
 
   const handleTransChange = (lang: string, field: string, value: string) => {
     setTranslations((prev) => ({ ...prev, [lang]: { ...prev[lang as keyof typeof prev], [field]: value } }));
@@ -114,7 +114,7 @@ export default function NewArticlePage() {
         is_featured: featured,
       }));
       toast.success(t('admin.article_created'));
-      router.push('/admin/articles');
+      router.push(localizeHref('/admin/articles', locale));
     } catch (error) {
       toast.error(contentSaveErrorMessage(t('admin.article_save_failed'), error));
     } finally {
@@ -165,13 +165,13 @@ export default function NewArticlePage() {
 
   return (
     <div>
-      <Link
+      <LocalizedLink
         href="/admin/articles"
         onClick={(e) => guard.guardLinkClick(e, backHref, () => router.push(backHref))}
         className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground mb-6"
       >
         <ArrowLeft className="h-4 w-4 ms-0 me-2" /> {t('admin.back_to_articles')}
-      </Link>
+      </LocalizedLink>
       <h1 className="text-3xl font-bold mb-8">{t('admin.create_article')}</h1>
 
       <form onSubmit={onSubmit} className="space-y-6">
@@ -217,9 +217,9 @@ export default function NewArticlePage() {
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
                   <label className="text-sm font-medium">{t('admin.tags')} (با کاما)</label>
-                  <Link href="/admin/tags" target="_blank" className="text-xs text-primary hover:underline">
+                  <LocalizedLink href="/admin/tags" target="_blank" className="text-xs text-primary hover:underline">
                     {t('admin.tags')} ({t('admin.settings')})
-                  </Link>
+                  </LocalizedLink>
                 </div>
                 <input
                   className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
@@ -286,13 +286,13 @@ export default function NewArticlePage() {
             {submitting ? <Loader2 className="h-4 w-4 animate-spin me-2" /> : null}
             {t('admin.create_article')}
           </Button>
-          <Link
+          <LocalizedLink
             href="/admin/articles"
             onClick={(e) => guard.guardLinkClick(e, backHref, () => router.push(backHref))}
             className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium hover:bg-accent"
           >
             {t('common.cancel')}
-          </Link>
+          </LocalizedLink>
         </div>
       </form>
 

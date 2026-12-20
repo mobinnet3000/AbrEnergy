@@ -1,7 +1,6 @@
 'use client';
 import { useState, useMemo } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import Link from 'next/link';
 import { ArrowLeft, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -22,6 +21,7 @@ import { flattenNormalizedError, normalizeApiError, summarizeNormalizedError } f
 import { useLocale } from '@/i18n';
 import type { ProductCategoryWritePayload } from '@/types';
 
+import { LocalizedLink, localizeHref } from '@/i18n/localized-link';
 const ROBOT_OPTIONS = [
   { value: 'index_follow', label: 'Index, Follow' },
   { value: 'noindex_follow', label: 'No Index, Follow' },
@@ -83,7 +83,7 @@ const emptyForm: FormState = {
 };
 
 export default function NewCategoryPage() {
-  const { t } = useLocale();
+  const {t, locale } = useLocale();
   const router = useRouter();
   const search = useSearchParams();
   const createMut = useCreateAdminProductCategory();
@@ -147,7 +147,7 @@ export default function NewCategoryPage() {
   // beforeunload (only while dirty) + confirmation for Back-link and Cancel.
   // Save-success navigation runs directly (the created entity is persisted).
   const guard = useDirtyNavigationGuard({ isDirty: dirty });
-  const backHref = '/admin/products/categories';
+  const backHref = localizeHref('/admin/products/categories', locale);
 
   // Phase 9.1 — Save & Continue: after the first successful continue the
   // editor keeps operating on the persisted category (real server id), so
@@ -224,7 +224,7 @@ export default function NewCategoryPage() {
           onSuccess: () => {
             toast.success(t('admin.category_updated'));
             setDirty(false);
-            if (mode === 'save') router.push('/admin/products/categories');
+            if (mode === 'save') router.push(localizeHref('/admin/products/categories', locale));
           },
           onError: handleSaveError,
         },
@@ -241,7 +241,7 @@ export default function NewCategoryPage() {
           return;
         }
         toast.success(t('admin.category_created'));
-        router.push('/admin/products/categories');
+        router.push(localizeHref('/admin/products/categories', locale));
       },
       onError: handleSaveError,
     });
@@ -254,13 +254,13 @@ export default function NewCategoryPage() {
 
   return (
     <div>
-      <Link
+      <LocalizedLink
         href="/admin/products/categories"
         className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground mb-6"
         onClick={(e) => guard.guardLinkClick(e, backHref, () => router.push(backHref))}
       >
         <ArrowLeft className="h-4 w-4 ms-0 me-2" />{t('admin.back_to_categories')}
-      </Link>
+      </LocalizedLink>
       <PageHeader title={t('admin.create_category')} description={t('admin.main_info')} />
 
       {/* Phase 8.5 (BUG-06) — normalized save errors with field context.

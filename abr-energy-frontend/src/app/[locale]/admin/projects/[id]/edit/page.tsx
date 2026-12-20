@@ -27,9 +27,9 @@ import {
   type ProjectFormValues,
 } from '@/lib/cms-form-contracts';
 import { contentSaveErrorMessage } from '@/lib/cms-error-toast';
-import Link from 'next/link';
 import { useLocale } from '@/i18n';
 
+import { LocalizedLink, localizeHref } from '@/i18n/localized-link';
 const locales: { value: ContentLocale; label: string }[] = [
   { value: 'fa', label: 'فارسی' },
   { value: 'ar', label: 'العربية' },
@@ -62,7 +62,7 @@ function createInitialForm(): ProjectFormValues {
 const initialForm = createInitialForm();
 
 export default function AdminProjectEditPage() {
-  const { t } = useLocale();
+  const {t, locale } = useLocale();
   const params = useParams();
   const router = useRouter();
   const id = params.id as string;
@@ -101,7 +101,7 @@ export default function AdminProjectEditPage() {
   // navigation runs directly (the persisted entity is left behind).
   const isDirty = Object.keys(edits).length > 0;
   const guard = useDirtyNavigationGuard({ isDirty });
-  const backHref = '/admin/projects';
+  const backHref = localizeHref('/admin/projects', locale);
 
   useEffect(() => { if (error) toast.error(t('admin.failed_load_projects')); }, [error, t]);
 
@@ -128,7 +128,7 @@ export default function AdminProjectEditPage() {
         buildProjectPayload(form, translationLocalesFromDetail(data)),
       );
       toast.success(t('admin.project_updated'));
-      router.push('/admin/projects');
+      router.push(localizeHref('/admin/projects', locale));
     } catch (error) {
       toast.error(contentSaveErrorMessage(t('admin.project_save_failed'), error));
     } finally {
@@ -142,13 +142,13 @@ export default function AdminProjectEditPage() {
 
   return (
     <div>
-      <Link
+      <LocalizedLink
         href="/admin/projects"
         onClick={(e) => guard.guardLinkClick(e, backHref, () => router.push(backHref))}
         className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-6"
       >
         <ArrowLeft className="h-4 w-4" /> {t('admin.back_to_projects')}
-      </Link>
+      </LocalizedLink>
       <PageHeader title={t('admin.edit_project')}>
         <Button onClick={handleSave} disabled={saving}>
           {saving && <Loader2 className="h-4 w-4 animate-spin mr-1" />}

@@ -127,7 +127,7 @@ describe('Phase 12.20 — Services Flow', () => {
     expect(screen.queryByText('خدمت غیرفعال نمونه')).not.toBeInTheDocument();
 
     const links = screen.getAllByRole('link');
-    const offGridLink = links.find((l) => l.getAttribute('href') === '/services/off-grid-solar');
+    const offGridLink = links.find((l) => l.getAttribute('href') === '/fa/services/off-grid-solar');
     expect(offGridLink).toBeDefined();
   });
 

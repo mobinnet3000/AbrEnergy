@@ -1,7 +1,6 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
 import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
 import { useLocale } from '@/i18n';
 import { resolveMediaUrl } from '@/lib/media-url';
@@ -9,6 +8,7 @@ import { ProductPrice } from '@/components/products/public/ProductPrice';
 import { TechnicalBlueprintPlaceholder } from '@/components/shared/technical-blueprint-placeholder';
 import type { HomepageVisual, ProductCategory, ProductListItem } from '@/types';
 
+import { LocalizedLink } from '@/i18n/localized-link';
 /**
  * Phase 12.42 — Elevated Floating Engineering Showcase for the Hero.
  *
@@ -170,13 +170,13 @@ export function HomepageShowcase({
                 </div>
 
                 <div className="mt-4 flex items-center justify-between gap-3 border-t border-border/80 pt-3.5">
-                  <Link
+                  <LocalizedLink
                     href={`/products/${stage.slug}`}
                     className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#086634] transition-colors hover:text-[#064B2B] dark:text-emerald-400 dark:hover:text-emerald-300"
                   >
                     <span>{t('products.view_details')}</span>
                     <ArrowIcon className="h-4 w-4" aria-hidden="true" />
-                  </Link>
+                  </LocalizedLink>
 
                   {count > 1 && (
                     <div className="flex items-center gap-1.5" role="tablist" aria-label={t('home.featured_title')}>

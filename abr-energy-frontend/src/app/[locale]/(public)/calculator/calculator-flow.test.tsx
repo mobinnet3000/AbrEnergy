@@ -62,7 +62,7 @@ describe('Phase 22 — Solar Calculator Stepped Flow & Canonical Shell', () => {
 
     const breadcrumbNav = screen.getByRole('navigation', { name: 'breadcrumb' });
     expect(breadcrumbNav).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'بازگشت به خانه' })).toHaveAttribute('href', '/');
+    expect(screen.getByRole('link', { name: 'بازگشت به خانه' })).toHaveAttribute('href', '/fa');
 
     // Phase 22: Engineering formula notice must NOT be shown to end users
     expect(

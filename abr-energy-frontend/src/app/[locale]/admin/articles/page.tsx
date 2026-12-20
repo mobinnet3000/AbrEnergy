@@ -1,6 +1,5 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -20,6 +19,7 @@ import { PageHeader, TableLoading, EmptyState, ErrorState } from '@/components/s
 import { Plus, Pencil, ExternalLink } from 'lucide-react';
 import { useLocale } from '@/i18n';
 
+import { LocalizedLink, localizeHref } from '@/i18n/localized-link';
 const locales = [
   { code: 'fa', label: 'FA', color: 'text-green-600' },
   { code: 'ar', label: 'AR', color: 'text-red-500' },
@@ -40,7 +40,7 @@ type ArticleRow = Record<string, unknown>;
 // here (documented in the Phase 9.2 report, not faked). Published/draft
 // semantics, fields, routes, and permissions are unchanged.
 export default function AdminArticlesPage() {
-  const { t } = useLocale();
+  const {t, locale } = useLocale();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -139,12 +139,12 @@ export default function AdminArticlesPage() {
   return (
     <div>
       <PageHeader title={t('admin.articles')} description="Manage CMS articles and multilingual content">
-        <Link
+        <LocalizedLink
           href="/admin/articles/new"
           className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 py-2"
         >
           <Plus className="h-4 w-4 mr-1" /> {t('admin.create_article')}
-        </Link>
+        </LocalizedLink>
       </PageHeader>
 
       <Card className="mb-4">
@@ -180,7 +180,7 @@ export default function AdminArticlesPage() {
             <EmptyState
               title={t('admin.no_articles')}
               message=""
-              action={{ label: t('admin.create_first_article'), onClick: () => { router.push('/admin/articles/new'); } }}
+              action={{ label: t('admin.create_first_article'), onClick: () => { router.push(localizeHref('/admin/articles/new', locale)); } }}
             />
           </CardContent>
         </Card>
@@ -224,21 +224,21 @@ export default function AdminArticlesPage() {
                       <td className="py-3 px-4 text-muted-foreground">{new Date(a.created_at as string).toLocaleDateString()}</td>
                       <td className="py-3 px-4">
                         <div className="flex gap-1">
-                          <Link
+                          <LocalizedLink
                             href={`/admin/articles/${a.id}`}
                             className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors hover:bg-muted h-8 w-8"
                             aria-label="Edit"
                           >
                             <Pencil className="h-3.5 w-3.5" />
-                          </Link>
-                          <Link
+                          </LocalizedLink>
+                          <LocalizedLink
                             href={`/articles/${a.slug}`}
                             target="_blank"
                             className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors hover:bg-muted h-8 w-8"
                             aria-label="View"
                           >
                             <ExternalLink className="h-3.5 w-3.5" />
-                          </Link>
+                          </LocalizedLink>
                         </div>
                       </td>
                     </tr>

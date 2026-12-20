@@ -204,6 +204,6 @@ describe('ProductsClient URL synchronization (Phase 12.19)', () => {
     render(<ProductsClient />);
 
     const categoryLinks = screen.getAllByRole('link', { name: new RegExp('products.view_all_categories|products.categories_label') });
-    expect(categoryLinks.some((l) => l.getAttribute('href') === '/products/category')).toBe(true);
+    expect(categoryLinks.some((l) => l.getAttribute('href') === '/fa/products/category')).toBe(true);
   });
 });

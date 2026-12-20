@@ -2,6 +2,10 @@ import re
 from urllib.parse import urlparse
 from rest_framework import serializers
 from apps.core.models import SiteSettings, ActivityLog
+from apps.core.typography import (
+    get_default_typography_settings,
+    validate_typography_settings_payload,
+)
 
 
 class SiteSettingsSerializer(serializers.ModelSerializer):
@@ -19,7 +23,7 @@ class SiteSettingsSerializer(serializers.ModelSerializer):
             "hero_title", "hero_subtitle", "hero_background_image",
             "about_us", "about_us_en",
             "default_meta_title", "default_meta_description", "default_keywords",
-            "site_url", "footer_text", "maintenance_mode", "updated_at",
+            "site_url", "footer_text", "maintenance_mode", "typography_settings", "updated_at",
         ]
         read_only_fields = ["id", "updated_at"]
 
@@ -56,6 +60,18 @@ class SiteSettingsSerializer(serializers.ModelSerializer):
     def validate_address_ar(self, value):
         return self._sanitize_text(value)
 
+    def validate_typography_settings(self, value):
+        try:
+            return validate_typography_settings_payload(value)
+        except ValueError as exc:
+            raise serializers.ValidationError(str(exc))
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        if not data.get("typography_settings"):
+            data["typography_settings"] = get_default_typography_settings()
+        return data
+
 
 class SiteSettingsPublicSerializer(serializers.ModelSerializer):
     class Meta:
@@ -72,7 +88,14 @@ class SiteSettingsPublicSerializer(serializers.ModelSerializer):
             "hero_title", "hero_subtitle", "hero_background_image",
             "about_us", "about_us_en", "footer_text", "site_url",
             "default_meta_title", "default_meta_description", "default_keywords",
+            "typography_settings",
         ]
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        if not data.get("typography_settings"):
+            data["typography_settings"] = get_default_typography_settings()
+        return data
 
 
 class ActivityLogSerializer(serializers.ModelSerializer):

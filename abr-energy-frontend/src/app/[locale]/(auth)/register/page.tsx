@@ -1,7 +1,6 @@
 'use client';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -13,7 +12,7 @@ import { AuthSplitShell } from '@/components/auth/auth-split-shell';
 import { toast } from 'sonner';
 import axiosInstance from '@/api/axios';
 import { useAuthStore } from '@/stores/auth-store';
-import { useLocale } from '@/i18n';
+import { useLocale, LocalizedLink } from '@/i18n';
 
 const registerSchema = z.object({
   email: z.string().email(),
@@ -29,7 +28,7 @@ type RegisterForm = z.infer<typeof registerSchema>;
 export default function RegisterPage() {
   const router = useRouter();
   const setAuth = useAuthStore((s) => s.setAuth);
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const [loading, setLoading] = useState(false);
 
   const form = useForm<RegisterForm>({
@@ -43,7 +42,7 @@ export default function RegisterPage() {
       const res = await axiosInstance.post('/auth/register/', data);
       setAuth(res.data.user);
       toast.success(t('auth.register_success'));
-      router.push('/dashboard');
+      router.push(`/${locale}/dashboard`);
     } catch {
       toast.error(t('auth.register_error'));
     } finally {
@@ -58,9 +57,9 @@ export default function RegisterPage() {
       footer={
         <p className="text-center text-sm text-muted-foreground">
           {t('auth.has_account')}{' '}
-          <Link href="/login" className="font-semibold text-primary hover:underline">
+          <LocalizedLink href="/login" className="font-semibold text-primary hover:underline">
             {t('auth.login_cta')}
-          </Link>
+          </LocalizedLink>
         </p>
       }
     >

@@ -30,6 +30,8 @@ abr-energy-frontend/out/
 abr-energy-frontend/build/
 abr-energy-frontend/.env
 abr-energy-frontend/.env.local
+# Production environment files
+abr-energy-frontend/.env.production
 abr-energy-frontend/.vercel
 abr-energy-frontend/*.tsbuildinfo
 abr-energy-frontend/next-env.d.ts

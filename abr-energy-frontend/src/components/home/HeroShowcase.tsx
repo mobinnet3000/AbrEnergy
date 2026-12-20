@@ -1,12 +1,12 @@
 'use client';
 import Image from 'next/image';
-import Link from 'next/link';
 import { ArrowLeft, Sun } from 'lucide-react';
 import { ProductPrice } from '@/components/products/public/ProductPrice';
 import { resolveMediaUrl } from '@/lib/media-url';
 import { useLocale } from '@/i18n';
 import type { HomepageVisual, ProductListItem } from '@/types';
 
+import { LocalizedLink } from '@/i18n/localized-link';
 /**
  * Phase 12 — hero product stage.
  *
@@ -79,14 +79,14 @@ export function HeroShowcase({
               </p>
               <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
                 <ProductPrice price={active.price} size="sm" />
-                <Link
+                <LocalizedLink
                   href={`/products/${active.slug}`}
                   aria-label={`${active.title} — ${t('products.view_details')}`}
                   className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/25 px-4 py-2 text-sm font-semibold text-emerald-200 transition hover:bg-emerald-500/25 focus-visible:outline-2 focus-visible:outline-emerald-500"
                 >
                   {t('products.view_details')}
                   <ArrowLeft className="h-4 w-4" aria-hidden />
-                </Link>
+                </LocalizedLink>
               </div>
             </div>
           </div>
@@ -100,13 +100,13 @@ export function HeroShowcase({
             </span>
             <span aria-hidden className="h-px w-40 bg-gradient-to-l from-transparent via-white/25 to-transparent" />
             <p className="max-w-xs text-sm leading-7 text-white/50">{t('home.featured_subtitle')}</p>
-            <Link
+            <LocalizedLink
               href="/products"
               className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-5 py-2.5 text-sm font-semibold text-white/80 transition hover:border-white/25 hover:text-white"
             >
               {t('home.featured_cta')}
               <ArrowLeft className="h-4 w-4" aria-hidden />
-            </Link>
+            </LocalizedLink>
           </div>
         )}
         <div aria-hidden className="pointer-events-none absolute inset-0 rounded-[2rem] ring-1 ring-inset ring-emerald-400/10" />

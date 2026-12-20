@@ -24,7 +24,9 @@ export function LocaleProvider({ children, locale: currentLocale }: { children: 
     } else {
       segments.unshift(newLocale);
     }
-    router.push('/' + segments.join('/'));
+    const search = typeof window !== 'undefined' ? window.location.search : '';
+    const hash = typeof window !== 'undefined' ? window.location.hash : '';
+    router.push('/' + segments.join('/') + search + hash);
   }, [pathname, router]);
 
   const value = useMemo(() => ({

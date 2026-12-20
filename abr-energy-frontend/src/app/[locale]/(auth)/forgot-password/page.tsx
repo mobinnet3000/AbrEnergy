@@ -1,8 +1,7 @@
 'use client';
-import Link from 'next/link';
 import { AlertCircle } from 'lucide-react';
 import { AuthSplitShell } from '@/components/auth/auth-split-shell';
-import { useLocale } from '@/i18n';
+import { useLocale, LocalizedLink } from '@/i18n';
 
 export default function ForgotPasswordPage() {
   const { t } = useLocale();
@@ -14,9 +13,9 @@ export default function ForgotPasswordPage() {
       footer={
         <p className="text-center text-sm text-muted-foreground">
           {t('auth.has_account')}{' '}
-          <Link href="/login" className="font-semibold text-primary hover:underline">
+          <LocalizedLink href="/login" className="font-semibold text-primary hover:underline">
             {t('auth.login_cta')}
-          </Link>
+          </LocalizedLink>
         </p>
       }
     >
@@ -28,12 +27,12 @@ export default function ForgotPasswordPage() {
         <AlertCircle className="mx-auto h-10 w-10 text-amber-600" aria-hidden />
         <p className="text-sm font-semibold text-foreground">{t('auth.forgot_unavailable_title')}</p>
         <p className="text-xs leading-relaxed text-muted-foreground">{t('auth.forgot_unavailable_body')}</p>
-        <Link
+        <LocalizedLink
           href="/login"
           className="inline-flex h-10 w-full items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
         >
           {t('auth.back_to_login')}
-        </Link>
+        </LocalizedLink>
       </div>
     </AuthSplitShell>
   );

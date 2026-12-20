@@ -109,7 +109,7 @@ function faTitleInput(container: HTMLElement): HTMLInputElement {
 }
 
 function backLink(container: HTMLElement): HTMLAnchorElement {
-  const link = container.querySelector('a[href="/admin/projects"]');
+  const link = container.querySelector('a[href="/fa/admin/projects"]');
   if (!link) throw new Error('back link not found');
   return link as HTMLAnchorElement;
 }
@@ -119,7 +119,7 @@ describe('Project new — dirty guard (Phase 9.2)', () => {
     const { container } = render(<NewProjectPage />, { wrapper: wrapper() });
     fireEvent.click(backLink(container));
     expect(pushMock).toHaveBeenCalledTimes(1);
-    expect(pushMock).toHaveBeenCalledWith('/admin/projects');
+    expect(pushMock).toHaveBeenCalledWith('/fa/admin/projects');
     expect(screen.queryByText('admin.unsaved_changes_title')).toBeNull();
   });
 
@@ -140,7 +140,7 @@ describe('Project new — dirty guard (Phase 9.2)', () => {
     expect(await screen.findByText('admin.unsaved_changes_title')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'admin.unsaved_changes_leave' }));
     await waitFor(() => expect(pushMock).toHaveBeenCalledTimes(1));
-    expect(pushMock).toHaveBeenCalledWith('/admin/projects');
+    expect(pushMock).toHaveBeenCalledWith('/fa/admin/projects');
   });
 
   it('failed save preserves edits and keeps the form dirty', async () => {
@@ -162,7 +162,7 @@ describe('Project new — dirty guard (Phase 9.2)', () => {
     fireEvent.change(faTitleInput(container), { target: { value: 'پروژه تازه' } });
 
     fireEvent.click(screen.getByRole('button', { name: 'admin.create_project' }));
-    await waitFor(() => expect(pushMock).toHaveBeenCalledWith('/admin/projects'));
+    await waitFor(() => expect(pushMock).toHaveBeenCalledWith('/fa/admin/projects'));
     expect(screen.queryByText('admin.unsaved_changes_title')).toBeNull();
 
     const [, payload] = postMock.mock.calls[0];
@@ -189,7 +189,7 @@ describe('Project edit — dirty guard (Phase 9.2)', () => {
     await screen.findByDisplayValue('پروژه موجود');
     fireEvent.click(backLink(container));
     expect(pushMock).toHaveBeenCalledTimes(1);
-    expect(pushMock).toHaveBeenCalledWith('/admin/projects');
+    expect(pushMock).toHaveBeenCalledWith('/fa/admin/projects');
     expect(screen.queryByText('admin.unsaved_changes_title')).toBeNull();
   });
 
@@ -211,7 +211,7 @@ describe('Project edit — dirty guard (Phase 9.2)', () => {
     expect(await screen.findByText('admin.unsaved_changes_title')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'admin.unsaved_changes_leave' }));
     await waitFor(() => expect(pushMock).toHaveBeenCalledTimes(1));
-    expect(pushMock).toHaveBeenCalledWith('/admin/projects');
+    expect(pushMock).toHaveBeenCalledWith('/fa/admin/projects');
   });
 
   it('failed save preserves edits and keeps the form dirty', async () => {
@@ -235,7 +235,7 @@ describe('Project edit — dirty guard (Phase 9.2)', () => {
     fireEvent.change(input, { target: { value: 'پروژه ویراسته' } });
 
     fireEvent.click(screen.getByRole('button', { name: 'admin.save_changes' }));
-    await waitFor(() => expect(pushMock).toHaveBeenCalledWith('/admin/projects'));
+    await waitFor(() => expect(pushMock).toHaveBeenCalledWith('/fa/admin/projects'));
     expect(screen.queryByText('admin.unsaved_changes_title')).toBeNull();
 
     const [, payload] = patchMock.mock.calls[0];

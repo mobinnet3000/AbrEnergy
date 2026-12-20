@@ -1,8 +1,8 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
-import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuthStore } from '@/stores/auth-store';
+import { LocalizedLink, localizeHref } from '@/i18n';
 import { cn } from '@/lib/utils';
 import {
   LayoutDashboard, Users, FileText, Wrench, FolderKanban, MessageSquare,
@@ -71,11 +71,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   useEffect(() => {
     if (!isAuthenticated) {
       if (isInitializing) return;
-      router.replace('/login');
+      router.replace(localizeHref('/login', locale));
     } else if (user && !canAccessAdminShell(user.role)) {
-      router.replace('/dashboard');
+      router.replace(localizeHref('/dashboard', locale));
     }
-  }, [isAuthenticated, isInitializing, user, router]);
+  }, [isAuthenticated, isInitializing, user, router, locale]);
 
   // Strip optional `/${locale}` prefix so route matching & breadcrumbs work identically in fa/en/ar.
   const normalizedPath = useMemo(() => {
@@ -106,13 +106,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           {!isCompact ? (
             <BrandLogo className="shrink-0" />
           ) : (
-            <Link
-              href={`/${locale}/admin`}
+            <LocalizedLink
+              href="/admin"
               className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-xs font-bold text-primary-foreground"
               title={t('admin.title')}
             >
               AE
-            </Link>
+            </LocalizedLink>
           )}
           <button
             type="button"
@@ -181,7 +181,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                       {inner}
                     </span>
                   ) : (
-                    <Link
+                    <LocalizedLink
                       key={item.href}
                       href={item.href}
                       onClick={closeMobile}
@@ -190,7 +190,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                       aria-current={active ? 'page' : undefined}
                     >
                       {inner}
-                    </Link>
+                    </LocalizedLink>
                   );
                 })}
               </div>
@@ -212,11 +212,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </div>
         )}
         {!isCompact && (
-          <Link href="/dashboard" onClick={closeMobile} className="block">
+          <LocalizedLink href="/dashboard" onClick={closeMobile} className="block">
             <Button variant="outline" size="sm" className="w-full justify-center text-xs">
               {t('admin.user_dashboard')}
             </Button>
-          </Link>
+          </LocalizedLink>
         )}
         <Button
           type="button"
@@ -284,12 +284,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               <Menu className="h-5 w-5" />
             </button>
             <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-sm">
-              <Link
+              <LocalizedLink
                 href="/admin"
                 className="truncate font-heading font-semibold text-muted-foreground transition-colors hover:text-foreground"
               >
                 {t('admin.title')}
-              </Link>
+              </LocalizedLink>
               {activeNavEntry && activeNavEntry.href !== '/admin' && (
                 <>
                   <ChevronRight className={cn('h-4 w-4 shrink-0 text-muted-foreground/60', isRTL && 'rotate-180')} />
@@ -301,15 +301,15 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             </nav>
           </div>
           <div className="flex shrink-0 items-center gap-1.5">
-            <Link
-              href={`/${locale}`}
+            <LocalizedLink
+              href="/"
               target="_blank"
               rel="noopener noreferrer"
               className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-muted"
             >
               <ExternalLink className="h-3.5 w-3.5" />
               <span>{t('dashboard.back_to_site')}</span>
-            </Link>
+            </LocalizedLink>
             <LocaleSwitcherMenu />
             <ThemeToggleButton />
           </div>

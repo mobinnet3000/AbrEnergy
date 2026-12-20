@@ -48,7 +48,7 @@ describe('Phase 12.13 — RTL dropdown alignment', () => {
     render(<DesktopNav isActive={() => false} />);
     fireEvent.click(screen.getAllByLabelText('common.open_menu')[0]);
     const panel = document.querySelector('[id^="nav-panel-"]') as HTMLElement;
-    expect(panel.querySelector('a[href="/products/category/apartment"]')).toBeTruthy();
+    expect(panel.querySelector('a[href="/fa/products/category/apartment"]')).toBeTruthy();
     expect(panel.className).toContain('backdrop-blur-2xl');
   });
 });

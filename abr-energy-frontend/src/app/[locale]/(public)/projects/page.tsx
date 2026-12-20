@@ -1,7 +1,6 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import Link from 'next/link';
 import {
   AlertCircle,
   RefreshCw,
@@ -24,6 +23,7 @@ import {
 import type { Project } from '@/types';
 import type { Locale } from '@/i18n/config';
 
+import { LocalizedLink } from '@/i18n/localized-link';
 function ProjectCard({
   project,
   locale,
@@ -42,7 +42,7 @@ function ProjectCard({
   const ArrowIcon = isRTL ? ArrowLeft : ArrowRight;
 
   return (
-    <Link href={`/projects/${project.slug}`} className="group block h-full">
+    <LocalizedLink href={`/projects/${project.slug}`} className="group block h-full">
       <article className="card-engineering flex h-full flex-col overflow-hidden">
         <div className="relative aspect-[16/10] overflow-hidden border-b border-border bg-surface-subtle">
           {project.cover_image ? (
@@ -106,7 +106,7 @@ function ProjectCard({
           </div>
         </div>
       </article>
-    </Link>
+    </LocalizedLink>
   );
 }
 

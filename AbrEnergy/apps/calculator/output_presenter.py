@@ -205,7 +205,7 @@ def build_public_calculation_summary(calc_data: Dict[str, Any], lang: str = "fa"
             "actual_array_capacity_kw": float(solar.get("actual_array_capacity_kw") or solar.get("required_panel_power_kw") or 0),
             "actual_array_capacity_w": float(solar.get("actual_array_capacity_w") or 0),
             "panel_model_name": str(solar.get("panel_model_name") or "AE-620M"),
-            "panel_brand": str(solar.get("panel_brand") or "AbarEnergy"),
+            "panel_brand": str(solar.get("panel_brand") or "").strip(),
             "panel_rated_power_w": float(solar.get("panel_rated_power_w") or 620),
             "visual_panel_count": bucket_visual_panel_count(real_panel_count),
         },

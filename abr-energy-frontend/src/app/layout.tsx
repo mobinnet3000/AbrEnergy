@@ -1,4 +1,8 @@
 import type { Metadata } from "next";
+import "@fontsource-variable/estedad";
+import "@fontsource-variable/vazirmatn";
+import "@fontsource-variable/inter";
+import "@fontsource-variable/noto-sans-arabic";
 import "./globals.css";
 import { buildIconsMetadata, fetchSiteConfig, DEFAULT_BRAND_ICONS } from '@/lib/site-metadata';
 

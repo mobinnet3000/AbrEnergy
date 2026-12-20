@@ -11,9 +11,10 @@ import { useLocale } from '@/i18n';
 import type { ProductFormState, ProductSubmitMode } from '@/components/products/product-editor';
 import type { ProductDetail, ProductWritePayload } from '@/types';
 
+import { localizeHref } from '@/i18n/localized-link';
 export default function EditProductPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  const { t } = useLocale();
+  const {t, locale } = useLocale();
   const router = useRouter();
   const { data, isLoading, error, refetch } = useAdminProduct(id);
   const updateMut = useUpdateAdminProduct();
@@ -35,7 +36,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
         onSuccess: () => {
           toast.success(t('admin.product_updated'));
           if (submitMode === 'save' || submitMode === 'publish') {
-            router.push('/admin/products');
+            router.push(localizeHref('/admin/products', locale));
           } else {
             // Save & Continue: dirty is now clean (no prompt from here on);
             // failed saves never reach this branch, so dirty is preserved.
@@ -58,7 +59,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
     deleteMut.mutate(id, {
       onSuccess: () => {
         toast.success(t('admin.product_deleted'));
-        router.push('/admin/products');
+        router.push(localizeHref('/admin/products', locale));
       },
       onError: (e: unknown) => {
         const st = (e as { response?: { status?: number } })?.response?.status;

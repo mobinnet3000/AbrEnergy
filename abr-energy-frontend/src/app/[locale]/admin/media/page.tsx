@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import Link from 'next/link';
 import {
   Loader2,
   Upload,
@@ -28,6 +27,7 @@ import { useAdminMediaList, useUpdateAdminMedia, useDeleteAdminMedia } from '@/h
 import { mediaApi } from '@/api';
 import { useLocale } from '@/i18n';
 
+import { LocalizedLink } from '@/i18n/localized-link';
 interface MediaItem {
   id: string;
   url: string;
@@ -178,22 +178,22 @@ export default function AdminMediaPage() {
 
       {/* Media & Gallery Unified Tab Navigation */}
       <div className="flex border-b border-border">
-        <Link
+        <LocalizedLink
           href="/admin/media"
           className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 border-primary text-primary transition-colors"
         >
           <HardDrive className="h-4 w-4" />
           <span>{t('admin.media_tab_files')}</span>
           <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-primary/10 text-primary font-normal">مخزن مرکزی فایل‌ها</span>
-        </Link>
-        <Link
+        </LocalizedLink>
+        <LocalizedLink
           href="/admin/gallery"
           className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-muted-foreground hover:text-foreground hover:border-border transition-colors"
         >
           <ImageIcon className="h-4 w-4" />
           <span>{t('admin.gallery_tab_showcase')}</span>
           <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-muted text-muted-foreground font-normal">نمایش عمومی در سایت</span>
-        </Link>
+        </LocalizedLink>
       </div>
 
       {/* Filter and Search Bar */}

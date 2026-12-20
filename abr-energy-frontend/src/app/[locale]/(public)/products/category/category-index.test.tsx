@@ -122,7 +122,7 @@ describe('CategoryIndexClient (Phase 12.19)', () => {
 
     // Link back to all products
     const backLink = screen.getByRole('link', { name: new RegExp(fa.products.all_products) });
-    expect(backLink.getAttribute('href')).toBe('/products');
+    expect(backLink.getAttribute('href')).toBe('/fa/products');
 
     // Root headings
     expect(screen.getByRole('heading', { level: 2, name: 'پکیج‌های خورشیدی' })).toBeTruthy();
@@ -137,10 +137,10 @@ describe('CategoryIndexClient (Phase 12.19)', () => {
 
     // Valid route links
     const solarMainLinks = screen.getAllByRole('link', { name: new RegExp('پکیج‌های خورشیدی') });
-    expect(solarMainLinks.some((l) => l.getAttribute('href') === '/products/category/solar-packages')).toBe(true);
+    expect(solarMainLinks.some((l) => l.getAttribute('href') === '/fa/products/category/solar-packages')).toBe(true);
 
     const aptLink = screen.getByRole('link', { name: /^آپارتمان\s+مشاهده دسته$/ });
-    expect(aptLink.getAttribute('href')).toBe('/products/category/solar-apartment');
+    expect(aptLink.getAttribute('href')).toBe('/fa/products/category/solar-apartment');
   });
 
   it('prevents duplicate category cards when backend returns flat list with nested children', () => {

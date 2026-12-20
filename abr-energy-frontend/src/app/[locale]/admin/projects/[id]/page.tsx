@@ -1,7 +1,6 @@
 'use client';
 import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'next/navigation';
-import Link from 'next/link';
 import { useEffect } from 'react';
 import { ArrowLeft, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -11,6 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import type { Project } from '@/types';
 import { useLocale } from '@/i18n';
 
+import { LocalizedLink } from '@/i18n/localized-link';
 export default function AdminProjectDetailPage() {
   const { t } = useLocale();
   const params = useParams();
@@ -33,9 +33,9 @@ export default function AdminProjectDetailPage() {
 
   return (
     <div>
-      <Link href="/admin/projects" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-6">
+      <LocalizedLink href="/admin/projects" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-6">
         <ArrowLeft className="h-4 w-4" /> {t('admin.back_to_projects')}
-      </Link>
+      </LocalizedLink>
       <h1 className="text-3xl font-bold mb-8">{t('admin.project_detail')}</h1>
       <Card>
         <CardHeader><CardTitle>{p.title}</CardTitle></CardHeader>

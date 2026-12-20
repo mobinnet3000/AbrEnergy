@@ -1,11 +1,11 @@
 'use client';
-import Link from 'next/link';
 import { Mail, Phone, MapPin, ExternalLink } from 'lucide-react';
 import { useLocale, localeNames, activeLocales } from '@/i18n';
 import type { Locale } from '@/i18n';
 import { BrandLogo } from '@/components/layout/brand-logo';
 import { useSiteSettings } from '@/hooks/use-api';
 
+import { LocalizedLink } from '@/i18n/localized-link';
 function FooterColumn({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
@@ -21,12 +21,12 @@ function FooterColumn({ title, children }: { title: string; children: React.Reac
 function FooterLink({ href, label }: { href: string; label: string }) {
   return (
     <li>
-      <Link
+      <LocalizedLink
         href={href}
         className="inline-block text-sm text-slate-300 transition-colors hover:text-emerald-300"
       >
         {label}
-      </Link>
+      </LocalizedLink>
     </li>
   );
 }

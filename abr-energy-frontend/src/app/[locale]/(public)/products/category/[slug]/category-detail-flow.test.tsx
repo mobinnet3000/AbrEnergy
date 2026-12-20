@@ -152,16 +152,16 @@ describe('CategoryClient detail & journey flow (Phase 12.19)', () => {
     expect(nav).toBeTruthy();
 
     const home = within(nav).getByRole('link', { name: 'products.home_crumb' });
-    expect(home.getAttribute('href')).toBe('/');
+    expect(home.getAttribute('href')).toBe('/fa');
 
     const products = within(nav).getByRole('link', { name: 'products.title' });
-    expect(products.getAttribute('href')).toBe('/products');
+    expect(products.getAttribute('href')).toBe('/fa/products');
 
     const catIndex = within(nav).getByRole('link', { name: 'products.categories_crumb' });
-    expect(catIndex.getAttribute('href')).toBe('/products/category');
+    expect(catIndex.getAttribute('href')).toBe('/fa/products/category');
 
     const parentCat = within(nav).getByRole('link', { name: 'پکیج‌های خورشیدی' });
-    expect(parentCat.getAttribute('href')).toBe('/products/category/solar-packages');
+    expect(parentCat.getAttribute('href')).toBe('/fa/products/category/solar-packages');
 
     const currentLeaf = within(nav).getByText('پکیج‌های خورشیدی ویلا');
     expect(currentLeaf.getAttribute('aria-current')).toBe('page');
@@ -174,7 +174,7 @@ describe('CategoryClient detail & journey flow (Phase 12.19)', () => {
     expect(screen.getByText('راهکارهای تأمین برق خورشیدی ویلا و باغ')).toBeTruthy();
 
     const productLinks = screen.getAllByRole('link', { name: new RegExp('پکیج خورشیدی ۵ کیلووات ویلا') });
-    expect(productLinks[0].getAttribute('href')).toBe('/products/villa-5kw');
+    expect(productLinks[0].getAttribute('href')).toBe('/fa/products/villa-5kw');
   });
 
   it('updates page query in URL when clicking pagination next', () => {
@@ -199,8 +199,8 @@ describe('CategoryClient detail & journey flow (Phase 12.19)', () => {
 
     expect(screen.getByText('products.category_not_found')).toBeTruthy();
     const catIndexLink = screen.getByRole('link', { name: 'products.categories_label' });
-    expect(catIndexLink.getAttribute('href')).toBe('/products/category');
+    expect(catIndexLink.getAttribute('href')).toBe('/fa/products/category');
     const catalogLink = screen.getByRole('link', { name: 'products.back_to_products' });
-    expect(catalogLink.getAttribute('href')).toBe('/products');
+    expect(catalogLink.getAttribute('href')).toBe('/fa/products');
   });
 });

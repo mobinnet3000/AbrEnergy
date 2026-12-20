@@ -39,7 +39,7 @@ describe('ProductCard', () => {
     // so assert the backend URL survives encoding rather than exact equality.
     expect(img.getAttribute('src')).toContain(encodeURIComponent('http://localhost:8000/media/p.png'));
     const cta = screen.getByText('products.view_details');
-    expect(cta.closest('a')?.getAttribute('href')).toBe('/products/panel-550');
+    expect(cta.closest('a')?.getAttribute('href')).toBe('/fa/products/panel-550');
     expect(screen.getByText((10000000).toLocaleString('fa-IR'), { exact: false })).toBeTruthy();
   });
 

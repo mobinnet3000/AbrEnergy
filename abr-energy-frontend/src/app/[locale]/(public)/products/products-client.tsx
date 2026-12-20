@@ -1,6 +1,5 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { ArrowLeft, ChevronLeft, ChevronRight, Layers, Package } from 'lucide-react';
 import { useLocale } from '@/i18n';
@@ -27,6 +26,7 @@ import {
 } from '@/components/products/public';
 import type { ProductListItem } from '@/types';
 
+import { LocalizedLink } from '@/i18n/localized-link';
 const PAGE_SIZE = 20;
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -196,14 +196,14 @@ export function ProductsClient() {
               title={t('products.title')}
               subtitle={t('products.subtitle')}
               actions={
-                <Link
+                <LocalizedLink
                   href="/products/category"
                   className="inline-flex h-10 items-center gap-2 rounded-xl border border-primary/30 bg-card px-4 text-sm font-semibold text-primary shadow-xs transition hover:border-primary hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-primary"
                 >
                   <Layers className="h-4 w-4" aria-hidden />
                   {t('products.categories_label')}
                   <ArrowLeft className="h-4 w-4 rtl:rotate-0 rotate-180" aria-hidden />
-                </Link>
+                </LocalizedLink>
               }
             />
 
@@ -242,13 +242,13 @@ export function ProductsClient() {
                 {t('products.filter_category')}
               </h2>
             </div>
-            <Link
+            <LocalizedLink
               href="/products/category"
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary transition hover:text-brand-strong hover:underline"
             >
               {t('products.view_all_categories')}
               <ArrowLeft className="h-4 w-4 rtl:rotate-0 rotate-180" aria-hidden />
-            </Link>
+            </LocalizedLink>
           </div>
           {categoriesLoading ? (
             <CardLoading count={4} />

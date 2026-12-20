@@ -202,7 +202,7 @@ describe('Admin services list — loading / empty / error (Phase 9.2)', () => {
     expect(screen.getAllByText('admin.all_services').length).toBe(2);
     fireEvent.click(screen.getByRole('button', { name: 'admin.create_service' }));
     expect(pushMock).toHaveBeenCalledTimes(1);
-    expect(pushMock).toHaveBeenCalledWith('/admin/services/new');
+    expect(pushMock).toHaveBeenCalledWith('/fa/admin/services/new');
   });
 
   it('error renders ErrorState with retry', () => {
@@ -225,10 +225,10 @@ describe('Admin services list — rows and actions (Phase 9.2)', () => {
 
     const editLinks = container.querySelectorAll('a[aria-label="Edit"]');
     expect(editLinks.length).toBe(2);
-    expect(editLinks[0].getAttribute('href')).toBe('/admin/services/s1/edit');
+    expect(editLinks[0].getAttribute('href')).toBe('/fa/admin/services/s1/edit');
     const viewLinks = container.querySelectorAll('a[aria-label="View"]');
     expect(viewLinks.length).toBe(2);
-    expect(viewLinks[0].getAttribute('href')).toBe('/services/panel-install');
+    expect(viewLinks[0].getAttribute('href')).toBe('/fa/services/panel-install');
     expect(viewLinks[0].getAttribute('target')).toBe('_blank');
   });
 });

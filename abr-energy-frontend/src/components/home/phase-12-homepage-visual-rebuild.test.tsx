@@ -184,8 +184,8 @@ describe('Phase 12 — hero composition', () => {
       />,
     );
     expect(container.querySelectorAll('h1')).toHaveLength(1);
-    expect(screen.getByTestId('hero-cta-primary').getAttribute('href')).toBe('/products/panel');
-    expect(screen.getByTestId('hero-cta-secondary').getAttribute('href')).toBe('/contact');
+    expect(screen.getByTestId('hero-cta-primary').getAttribute('href')).toBe('/fa/products/panel');
+    expect(screen.getByTestId('hero-cta-secondary').getAttribute('href')).toBe('/fa/contact');
     expect(screen.getByTestId('hero-cta-primary').querySelector('svg[aria-hidden="true"]')).toBeTruthy();
   });
 });

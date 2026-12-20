@@ -40,6 +40,7 @@ import {
   CustomApplianceDialog,
   type SelectedAppliance,
 } from '@/components/calculator';
+import { LocationSelector } from '@/components/calculator/LocationSelector';
 
 const IsometricBuilding = dynamic(
   () => import('@/components/calculator/isometric/IsometricBuilding').then((m) => m.IsometricBuilding),
@@ -696,7 +697,34 @@ export default function CalculatorPage() {
   return (
     <InternalPageShell>
       {/* Header */}
-      <section dir={isRTL ? 'rtl' : 'ltr'} className="relative overflow-hidden bg-surface-subtle/60">
+      <section dir={isRTL ? 'rtl' : 'ltr'} className="relative overflow-hidden bg-surface-subtle/60 border-b border-border/50">
+        {/* Subtle low-opacity isometric solar background visual */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 overflow-hidden select-none"
+        >
+          <div
+            className="absolute -top-24 end-0 h-72 w-72 rounded-full bg-emerald-500/[0.06] blur-3xl"
+          />
+          <div
+            className="absolute -bottom-24 start-8 h-56 w-56 rounded-full bg-amber-500/[0.05] blur-3xl"
+          />
+          <svg
+            viewBox="0 0 360 220"
+            fill="none"
+            className="hidden sm:block absolute end-6 top-1/2 -translate-y-1/2 h-44 w-72 opacity-[0.07] dark:opacity-[0.09] text-emerald-700 dark:text-emerald-400"
+          >
+            {/* Subtle isometric solar panel array */}
+            <polygon points="180,24 316,92 180,160 44,92" stroke="currentColor" strokeWidth="1.5" fill="currentColor" fillOpacity="0.12" />
+            <line x1="112" y1="58" x2="248" y2="126" stroke="currentColor" strokeWidth="1" />
+            <line x1="146" y1="41" x2="282" y2="109" stroke="currentColor" strokeWidth="1" />
+            <line x1="78" y1="75" x2="214" y2="143" stroke="currentColor" strokeWidth="1" />
+            <line x1="112" y1="126" x2="248" y2="58" stroke="currentColor" strokeWidth="1" />
+            <line x1="146" y1="143" x2="282" y2="75" stroke="currentColor" strokeWidth="1" />
+            <line x1="78" y1="109" x2="214" y2="41" stroke="currentColor" strokeWidth="1" />
+            <circle cx="304" cy="36" r="18" stroke="currentColor" strokeWidth="1.2" strokeDasharray="3 3" />
+          </svg>
+        </div>
         <div className="container-page max-w-6xl relative z-10">
           <InternalPageHeader
             breadcrumbs={[
@@ -710,7 +738,7 @@ export default function CalculatorPage() {
         </div>
       </section>
 
-      <section dir={isRTL ? 'rtl' : 'ltr'} className="section-padding overflow-x-hidden">
+      <section dir={isRTL ? 'rtl' : 'ltr'} data-typo-section="calculator" className="section-padding overflow-x-hidden">
         <div className="container-page max-w-6xl space-y-6 min-w-0">
           {catalogError && (
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-xs text-destructive">
@@ -785,7 +813,7 @@ export default function CalculatorPage() {
           </div>
 
           {/* Step 1: Project Location */}
-          <div className="card-engineering p-5 space-y-4">
+          <div className="card-engineering overflow-visible p-5 space-y-4">
             <div className="flex items-center gap-2.5 border-b border-border pb-3">
               <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
                 1
@@ -800,79 +828,41 @@ export default function CalculatorPage() {
             </div>
 
             {provincesList.length > 0 ? (
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div>
-                  <Label className="text-xs text-foreground mb-1.5 block">
-                    {t('calculator.select_province_ph')}
-                  </Label>
-                  <Select
-                    value={selectedProvinceId}
-                    onValueChange={(val) => {
-                      const nextVal = val || 'NONE';
-                      setSelectedProvinceId(nextVal);
-                      setSelectedCityId('NONE');
-                      setSelectedCityData(null);
-                      if (nextVal === 'NONE') setCitiesList([]);
-                      setFieldErrors((prev) => ({ ...prev, city: undefined }));
-                    }}
-                  >
-                    <SelectTrigger className="h-9 text-xs bg-background" aria-label={t('calculator.select_province_ph')}>
-                      <SelectValue placeholder={t('calculator.select_province_ph')} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="NONE">{t('calculator.select_province_ph')}</SelectItem>
-                      {provincesList.map((p) => (
-                        <SelectItem key={p.id} value={p.id}>
-                          {locale === 'en' ? p.name_en || p.name : p.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div>
-                  <Label className="text-xs text-foreground mb-1.5 block">
-                    {t('calculator.select_city_ph')}
-                  </Label>
-                  <Select
-                    value={selectedCityId}
-                    onValueChange={(cityId) => {
-                      const cid = cityId || 'NONE';
-                      setSelectedCityId(cid);
-                      const c = citiesList.find((x) => x.id === cid);
-                      if (c) {
-                        setSelectedCityData(c);
-                        const parsedPsh = Number(c.psh);
-                        if (Number.isFinite(parsedPsh) && parsedPsh > 0) {
-                          setPsh(parsedPsh);
-                        }
-                      } else {
-                        setSelectedCityData(null);
-                      }
-                      setFieldErrors((prev) => ({ ...prev, city: undefined }));
-                    }}
-                    disabled={!citiesList.length}
-                  >
-                    <SelectTrigger className="h-9 text-xs bg-background" aria-label={t('calculator.select_city_ph')}>
-                      <SelectValue
-                        placeholder={
-                          citiesList.length
-                            ? t('calculator.select_city_ph')
-                            : t('calculator.select_province_first')
-                        }
-                      />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="NONE">{t('calculator.select_city_ph')}</SelectItem>
-                      {citiesList.map((c) => (
-                        <SelectItem key={c.id} value={c.id}>
-                          {locale === 'en' ? c.name_en || c.name : c.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
+              <LocationSelector
+                locale={locale}
+                isRTL={isRTL}
+                provinces={provincesList}
+                cities={citiesList}
+                selectedProvinceId={selectedProvinceId}
+                selectedCityId={selectedCityId}
+                selectedCityData={selectedCityData}
+                provincePlaceholder={t('calculator.select_province_ph')}
+                cityPlaceholder={t('calculator.select_city_ph')}
+                selectProvinceFirstText={t('calculator.select_province_first')}
+                onProvinceChange={(val) => {
+                  const nextVal = val || 'NONE';
+                  setSelectedProvinceId(nextVal);
+                  setSelectedCityId('NONE');
+                  setSelectedCityData(null);
+                  if (nextVal === 'NONE') setCitiesList([]);
+                  setFieldErrors((prev) => ({ ...prev, city: undefined }));
+                }}
+                onCityChange={(cityId) => {
+                  const cid = cityId || 'NONE';
+                  setSelectedCityId(cid);
+                  const c = citiesList.find((x) => x.id === cid);
+                  if (c) {
+                    setSelectedCityData(c);
+                    const parsedPsh = Number(c.psh);
+                    if (Number.isFinite(parsedPsh) && parsedPsh > 0) {
+                      setPsh(parsedPsh);
+                    }
+                  } else {
+                    setSelectedCityData(null);
+                  }
+                  setFieldErrors((prev) => ({ ...prev, city: undefined }));
+                }}
+              />
             ) : (
               <p className="text-xs text-muted-foreground">{t('calculator.city_selector_title')}</p>
             )}

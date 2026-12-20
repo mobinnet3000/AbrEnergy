@@ -21,7 +21,7 @@ import {
 import { PageHeader } from '@/components/shared';
 import { useUpdateProfile, useChangePassword } from '@/hooks/use-api';
 import { toast } from 'sonner';
-import { useLocale } from '@/i18n';
+import { useLocale, localizeHref } from '@/i18n';
 
 const profileSchema = z.object({
   full_name: z.string().min(2),
@@ -38,7 +38,7 @@ type PasswordForm = z.infer<typeof passwordSchema>;
 
 export default function ProfilePage() {
   const router = useRouter();
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const user = useAuthStore((s) => s.user);
   const updateProfile = useUpdateProfile();
   const changePassword = useChangePassword();
@@ -72,7 +72,7 @@ export default function ProfilePage() {
       onSuccess: () => {
         toast.success(t('dashboard.password_changed'));
         passwordForm.reset();
-        router.push('/login');
+        router.push(localizeHref('/login', locale));
       },
       onError: () => toast.error(t('dashboard.password_change_failed')),
     });

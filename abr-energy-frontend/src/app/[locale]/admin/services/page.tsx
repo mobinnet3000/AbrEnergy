@@ -1,6 +1,5 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -21,6 +20,7 @@ import {
 } from '@/lib/admin-list-query';
 import { useLocale } from '@/i18n';
 
+import { LocalizedLink, localizeHref } from '@/i18n/localized-link';
 const PAGE_SIZE = 20;
 
 type ServiceRow = Record<string, unknown>;
@@ -33,7 +33,7 @@ type ServiceRow = Record<string, unknown>;
 // but have no list UX here (no localized ordering labels / no category picker
 // in this slice — documented in the Phase 9.2 report, not faked).
 export default function AdminServicesPage() {
-  const { t } = useLocale();
+  const {t, locale } = useLocale();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -151,12 +151,12 @@ export default function AdminServicesPage() {
   return (
     <div>
       <PageHeader title={t('admin.all_services')}>
-        <Link
+        <LocalizedLink
           href="/admin/services/new"
           className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 py-2"
         >
           <Plus className="h-4 w-4 mr-1" /> {t('admin.create_service')}
-        </Link>
+        </LocalizedLink>
       </PageHeader>
 
       <Card className="mb-4">
@@ -200,7 +200,7 @@ export default function AdminServicesPage() {
             <EmptyState
               title={t('admin.all_services')}
               message=""
-              action={{ label: t('admin.create_service'), onClick: () => { router.push('/admin/services/new'); } }}
+              action={{ label: t('admin.create_service'), onClick: () => { router.push(localizeHref('/admin/services/new', locale)); } }}
             />
           </CardContent>
         </Card>
@@ -230,21 +230,21 @@ export default function AdminServicesPage() {
                       <td className="py-3 px-4 text-muted-foreground">{new Date(s.created_at as string).toLocaleDateString()}</td>
                       <td className="py-3 px-4">
                         <div className="flex gap-1">
-                          <Link
+                          <LocalizedLink
                             href={`/admin/services/${s.id}/edit`}
                             className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors hover:bg-muted h-8 w-8"
                             aria-label="Edit"
                           >
                             <Pencil className="h-3.5 w-3.5" />
-                          </Link>
-                          <Link
+                          </LocalizedLink>
+                          <LocalizedLink
                             href={`/services/${s.slug}`}
                             target="_blank"
                             className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors hover:bg-muted h-8 w-8"
                             aria-label="View"
                           >
                             <ExternalLink className="h-3.5 w-3.5" />
-                          </Link>
+                          </LocalizedLink>
                         </div>
                       </td>
                     </tr>
